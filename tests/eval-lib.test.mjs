@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { grade, loadCases, normalizeTrace, parseVerdict, score } from '../bin/eval-lib.mjs';
 
@@ -66,6 +68,41 @@ test('every case loads and every regex compiles', () => {
 });
 
 test('the skill set passes the publish check', () => {
-  const r = spawnSync(process.execPath, ['bin/amp-skills.mjs', 'check', '--offline'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['amp/publish.mjs', 'check', '--offline'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
+});
+
+const root = new URL('..', import.meta.url).pathname;
+
+// Every client follows the Agent Skills spec: a client skips a skill whose name does not match
+// its folder or whose description is too long, without saying so.
+test('every skill meets the Agent Skills frontmatter rules', () => {
+  for (const name of readdirSync(join(root, 'skills'))) {
+    const text = readFileSync(join(root, 'skills', name, 'SKILL.md'), 'utf8');
+    const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '';
+    assert.match(front, new RegExp(`^name: ${name}$`, 'm'), name);
+    assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) && name.length <= 64, name);
+    const description = /^description: (?:>-\n)?([\s\S]*?)(?=\n[a-z-]+:|$)/m.exec(front)?.[1].replace(/\s+/g, ' ').trim() ?? '';
+    assert.ok(description.length > 0 && description.length <= 1024, `${name}: description is ${description.length} characters`);
+  }
+});
+
+// Other clients have none of Amp's tools, so a paragraph that names one must say it is for Amp.
+test('Amp-only tools appear only in Amp-specific text', () => {
+  const amp = /create_github_subscription|list_github_subscriptions|delete_github_subscription|send_thread_message|create_thread|update_thread|read_thread|thread_file_url|amp orb|tool_search|code_exec/;
+  const files = (dir) => readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.md'));
+  for (const file of files(join(root, 'skills'))) {
+    if (file.endsWith('/amp.md')) continue;
+    for (const paragraph of readFileSync(join(root, 'skills', file), 'utf8').split(/\n\s*\n/)) {
+      if (amp.test(paragraph)) assert.match(paragraph, /\bAmp\b/, `${file}: ${paragraph.slice(0, 120)}`);
+    }
+  }
+});
+
+test('the plugin manifests agree on name and version', () => {
+  const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
+  const versions = ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json'].map((f) => read(f));
+  assert.deepEqual(new Set(versions.map((m) => m.name)), new Set(['nstack']));
+  assert.equal(new Set(versions.map((m) => m.version)).size, 1);
+  assert.equal(read('.claude-plugin/marketplace.json').plugins[0].source, './');
 });

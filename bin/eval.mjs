@@ -12,7 +12,7 @@ const USAGE = `Usage: node bin/eval.mjs --agent claude|amp [--case <glob>] [--ta
        [--concurrency <n>] [--model <id>] [--judge claude|amp] [--keep]
        [--before <git rev> | --against <result.json>]
 
-Runs every selected case with this checkout's skills/ and AGENTS.md and grades it. With
+Runs every selected case with this checkout's skills and grades it. With
 --before, it first runs the same cases with that revision's skills and prints a comparison;
 it exits 1 when a case scores lower than before. --against reuses a saved result as before.
 Results go to .amp/in/evals/<time>/. Each run spends usage on the agent's account.
@@ -87,17 +87,27 @@ function run(command, argv, { cwd, env, input, timeoutSeconds, stdoutFile }) {
 
 // Each run gets its own HOME holding only the set under test, so the user's own skills and
 // rules never leak in.
+// The always-on rules as each client gets them when installed: in Amp the published workspace
+// guidance, in Claude Code what the plugin's session hook injects. A set from before
+// using-nstack kept them in AGENTS.md.
+function rulesFor(set, agent) {
+  if (!existsSync(join(set, 'skills', 'using-nstack'))) return readFileSync(join(set, 'AGENTS.md'), 'utf8');
+  if (agent === 'amp') return execFileSync(process.execPath, [join(set, 'amp', 'publish.mjs'), 'guidance'], { encoding: 'utf8' });
+  const strip = (file) => readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
+  return strip(join(set, 'skills', 'using-nstack', 'SKILL.md')) + '\n' + strip(join(set, 'skills', 'using-nstack', 'references', 'claude-code.md'));
+}
+
 function prepareHome(home, set, agent) {
   if (agent === 'claude') {
     mkdirSync(join(home, '.claude'), { recursive: true });
     cpSync(join(set, 'skills'), join(home, '.claude', 'skills'), { recursive: true });
-    cpSync(join(set, 'AGENTS.md'), join(home, '.claude', 'CLAUDE.md'));
+    writeFileSync(join(home, '.claude', 'CLAUDE.md'), rulesFor(set, agent));
     return;
   }
   const config = join(home, '.config', 'amp');
   mkdirSync(config, { recursive: true });
   cpSync(join(set, 'skills'), join(config, 'skills'), { recursive: true });
-  cpSync(join(set, 'AGENTS.md'), join(config, 'AGENTS.md'));
+  writeFileSync(join(config, 'AGENTS.md'), rulesFor(set, agent));
   writeFileSync(join(config, 'settings.json'), JSON.stringify({ 'amp.dangerouslyAllowAll': true, 'amp.notifications.enabled': false }, null, 2));
 }
 
@@ -263,7 +273,7 @@ function sumOrNull(values) {
 function revisionOf(dir) {
   try {
     const head = execFileSync('git', ['-C', dir, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
-    const dirty = execFileSync('git', ['-C', dir, 'status', '--porcelain', '--', 'skills', 'AGENTS.md'], { encoding: 'utf8' }).trim();
+    const dirty = execFileSync('git', ['-C', dir, 'status', '--porcelain', '--', 'skills', 'amp', 'AGENTS.md'], { encoding: 'utf8' }).trim();
     return dirty ? `${head}+changes` : head;
   } catch {
     return null;

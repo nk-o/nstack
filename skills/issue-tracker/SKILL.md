@@ -3,13 +3,13 @@ name: issue-tracker
 description: >-
   Keeps Oner tasks current through the oner-cloud MCP tools: finds the task a piece of work
   belongs to, takes it, and writes status, decisions, blockers, and the result with links to the
-  Amp thread and pull request. Use when work starts on a task or record (such as ONER-30), at a
+  session (such as the Amp thread) and pull request. Use when work starts on a task or record (such as ONER-30), at a
   blocker or change of plans, at the end of the work, and when asked to audit what is done.
 ---
 
 # Issue tracker (Oner)
 
-Call the `oner-cloud` functions through `tool_search` and `code_exec`: `read_record`,
+Call the Oner MCP server's functions (in Amp, the `oner-cloud` module through `tool_search` and `code_exec`): `read_record`,
 `search_records`, `edit_record`, `comment_record`, `create_record`, `read_task`, `list_tasks`,
 `start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`. When the user or the project
 names another tracker, such as GitHub Issues or Linear, use its tools with the same lifecycle.
@@ -45,7 +45,7 @@ Another thread continues a paused attempt from the thread its `executor` link na
 ## Writing
 
 Write in the language the project's rules set for tracker text. A result is at most three
-sentences: what a user now gets, the links to the Amp thread and the pull request, and any part
+sentences: what a user now gets, the links to the session and the pull request, and any part
 of the task left out and why. No code, paths, or log output in comments; those stay in the
 thread and the pull request. Oner comments are append-only, so read the existing ones first.
 

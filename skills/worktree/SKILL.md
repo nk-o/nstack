@@ -6,12 +6,12 @@ description: >-
   heavy commands on memory pressure. Use on a runner when starting a feature in a worktree,
   when a thread begins in a runner-created worktree and .claude/worktree.json exists, when
   checking open worktrees, when finishing one, and for stale-port complaints. Not needed in an
-  orb, which has its own container, copy of the repository, and network.
+  Amp orb or other single-session sandbox, which has its own container, copy of the repository, and network.
 ---
 
 # Worktree lifecycle (runners only)
 
-In an orb, skip this skill: nothing is shared there, so the project's default ports and plain
+In an Amp orb or any other single-session sandbox, skip this skill: nothing is shared there, so the project's default ports and plain
 `git switch -c <branch>` are right.
 
 All commands come from `wt.sh` in this skill's directory; call it by its absolute path. Read
@@ -45,10 +45,11 @@ Before a dev server, a full build, a full test run, or a browser test, run
 critical for five minutes: stop the servers this thread started, do work that needs none, and
 try again. Say in the result which check waited.
 
-A server the user should open, such as a preview, runs as a supervised Amp service, so it
-outlives the turn: `amp orb service start <name> --command '<start command>' --port <port>
---portal`. Share the portal URL it prints, and stop it with `amp orb service stop <name>` when
-the user is done.
+A server the user should open, such as a preview, must outlive the turn. In Amp, run it as a
+supervised service: `amp orb service start <name> --command '<start command>' --port <port>
+--portal`, share the portal URL it prints, and stop it with `amp orb service stop <name>` when
+the user is done. Elsewhere, start it the way the client keeps background processes and give
+the user its local URL.
 
 ## When a repository is not set up
 

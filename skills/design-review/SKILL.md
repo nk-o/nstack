@@ -39,7 +39,7 @@ badge, at device scale factor 2, and open each crop at full size beside the same
 reference. Then run the geometry script per **Composition** in
 [interface checks](references/interface-checks.md#composition).
 
-For a reader other than the author, run a `Task` subagent and give it only the captures,
+For a reader other than the author, run a subagent and give it only the captures,
 measurements, reference and task. A look already done on the same captures and reference is reused. The reader is
 skeptical: a screen passes only when its line names nothing that reads worse than the reference or breaks the brief.
 

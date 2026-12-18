@@ -2,7 +2,7 @@
 
 Workflow: <fix | feature | refine | refactor | perf | review | plan>
 Branch: <branch>   Base: <sha>
-Oner task: <link or none>   Thread: <Amp thread URL>
+Oner task: <link or none>   Session: <link, such as an Amp thread URL>
 
 ## Goal
 

@@ -12,9 +12,10 @@ description: >-
 
 # Oneshot
 
-Work in this thread. The work is done when every requirement has evidence from the current
+Work in this session. The work is done when every requirement has evidence from the current
 head, one independent review left nothing open, and the change is committed. Delivery (push,
-pull request, merge) follows the project's Ship setting in Amp.
+pull request, merge) follows the project's release setup and the user's words; in Amp, the
+project's Ship setting.
 
 ## 1. Pick the workflow
 
@@ -63,14 +64,14 @@ only when a decision is on the stop list; otherwise continue in the same turn.
 ## 3. Keep a plan when the work is long
 
 When the work will take more than about ten steps, spans several turns, or the user may hand it
-to another thread, keep a plan at `.amp/in/<task-slug>/plan.md` in the checkout (`.amp/in/` is
+to another session, keep a plan at `.amp/in/<task-slug>/plan.md` in the checkout (`.amp/in/` is
 ignored by git). Copy [references/plan-template.md](references/plan-template.md). It holds the
 goal, the requirements and their evidence, the decisions, the steps as checkboxes, and
 blockers. Tick a box in its own edit right after its step's evidence exists, never several at
-once. After a context compaction or in a new thread, read the plan first and continue from its
+once. After a context compaction or in a new session, read the plan first and continue from its
 first open box; when a branch already has one, continue it rather than start a second.
 
-A short task keeps the same items in the thread instead.
+A short task keeps the same items in the conversation instead.
 
 ## 4. Do the work
 
@@ -91,17 +92,17 @@ without writing the reason the file allows.
 When the work belongs to an Oner task, follow `issue-tracker` at these points and no others:
 at the start, the goal, done criteria, and status In progress; after step 2, the plan and the
 decisions; when blocked, the blocker; at the end, the confirmed result with the sign-off table,
-links to this thread and the pull request, and status In review. Technical detail (commands,
-diffs, logs) stays in the thread.
+links to this session and the pull request, and status In review. Technical detail (commands,
+diffs, logs) stays in the session.
 
 ## Delegation
 
 Noisy work (a code search, a browser check, a review, the independent screen check) goes to a
-`Task` subagent briefed with the requirements and the evidence it must return, not with your
-conclusions. A subagent does not see `AGENTS.md`; a brief for a browser check repeats the data
-rule in [references/checks.md](references/checks.md). A separate thread only for its own
-branch and pull request, another repository, or a run that outlives this turn; it reports back
-with `send_thread_message`.
+subagent briefed with the requirements and the evidence it must return, not with your
+conclusions. A subagent does not see the session's rules; a brief for a browser check repeats
+the data rule in [references/checks.md](references/checks.md). A separate session only for its
+own branch and pull request, another repository, or a run that outlives this turn; it reports
+back the way `using-nstack`'s file for this client says.
 
 ## Report
 

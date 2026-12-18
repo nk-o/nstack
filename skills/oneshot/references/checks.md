@@ -36,7 +36,7 @@ from before this request is not this. Then:
 ## 4. Independent check for screens
 
 When the diff touches anything a screen renders (markup, styles, copy, a component, or data a
-screen shows), a `Task` subagent that did not write the change checks it. Skipping needs the
+screen shows), a subagent that did not write the change checks it. Skipping needs the
 list of changed files that shows no screen changed; "I checked it myself" is not a skip. Brief
 it with: the requirements, the worst cases, how to start the app, the widths (desktop and
 phone, plus any the user named), the Before captures, every page that renders the changed
@@ -56,7 +56,7 @@ The author's own screenshots do not replace it: the author checks what they expe
 
 ## 5. Review
 
-`prod-review` in a `Task` subagent briefed with the diff, the requirements, and the
+`prod-review` in a subagent briefed with the diff, the requirements, and the
 must-not-change table, without your conclusions. Add `external-review` for a feature, for a
 fix to code other callers reach, and for anything [production.md](production.md) covers.
 Size it to the change: a two-line fix gets one short pass.

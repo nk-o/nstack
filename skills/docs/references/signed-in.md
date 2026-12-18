@@ -3,7 +3,7 @@
 An admin screen, such as a settings page or an editor, and a site behind a password need the
 user's session. A shot that comes back as a sign-in or password page is the sign.
 
-In an orb, use the orb's own Chrome: `amp orb desktop ensure` starts it, the user signs in once
+In an Amp orb, use the orb's own Chrome: `amp orb desktop ensure` starts it, the user signs in once
 in the thread's Desktop tab, and `shoot.mjs --login` below saves that session. On a runner,
 use that `--login` path too, unless the user asks to use their own Chrome; then take the shots
 through the `browser-skill` skill and its `bsk` CLI as below. Read that skill first: every untargeted command needs the `context_id` and a fresh

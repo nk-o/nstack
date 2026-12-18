@@ -14,12 +14,15 @@ stays true once paths, versions, and file names have changed.
 
 ## 1. Find the transcript
 
-The thread is the transcript. A `Task` subagent can read it with `read_thread` and this
-thread's ID, or another thread's when the user names one.
+The session is the transcript. In Amp, a subagent reads it with `read_thread` and this
+thread's ID, or another thread's when the user names one. In Claude Code, the transcript is the
+newest `~/.claude/projects/<workspace path with every non-alphanumeric character as ->/*.jsonl`;
+in Codex, the newest `~/.codex/sessions/**/rollout-*.jsonl` whose first line has this
+workspace's `cwd`. Elsewhere, the reader works from this conversation's own history.
 
 ## 2. One reader on a fresh context
 
-Start one read-only `Task` subagent with the thread ID and this brief. It returns the lessons it
+Start one read-only subagent with the thread ID and this brief. It returns the lessons it
 finds, each as: the rule in one sentence; the moment it comes from, quoted; the route, one
 of `project: <file>` for a type, a lint rule, a CI check, or the project's `verify-<app>` or
 `AGENTS.md`, `<skill>/SKILL.md, section <name>`, `AGENTS.md, section <name>`,
@@ -78,11 +81,11 @@ passing on the fixed code, before it counts as applied; one that never failed gu
 Where fixing every existing violation is out of reach, scope the rule to new code the way the
 project's linter allows, and say how many old violations remain.
 
-Skill and `AGENTS.md` edits in the smallest wording, in the file's own voice. The skill set and
-the global rules come from Oner, which publishes them to Amp, so an edit made in Amp's settings
-is overwritten by the next publish. When this thread works in the Oner repository, edit
-`amp/skills/` or `amp/AGENTS.md` there on its own branch. Anywhere else, file the approved rows
-as one Oner record in the Oner project with `create_record` (through `tool_search` and
-`code_exec`), each row with its target file, wording, and the moment it came from.
+Skill and rule edits in the smallest wording, in the file's own voice. The skills and the
+shared rules come from the nstack repository; an edit made in an installed copy, or in Amp's
+workspace settings, is overwritten by the next install or publish. When this session works in
+the nstack repository, edit `skills/` there on its own branch. Anywhere else, file the approved
+rows as one issue or tracker record for nstack, each row with its target file, wording, and the
+moment it came from.
 
 Report one line per change, and one line per rejected lesson with its reason.

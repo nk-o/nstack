@@ -1,0 +1,9 @@
+{
+  "name": "nstack",
+  "displayName": "nstack",
+  "description": "Skills that take a code change from request to a proven, reviewed result.",
+  "version": "0.2.0",
+  "license": "MIT",
+  "repository": "https://github.com/nk-o/nstack",
+  "skills": "./skills/"
+}

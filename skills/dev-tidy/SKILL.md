@@ -5,12 +5,12 @@ description: >-
   reclaims proven development leftovers: merged worktrees and branches, stale dev servers and
   port reservations, unused Docker images and volumes, orphan wp-env and Supabase stacks, old
   build caches, and unused macOS Chrome clones. Use when the user asks to clean up the machine,
-  free disk or memory, or release ports. Not for an orb, which has nothing to tidy.
+  free disk or memory, or release ports. Not for an Amp orb or other throwaway sandbox, which has nothing to tidy.
 ---
 
 # dev-tidy (runners only)
 
-In an orb, stop here: its container is thrown away with it, so there is nothing to reclaim.
+In an Amp orb or other throwaway sandbox, stop here: its container is thrown away with it, so there is nothing to reclaim.
 
 Everything goes through `dev-tidy` in this skill's directory; call it by its absolute path and
 read `dev-tidy --help` for flags. Do not rebuild Git, Docker, or process removal by hand; when

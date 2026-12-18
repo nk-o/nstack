@@ -1,0 +1,10 @@
+#!/bin/sh
+# Claude Code SessionStart hook: puts using-nstack in context so the shared rules hold from the
+# first reply, also after /clear and compaction.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+node -e '
+const fs = require("fs");
+const text = fs.readFileSync(process.argv[1], "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart",
+  additionalContext: "nstack rules for this session (the using-nstack skill):\n\n" + text } }));
+' "$root/skills/using-nstack/SKILL.md"

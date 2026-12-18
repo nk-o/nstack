@@ -110,6 +110,8 @@ export function normalizeTrace(lines, agent) {
       if (block.type !== 'tool_use') return block;
       const rename = agent === 'amp' ? AMP_TOOLS[block.name] : null;
       const [name, input] = rename ? rename(block.input ?? {}) : [block.name, block.input ?? {}];
+      // An installed plugin namespaces its skills (nstack:oneshot); graders name the skill alone.
+      if (name === 'Skill' && typeof input.skill === 'string') input.skill = input.skill.replace(/^[\w-]+:/, '');
       const call = { ...block, name, input };
       if (!event.parent_tool_use_id) calls.push(call);
       return call;

@@ -11,15 +11,15 @@ argument-hint: "[pull request number or URL]"
 # Watch a pull request
 
 A pull request needs watching only while something on it is still pending. Decide that first,
-and wait for nothing else: a thread holding a subscription that will never fire shows as
-waiting forever.
+and wait for nothing else: a session waiting on an event that will never come looks stuck
+forever.
 
 ## 1. Look once
 
 On the current head, find:
 
 - **Checks.** The checks and statuses GitHub reports for the head commit (`gh pr checks <pr>`,
-  or `github_repo_ci_status` with the head SHA), the base branch's required checks, and whether
+  or in Amp `github_repo_ci_status` with the head SHA), the base branch's required checks, and whether
   the repository has a workflow or external CI whose triggers match this push. No workflow, no
   external status, and no required check means the repository has no PR CI.
 - **Reviews.** Whether a review is expected: required approving reviews in the base branch's
@@ -39,36 +39,30 @@ readiness only when the branch, repository policy, or the user requires it. On G
 combined status of `pending` with `statuses: []` means no status was reported, not that one is
 running. Name the check or review that blocks readiness.
 
-When it is ready, go to step 3. Otherwise wait for exactly what is pending:
+When it is ready, go to step 3. Otherwise wait for exactly what is pending: the checks on the
+head, and comments only when a review is expected or the user asked you to watch the PR. A
+human who comments later without an expected review reaches the user on GitHub.
 
-- **Checks pending on the head**: one CI subscription for that commit, through `tool_search`
-  and `code_exec`: `create_github_subscription` with `filter_kind: "ci"`, the repository,
-  `commit_sha`, `branch`, and `automatic: true`. First `list_github_subscriptions` with
-  `scope: "this-thread"`; when the thread already has one for that commit, such as the one Amp's
-  push follow-up created, reuse it. Amp removes a CI subscription once its checks finish.
-- **A review expected and not in yet**: one `pr-comments` subscription for the PR, again reusing
-  an existing one. Without an expected review, do not subscribe to comments; a human who
-  comments later reaches the user on GitHub.
-- When a subscription cannot be created, such as when the Amp GitHub app is not on the
-  repository, run `<this skill's directory>/pr-wait.mjs <pr>` in the foreground with the host's
-  longest timeout. Its header defines its exit codes. Restart it after a push, after acting on
-  exit 1, or after a resume; a running process holding the lock already owns the watch.
+- **In Amp**, wait with GitHub subscriptions as [references/amp.md](references/amp.md) says,
+  and end the turn.
+- **Elsewhere**, or when a subscription cannot be created, run
+  `<this skill's directory>/pr-wait.mjs <pr>` in the foreground with the client's longest
+  timeout (in Claude Code, under `Monitor` where it exists). Its header defines its exit codes.
+  Restart it after a push, after acting on exit 1, or after a resume; a running process holding
+  the lock already owns the watch.
 
-Then end the turn. On each event, act on the latest head with the [event rules](references/events.md),
-push, and repeat from step 1.
-
-When the user asked you to watch or babysit the PR, subscribe to comments even when no review is
-expected, until they say to stop.
+On each event, act on the latest head with the [event rules](references/events.md), push, and
+repeat from step 1.
 
 ## 3. Hand it back
 
 When the PR is ready, or the watch stops for a blocker only the user can clear:
 
-1. `list_github_subscriptions` with `scope: "this-thread"` and delete, with
-   `delete_github_subscription`, every `ci` and `pr-comments` subscription for this PR and its
-   commits, whoever created it. Keep one only when the user asked to keep watching. Without
-   this, the thread keeps showing "Waiting for comments" on a PR that is finished.
+1. Stop every watch this session started for the PR. In Amp, delete the subscriptions as
+   [references/amp.md](references/amp.md) says; without that, the thread keeps showing
+   "Waiting for comments" on a PR that is finished. Keep one only when the user asked to keep
+   watching.
 2. Report the PR, the verified head and what made it ready (the checks, the reviews, or
    `green-repo` when there is no CI), and any blocker.
 
-Merging and deploying follow the project's Ship setting in Amp, not this skill.
+Merging and deploying follow the project's release setup (in Amp, its Ship setting), not this skill.

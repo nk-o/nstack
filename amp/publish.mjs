@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Publishes nstack to an Amp workspace: AGENTS.md followed by the overlay's AGENTS.md as the
-// workspace Global AGENTS.md, and skills/ with the overlay's skills/ to the Amp-hosted workspace
-// skills repository. The overlay is a team's addendum (a directory with AGENTS.md and skills/),
+// Publishes nstack to an Amp workspace: the using-nstack rules, the Amp tool map, and the
+// overlay's AGENTS.md as the workspace Global AGENTS.md, and skills/ with the overlay's skills/
+// to the Amp-hosted workspace skills repository. The overlay is a team's addendum (a directory with AGENTS.md and skills/),
 // passed as --overlay <dir> or NSTACK_OVERLAY. Amp loads that repository in every thread.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = `Usage: node bin/amp-skills.mjs check [--offline] [--guidance <file>] [--overlay <dir>]
-       node bin/amp-skills.mjs publish [--push] [--overlay <dir>]
-       node bin/amp-skills.mjs guidance [--overlay <dir>]
+const USAGE = `Usage: node amp/publish.mjs check [--offline] [--guidance <file>] [--overlay <dir>]
+       node amp/publish.mjs publish [--push] [--overlay <dir>]
+       node amp/publish.mjs guidance [--overlay <dir>]
 
 check    Refuses a skill Amp would skip or that reaches outside the checkout, and guidance over
          Amp's limit. Without --offline it also compares the hosted workspace skills with the
@@ -20,7 +20,8 @@ check    Refuses a skill Amp would skip or that reaches outside the checkout, an
 publish  Clones the hosted workspace repository into .amp-skills/workspace, replaces the skills
          nstack (or oner before it) published there, commits, and pushes with --push. Skills added in Amp
          settings are kept. Writes the composed guidance to .amp-skills/workspace-guidance.md.
-guidance Prints the workspace Global AGENTS.md: AGENTS.md, then the overlay's AGENTS.md.
+guidance Prints the workspace Global AGENTS.md: using-nstack's rules, its Amp tool map, then
+         the overlay's AGENTS.md.
 
 The overlay is --overlay <dir> or NSTACK_OVERLAY. Amp has no command that writes Global AGENTS.md:
 an agent sets it with manage_amp, settings update, key workspace_global_agent_guidance.`;
@@ -33,14 +34,13 @@ const GUIDANCE_LIMIT = 8000;
 // Hosted repository limits from https://ampcode.com/docs/customize/skills.
 const LIMITS = { skills: 200, filesPerSkill: 200, fileBytes: 10 * 2 ** 20, skillBytes: 25 * 2 ** 20, repoBytes: 25 * 2 ** 20 };
 // What the set must not reach: oner's old orchestration layer, private state outside the
-// checkout, build tokens no build fills in, and other hosts' install paths.
+// checkout, and build tokens no build fills in.
 const FORBIDDEN = [
   [/\{\{[a-z_]+\}\}/, 'a build token; Amp copies skills as they are'],
   [/oneshot\/|project-state\.mjs|oner-home\.mjs|series\.mjs|run\.mjs|state-lock/, 'the removed oneshot machinery'],
   [/~\/\.oner|\.oner\/workspace|guards\.md|board\.md/, 'private state outside the checkout'],
   [/\bmcporter\b/, "mcporter; use Amp's MCP tools"],
   [/executors\.md|oner\/session\//, 'executor and session files the Amp set does not install'],
-  [/~\/\.claude\/|~\/\.config\/amp\/|\$HOME\/\.claude/, "another host's install path"],
 ];
 
 const argv = process.argv.slice(2);
@@ -77,9 +77,16 @@ function files(dir) {
   return readdirSync(dir, { recursive: true }).map(String).filter((rel) => lstatSync(join(dir, rel)).isFile()).sort();
 }
 
+// In Amp the rules are always on, so the skill's frontmatter and its pointer to the per-client
+// files give way to the Amp file itself.
 export function guidance() {
-  const parts = LAYERS.map((l) => join(l, 'AGENTS.md')).filter(existsSync);
-  return parts.map((p) => readFileSync(p, 'utf8').trim()).join('\n\n') + '\n';
+  const using = join(repo, 'skills', 'using-nstack');
+  const rules = readFileSync(join(using, 'SKILL.md'), 'utf8')
+    .replace(/^---\n[\s\S]*?\n---\n/, '').trimStart()
+    .replace(/^# Using nstack\n\n[\s\S]*?\n\n(?=## )/, '# nstack rules\n\n');
+  const amp = readFileSync(join(using, 'references', 'amp.md'), 'utf8').replace(/^# .*\n/, '## Tools in Amp\n');
+  const overlays = LAYERS.slice(1).map((l) => join(l, 'AGENTS.md')).filter(existsSync).map((p) => readFileSync(p, 'utf8').trim());
+  return [rules.trim(), amp.trim(), ...overlays].join('\n\n') + '\n';
 }
 
 export function check() {
@@ -230,7 +237,7 @@ try {
     const at = rest.indexOf('--guidance');
     if (at !== -1) {
       const current = readFileSync(rest[at + 1], 'utf8').trim();
-      if (current !== guidance().trim()) problems.push('workspace guidance: the Amp setting differs from AGENTS.md plus the overlay; publish it again');
+      if (current !== guidance().trim()) problems.push('workspace guidance: the Amp setting differs from the composed rules; publish it again');
     }
     if (problems.length) {
       console.error(problems.join('\n'));

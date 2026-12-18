@@ -38,5 +38,5 @@ old code path that breaks on it, or a check that cannot run stops the work.
 
 ## Release
 
-Merging and deploying follow the project's Ship setting. Writing to production outside the
+Merging and deploying follow the project's release setup (in Amp, its Ship setting). Writing to production outside the
 release pipeline is on the stop list.

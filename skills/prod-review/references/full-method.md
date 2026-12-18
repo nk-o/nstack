@@ -52,7 +52,7 @@ promise the code breaks is a finding whether or not anything changed recently.
 
 ## Fan out, and brief properly
 
-On the large rung, the parent can run parallel passes as `Task` subagents, one per area. A delegated reviewer works alone
+On the large rung, the parent can run parallel passes as subagents, one per area. A delegated reviewer works alone
 and ends at Report.
 
 Give every pass the same three things, or it reports the wrong bucket's nits:

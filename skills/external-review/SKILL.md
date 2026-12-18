@@ -17,7 +17,7 @@ reviewers. That consent covers this skill's script and the review threads below,
 1. **Pick the reviewer.** Round 1 is Codex, round 2 Claude, round 3 Grok, so each round reads
    with fresh eyes from another provider. Skip a provider that is not available and take the
    next.
-2. **Run it.** On a runner where the reviewer's CLI is installed, run this skill's script by its
+2. **Run it.** Where the reviewer's CLI is installed, run this skill's script by its
    absolute path, in the background, and keep working on other checks meanwhile:
 
    ```
@@ -26,16 +26,15 @@ reviewers. That consent covers this skill's script and the review threads below,
 
    It makes a sanitized copy of the change under `.amp/in/`, runs the reviewer on that copy, and
    prints the path of the report. Read the report in full. Exit `4` means the CLI is not logged
-   in, `127` that it is not installed; then use the review thread below. Each reviewer stops
+   in, `127` that it is not installed; then use a review session below. Each reviewer stops
    after 10 minutes (`--timeout <minutes>` changes it), so a slow one cannot stall the run. A
    `timeout` report is incomplete, never clean: rule on what it found and go on.
 
-   In an orb, or where the CLI is missing: push the branch, then `create_thread` with
-   `intent: "independent-review"`, `model` set to that provider's model (`openai/gpt-6.2-sol`,
-   `anthropic/claude-opus-5-5`, `xai/grok-4.7`), and a prompt holding the repository, branch,
-   base sha, the intent, the text of [PROMPT.md](PROMPT.md), and: "Do not edit or push. When
-   finished, use send_thread_message to send thread <this thread's ID> your numbered findings."
-   End the turn or keep working; the findings arrive as a message.
+   Where the CLI is missing: push the branch and start a separate session on another
+   provider's model with the repository, branch, base sha, the intent, the text of
+   [PROMPT.md](PROMPT.md), and "Do not edit or push; return your numbered findings." In Amp, read
+   [references/amp.md](references/amp.md) for how. Without a way to reach another provider, say
+   the external review did not run.
 3. **Rule on each finding** with `resolve-review`: confirm it against the code with an input that
    shows the wrong output, or refute it with the `file:line` that disproves it. Fix only confirmed
    findings, each with a check that fails before the fix. Keep scope narrow: a finding outside the
