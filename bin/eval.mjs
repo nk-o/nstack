@@ -17,7 +17,8 @@ Runs every selected case with this checkout's skills/ and AGENTS.md and grades i
 it exits 1 when a case scores lower than before. --against reuses a saved result as before.
 Results go to .amp/in/evals/<time>/. Each run spends usage on the agent's account.
 
-Claude Code needs ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN. Amp needs AMP_API_KEY, or a
+Claude Code needs ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN. Amp needs NSTACK_AMP_API_KEY
+or AMP_API_KEY, or a
 signed-in CLI outside a multiplayer thread.`;
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,6 +104,9 @@ function prepareHome(home, set, agent) {
 function agentEnv(home) {
   const keep = ['PATH', 'LANG', 'TERM', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'AMP_API_KEY', 'AMP_URL', 'NODE_EXTRA_CA_CERTS'];
   const env = Object.fromEntries(keep.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
+  // AMP_API_KEY in a runner's own environment replaces the runner's sign-in, so the eval's
+  // Amp token can arrive under its own name and reach only the agent runs.
+  if (process.env.NSTACK_AMP_API_KEY) env.AMP_API_KEY = process.env.NSTACK_AMP_API_KEY;
   // Amp's CLI keeps its sign-in under ~/.local/share/amp; a fresh HOME would lose it.
   const ampData = join(process.env.HOME ?? '', '.local', 'share', 'amp');
   if (!env.AMP_API_KEY && existsSync(ampData)) {
