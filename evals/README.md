@@ -9,7 +9,7 @@ output.
 Results always compare two skill sets, a before and an after, on the same cases:
 
 ```
-node bin/eval.mjs --agent claude|amp [--case <glob>] [--tag <tag>] [--runs <n>] [--before <git rev> | --against <result.json>]
+node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>] [--before <git rev> | --against <result.json>]
 ```
 
 `--before <rev>` runs the cases with that revision's skills and rules as the before arm and with
