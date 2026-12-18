@@ -22,6 +22,6 @@ Every kept change ties to a measurement. Reading the source is not measuring.
    target not reached is reported as the number reached, never as met.
 
 A change to an environment other people use (a shared server, a CDN, production) needs the
-user's consent per **Decisions** in `AGENTS.md`.
+user's consent per **Decisions** in `using-nstack`.
 
 Then [../references/checks.md](../references/checks.md).

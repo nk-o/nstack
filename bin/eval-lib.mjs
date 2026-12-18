@@ -86,6 +86,50 @@ const AMP_TOOLS = {
   oracle: (input) => ['Agent', input],
 };
 
+// Codex prints its own JSON events. A shell command that reads a skill's SKILL.md counts as
+// loading that skill, since that is how Codex loads one.
+function normalizeCodex(events) {
+  const calls = [];
+  const messages = [];
+  let lastMessage = '';
+  let completed = false;
+  const usage = { input: [], output: [] };
+  const push = (role, block) => messages.push({ type: role, message: { role, content: [block] }, parent_tool_use_id: null });
+  for (const { type, item, usage: u } of events) {
+    if (type === 'turn.completed') {
+      completed = true;
+      usage.input.push(u?.input_tokens);
+      usage.output.push(u?.output_tokens);
+    }
+    if (type !== 'item.completed' || !item) continue;
+    const found = [];
+    if (item.type === 'agent_message') {
+      lastMessage = item.text;
+      push('assistant', { type: 'text', text: item.text });
+    } else if (item.type === 'command_execution') {
+      found.push({ name: 'Bash', input: { command: item.command } });
+      for (const m of item.command.matchAll(/skills\/([\w-]+)\/SKILL\.md/g)) found.push({ name: 'Skill', input: { skill: m[1] } });
+    } else if (item.type === 'file_change') {
+      for (const { path, kind } of item.changes ?? []) found.push({ name: kind === 'add' ? 'Write' : 'Edit', input: { file_path: path } });
+    } else if (item.type === 'collab_tool_call' || item.type === 'mcp_tool_call') {
+      found.push({ name: item.tool === 'spawn_agent' ? 'Agent' : item.tool, input: item.arguments ?? { prompt: item.prompt } });
+    }
+    for (const [i, call] of found.entries()) {
+      const block = { type: 'tool_use', id: `${item.id}.${i}`, ...call };
+      calls.push(block);
+      push('assistant', block);
+    }
+    const output = item.aggregated_output;
+    if (output !== undefined) push('user', { type: 'tool_result', tool_use_id: item.id, content: output });
+  }
+  return {
+    calls, lastMessage,
+    trace: messages.map((m) => JSON.stringify(m)).join('\n'),
+    error: completed ? null : 'codex turn did not complete',
+    usage: { costUsd: null, inputTokens: sum(usage.input), outputTokens: sum(usage.output), turns: null },
+  };
+}
+
 export function normalizeTrace(lines, agent) {
   const events = [];
   for (const line of lines) {
@@ -96,6 +140,7 @@ export function normalizeTrace(lines, agent) {
       // A stray line from the CLI's stderr or a warning is not part of the trace.
     }
   }
+  if (agent === 'codex') return normalizeCodex(events);
   const calls = [];
   const messages = [];
   let lastMessage = '';

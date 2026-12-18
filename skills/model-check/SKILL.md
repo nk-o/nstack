@@ -49,7 +49,7 @@ DOM environment, a reducer, a module with its clock and network faked. A hand-wr
 the code drifts from it; the real code cannot.
 
 When the logic is spread across booleans, timers, and handlers so that no state can be read
-back, that is a finding of its own. **Editing** in `AGENTS.md` prefers one state value
+back, that is a finding of its own. **Editing** in `using-nstack` prefers one state value
 with its transitions in one place, and a change that touches the logic is the place to make it
 one.
 
@@ -102,7 +102,7 @@ event adds a step to the world in the same diff.
 A violation in code that already shipped is a finding. Report its path and harm, and leave the
 product code as it is unless the task is to fix it. The test then lands with the fix, red
 before it and green after. Never weaken a property or lower the depth to make a run pass. A
-smaller depth needs a measurement, per **Proving and reviewing** in `AGENTS.md`.
+smaller depth needs a measurement, per **Proving and reviewing** in `using-nstack`.
 
 A hand model lists at its top the files and functions it stands for and the commit at which
 they last matched. Rerun this skill on it when a diff touches one of them, and move the commit

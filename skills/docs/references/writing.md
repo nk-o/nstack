@@ -2,7 +2,7 @@
 
 Every article keeps these sentence rules: one idea per sentence, the same word for the same
 thing, no figure of speech, no sentence that would read the same in another product, no colon
-splice, no intro that restates the title. **Talking** in `AGENTS.md` applies too. The
+splice, no intro that restates the title. **Talking** in `using-nstack` applies too. The
 `humanizer` skill's `references/PATTERNS.md` is the catalogue of machine-written tells. This
 file holds what is different about a help article, and where it overrides those. `lint.mjs` checks
 the rules marked _(lint)_, with the rule id in brackets.
@@ -123,7 +123,7 @@ around it, and a reader who comes from a search lands the same way.
 
 - Bold an interface label exactly as it appears. Punctuation goes outside the bold
   _(lint: bold-punct)_. A path through menus is "**Settings** > **Exports**".
-- Bold is for labels only, never for a lead-in to a paragraph. This overrides `AGENTS.md`,
+- Bold is for labels only, never for a lead-in to a paragraph. This overrides `using-nstack`,
   which allows a bold lead-in: in a help article a bold word reads as something to click.
 - A table for settings, two or three columns, one setting per row. A list for parallel items a
   reader compares. Prose for everything else, in paragraphs of two to four sentences: a page of

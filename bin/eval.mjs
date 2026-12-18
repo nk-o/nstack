@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { grade, loadCases, median, normalizeTrace, parseVerdict, score, walk } from './eval-lib.mjs';
 
-const USAGE = `Usage: node bin/eval.mjs --agent claude|amp [--case <glob>] [--tag <tag>] [--runs <n>]
+const USAGE = `Usage: node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>]
        [--concurrency <n>] [--model <id>] [--judge claude|amp] [--keep]
        [--before <git rev> | --against <result.json>]
 
@@ -17,7 +17,7 @@ Runs every selected case with this checkout's skills and grades it. With
 it exits 1 when a case scores lower than before. --against reuses a saved result as before.
 Results go to .amp/in/evals/<time>/. Each run spends usage on the agent's account.
 
-Claude Code needs ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN. Amp needs NSTACK_AMP_API_KEY
+Claude Code needs ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN. Codex needs OPENAI_API_KEY, or\nNSTACK_CODEX_AUTH holding a ChatGPT sign-in's auth.json, or ~/.codex/auth.json. Amp needs NSTACK_AMP_API_KEY
 or AMP_API_KEY, or a
 signed-in CLI outside a multiplayer thread.`;
 
@@ -45,8 +45,8 @@ for (let i = 0; i < args.length; i++) {
   else if (flag === '--keep') options.keep = true;
   else fail(`unknown argument ${flag}`);
 }
-if (!['claude', 'amp'].includes(options.agent)) fail('--agent must be claude or amp');
-options.judge ??= options.agent;
+if (!['claude', 'amp', 'codex'].includes(options.agent)) fail('--agent must be claude, amp, or codex');
+options.judge ??= options.agent === 'codex' ? 'claude' : options.agent;
 if (!['claude', 'amp'].includes(options.judge)) fail('--judge must be claude or amp');
 for (const key of ['runs', 'concurrency']) if (!Number.isInteger(options[key]) || options[key] < 1) fail(`--${key} takes a positive integer`);
 if (options.before && options.against) fail('--before and --against cannot be combined');
@@ -93,6 +93,7 @@ function run(command, argv, { cwd, env, input, timeoutSeconds, stdoutFile }) {
 function rulesFor(set, agent) {
   if (!existsSync(join(set, 'skills', 'using-nstack'))) return readFileSync(join(set, 'AGENTS.md'), 'utf8');
   if (agent === 'amp') return execFileSync(process.execPath, [join(set, 'amp', 'publish.mjs'), 'guidance'], { encoding: 'utf8' });
+  if (agent === 'codex') return 'Load the using-nstack skill at the start of every session, before the first reply.\n';
   const strip = (file) => readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
   return strip(join(set, 'skills', 'using-nstack', 'SKILL.md')) + '\n' + strip(join(set, 'skills', 'using-nstack', 'references', 'claude-code.md'));
 }
@@ -104,6 +105,16 @@ function prepareHome(home, set, agent) {
     writeFileSync(join(home, '.claude', 'CLAUDE.md'), rulesFor(set, agent));
     return;
   }
+  if (agent === 'codex') {
+    const codex = join(home, '.codex');
+    mkdirSync(join(home, '.agents'), { recursive: true });
+    mkdirSync(codex, { recursive: true });
+    cpSync(join(set, 'skills'), join(home, '.agents', 'skills'), { recursive: true });
+    writeFileSync(join(codex, 'AGENTS.md'), rulesFor(set, agent));
+    const auth = process.env.NSTACK_CODEX_AUTH ?? (existsSync(join(process.env.HOME ?? '', '.codex', 'auth.json')) ? readFileSync(join(process.env.HOME, '.codex', 'auth.json'), 'utf8') : null);
+    if (auth) writeFileSync(join(codex, 'auth.json'), auth, { mode: 0o600 });
+    return;
+  }
   const config = join(home, '.config', 'amp');
   mkdirSync(config, { recursive: true });
   cpSync(join(set, 'skills'), join(config, 'skills'), { recursive: true });
@@ -112,7 +123,7 @@ function prepareHome(home, set, agent) {
 }
 
 function agentEnv(home) {
-  const keep = ['PATH', 'LANG', 'TERM', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'AMP_API_KEY', 'AMP_URL', 'NODE_EXTRA_CA_CERTS'];
+  const keep = ['PATH', 'LANG', 'TERM', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'AMP_API_KEY', 'AMP_URL', 'NODE_EXTRA_CA_CERTS'];
   const env = Object.fromEntries(keep.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
   // AMP_API_KEY in a runner's own environment replaces the runner's sign-in, so the eval's
   // Amp token can arrive under its own name and reach only the agent runs.
@@ -123,7 +134,7 @@ function agentEnv(home) {
     mkdirSync(join(home, '.local', 'share'), { recursive: true });
     cpSync(ampData, join(home, '.local', 'share', 'amp'), { recursive: true });
   }
-  return { ...env, HOME: home, XDG_CONFIG_HOME: join(home, '.config'), GIT_CONFIG_NOSYSTEM: '1' };
+  return { ...env, HOME: home, CODEX_HOME: join(home, '.codex'), XDG_CONFIG_HOME: join(home, '.config'), GIT_CONFIG_NOSYSTEM: '1' };
 }
 
 function agentCommand(agent, prompt, { model, maxTurns, judge = false }) {
@@ -131,6 +142,10 @@ function agentCommand(agent, prompt, { model, maxTurns, judge = false }) {
     return ['claude', ['-p', '--output-format', 'stream-json', '--verbose',
       ...(judge ? ['--max-turns', '1', '--tools', ''] : ['--dangerously-skip-permissions', '--max-turns', String(maxTurns ?? 200)]),
       ...(model ? ['--model', model] : [])], prompt];
+  }
+  if (agent === 'codex') {
+    return ['codex', ['exec', '--json', '--skip-git-repo-check', '--dangerously-bypass-approvals-and-sandbox',
+      ...(model ? ['--model', model] : []), '-'], prompt];
   }
   return ['amp', ['--execute', '--stream-json', '--no-notifications',
     ...(model ? ['--model', model] : [])], prompt];

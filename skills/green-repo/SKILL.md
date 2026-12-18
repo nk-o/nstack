@@ -24,7 +24,7 @@ description: >-
 
 4. For anything still failing, find out which is wrong before editing: the implementation, the
    test or its expectation, the config or tooling, or flakiness. Fix that layer and relax no
-   check to go green, per **Proving and reviewing** in `AGENTS.md`. An outdated snapshot is regenerated to the
+   check to go green, per **Proving and reviewing** in `using-nstack`. An outdated snapshot is regenerated to the
    new intended output, not deleted.
 
 5. When more than one reasonable fix exists and you are not confident which is correct, **stop

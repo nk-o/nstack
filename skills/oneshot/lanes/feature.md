@@ -2,7 +2,7 @@
 
 1. **Ground.** Read the code the feature touches and its existing patterns. When decisions are
    open that the code does not settle, run `brainstorm` and take its recommended options per
-   **Decisions** in `AGENTS.md`. When it shows the work needs more than one pull request,
+   **Decisions** in `using-nstack`. When it shows the work needs more than one pull request,
    switch to [plan.md](plan.md).
 2. **Requirements and worst cases.** Write them per step 2 of the skill. For each screen,
    endpoint, job, or command the feature adds or changes, pick the worst cases now from

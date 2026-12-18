@@ -166,7 +166,7 @@ together before looking again.
 
 1. **Fix.** Fix the cause at the narrowest level that holds it, inside the system, per step 3 of
    `refine`. For layout breaks, the table in step 4 of `break-it`'s UI cases names the usual cause. A fix
-   that changes logic, such as a state, a retry, or a handler, gets a test, per `AGENTS.md`.
+   that changes logic, such as a state, a retry, or a handler, gets a test, per `using-nstack`.
 2. **Checkpoint.** Accepted rounds are staged with `git add -A`, so `git diff` holds only the
    current round. Save it with `git add -N . && git diff > <run>/r<N>.patch`, since a plain
    `git diff` leaves out the files the round created. To revert the round, run
@@ -217,7 +217,7 @@ reject, with your recommendation first. A rejected decision goes to **Rejected**
 and the default branch's head. Apply the picked ones as one more round, steps 4 and 5, and add
 their pairs to the report.
 
-In chat, per **Talking** in `AGENTS.md`: what changed for the people who use it, with the
+In chat, per **Talking** in `using-nstack`: what changed for the people who use it, with the
 report's path, the decisions still open, and what stayed unverified when the user would
 otherwise trust it, such as WebKit, real devices, or a state the CLI could not reach. The changes stay staged on the run's branch. When the user asks
 for a pull request, commit them per `commit-message` and open it per `pr`.

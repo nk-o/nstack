@@ -7,7 +7,7 @@ Act on the latest head. Apply the **CI** and **Comments** rules in
   start the one allowed rerun with `gh run rerun <run-id> --failed`.
 - For a conflict, fetch the upstream base, merge it into the PR branch, run `green-repo`,
   commit, and push without rewriting branch history. Keep the intent of both sides. A
-  resolution that needs a choice takes its tier in **Decisions** in `AGENTS.md`. A branch that is merely behind needs nothing.
+  resolution that needs a choice takes its tier in **Decisions** in `using-nstack`. A branch that is merely behind needs nothing.
 - For new comments and reviews, verify the findings against the code. Fix each `FIX`, run
   the checks, commit, and push. Reply only in the relevant threads. State what changed and
   the commit, or cite the line that addresses the finding. Resolve a bot's thread after

@@ -29,7 +29,7 @@ check, and only its verdict is left to rule.
 | `WRONG` | The code does not say what the finding says. Quote the `file:line` that disproves it |
 | `STALE` | The code it quotes is already gone from this branch |
 | `LATER` | Real, but the diff never touched it, or its fix would stand as its own PR |
-| `DECIDE` | Real, but the fix means a choice on the stop list in **Decisions** in `AGENTS.md`. Options to the user, recommended first, and no edit |
+| `DECIDE` | Real, but the fix means a choice on the stop list in **Decisions** in `using-nstack`. Options to the user, recommended first, and no edit |
 
 What decides it:
 
@@ -38,7 +38,7 @@ What decides it:
   findings you may decline.
 - Fix the defect the finding proves, not the patch it proposes, and fix it at its cause. A
   fix that routes around a cause this branch can reach is a second defect, per **Editing** in
-  `AGENTS.md`.
+  `using-nstack`.
 - A confident tone, a severity label, a reviewer's model, and agreement between reviewers are
   not evidence. A `FIX` rests on a line you quoted or an input you ran, not on the reviewer's
   account of it. A finding that wants working code restructured has to name the input that
@@ -57,19 +57,19 @@ What decides it:
 - A finding about a case that does not exist is `LATER`, not `FIX`. The test is
   `prod-review`'s Dormant bucket: a flag that is off, an input no caller sends, a format
   nothing serves. It turns into `FIX` when this branch made it reachable. **Editing** in
-  `AGENTS.md` governs review fixes as much as first drafts, so error handling, options, and
+  `using-nstack` governs review fixes as much as first drafts, so error handling, options, and
   abstraction go in only for a case that exists.
 - For every `FIX`, ask whether the same class of defect can come back in other code. The
   regression test the fix adds protects this code and is not a Guard. When a type, a lint
   rule, or a project-wide check would stop the class elsewhere, write that as the finding's
   **Guard**: one line naming the rule and the file it goes in. A Guard is not applied in this
-  branch, per **Lessons** in `AGENTS.md`. A defect with no mechanism to recur in
+  branch, per **Lessons** in `using-nstack`. A defect with no mechanism to recur in
   other code gets no Guard, and most get none.
 - `DECIDE` is rare. When the intent, the spec, or the existing contract pins the right
   behavior, that is a `FIX`; do not hand work back as questions. So is a fix that needs a
   choice off the stop list: build the recommended option and name it as a `decided:` line. A
   fix that would turn off, gate, narrow, or drop a behavior that works today is not made; name
-  that change in one line, per **Decisions** in `AGENTS.md`.
+  that change in one line, per **Decisions** in `using-nstack`.
 
 ## Fix, then check
 
@@ -90,6 +90,6 @@ One pass per call, then stop. Not finding much to change is the success case.
 Answer in the numbers the review used so each line matches its finding: number, verdict in
 plain words, and what you did or why you did not. Then, in a few sentences, whether the checks
 you ran pass, how many lines the fixes changed, the findings left for later, and each `DECIDE`
-as a question per **Decisions** in `AGENTS.md`. Guards go in the result, for `reflect`. Committing, pushing, replying, and resolving
+as a question per **Decisions** in `using-nstack`. Guards go in the result, for `reflect`. Committing, pushing, replying, and resolving
 threads belong to the skill or lane that called this one. Run on its own, it stops at the
 report and leaves them to the user.

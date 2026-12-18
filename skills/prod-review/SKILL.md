@@ -53,7 +53,7 @@ Sort the code under review into three buckets and write down which is which:
 | --- | --- | --- |
 | **Live** | Reaches a real user who did nothing, already or the moment this merges | Every changed line, differentially. With no diff, every line on a path a real user reaches |
 | **Dormant** | Behind a flag that is off, a new entity nobody has yet, a caller that does not exist | Correctness only. A bug here is fixed on the default branch, not in an incident. Code this change adds that nothing outside its own tests calls is a finding for this change, to wire or remove, unless something outside the repository calls it, such as a package export, a route, or a hook |
-| **Inert** | Tests, fixtures, docs, generated files | Read tests against the Tests kind in `<the deslop skill's directory>/criteria.md`, or against **Proving and reviewing** in `AGENTS.md` when `deslop` is turned off. A test it would remove, and a relaxed gate, are findings |
+| **Inert** | Tests, fixtures, docs, generated files | Read tests against the Tests kind in `<the deslop skill's directory>/criteria.md`, or against **Proving and reviewing** in `using-nstack` when `deslop` is turned off. A test it would remove, and a relaxed gate, are findings |
 
 Prove each placement rather than assuming it: grep for the callers, check whether the flag is
 on, check whether any row of the new type exists. "Nobody has this entity yet" is a claim you
@@ -138,7 +138,7 @@ rather than the code it checks, such as a deleted or loosened assertion, a skip 
 timeout, a retry count, a threshold, an updated snapshot, a suppression, or a CI or linter
 config. Find them in the diff's test, snapshot, and config files and in its added suppression
 comments, read each one, and say what it relaxes. One with no measurement in the diff and no
-decision from the user is a finding, per **Proving and reviewing** in `AGENTS.md`. With none, write
+decision from the user is a finding, per **Proving and reviewing** in `using-nstack`. With none, write
 `Gate edits. none`, and for shipped code, `Gate edits. not a diff`. Then what you traced and
 found unchanged, and what this review could not reach. Name the load you assumed in one of
 them.

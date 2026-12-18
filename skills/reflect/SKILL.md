@@ -25,8 +25,8 @@ workspace's `cwd`. Elsewhere, the reader works from this conversation's own hist
 Start one read-only subagent with the thread ID and this brief. It returns the lessons it
 finds, each as: the rule in one sentence; the moment it comes from, quoted; the route, one
 of `project: <file>` for a type, a lint rule, a CI check, or the project's `verify-<app>` or
-`AGENTS.md`, `<skill>/SKILL.md, section <name>`, `AGENTS.md, section <name>`,
-or `tune description: <skill>` when the skill existed and did not fire. The route follows **Lessons** in `AGENTS.md`: a lesson
+`AGENTS.md`, `<skill>/SKILL.md, section <name>`, `using-nstack/SKILL.md, section <name>`,
+or `tune description: <skill>` when the skill existed and did not fire. The route follows **Lessons** in `using-nstack`: a lesson
 about one codebase goes to that codebase. It looks
 for corrections the user made, a skill step that was skipped or misread, a check that was
 self-reported instead of run, a fact the agent was handed that it could have looked up, and a
@@ -54,7 +54,7 @@ Open the target file for each one.
   buried or easy to skip past, propose moving or tightening it instead.
 - The whole class is already caught by a test, type, or check the project runs: reject. A
   regression test for the one bug does not cover its class.
-- Routed to a skill or `AGENTS.md` in this set but true of one project only, such as a rule
+- Routed to a skill in this set but true of one project only, such as a rule
   that names a product, a repository, or a stack the skill does not detect first: route it to
   that project, or rewrite it as the rule that holds on any project.
 - Stale: the code, flow, or approach it names is gone or now works another way, which `git log`

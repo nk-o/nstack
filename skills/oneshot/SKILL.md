@@ -54,7 +54,7 @@ short:
   before editing.
 - **Decisions.** Each choice a user could notice that the request left open, such as wording, a
   label, a default, or a placement, as `decided: <what>, because <why>`. Stop and
-  ask only for the stop list in `AGENTS.md`, with the recommended option first. When the user
+  ask only for the stop list in `using-nstack`, with the recommended option first. When the user
   is away, decide the recommended option for anything off the stop list and go on; never
   perform a stop-list item unasked.
 
@@ -106,7 +106,7 @@ back the way `using-nstack`'s file for this client says.
 
 ## Report
 
-Write the result per **Talking** in `AGENTS.md`: the state first (what works now, committed or
+Write the result per **Talking** in `using-nstack`: the state first (what works now, committed or
 pushed, what waits on the user), the sign-off table or a link to the plan that holds it, the
 Before and After screenshots for UI, the review rounds and what they fixed, decisions the user
 may overturn, and anything not verified. Say where to look at the result and how to open it.

@@ -47,8 +47,8 @@ Then, in this order:
    checks, data model and migrations, cached or client-held state that goes stale,
    background work and retries, and any rule the repository states that this change would
    skip.
-4. **Principles.** For each behavior a user touches, the rules it must keep, per **Principles
-   before behavior** in `AGENTS.md`, one line each: a short title, the rule, and its source
+4. **Principles.** For each behavior a user touches, the rules it must keep under repeated
+   input, interruption, failure, keyboard, and touch, one line each: a short title, the rule, and its source
    (the project's principles, the platform's native behavior, the user's words). A rule none
    of those settles is marked `open` and goes to phase 2 as a decision. These are what the
    build is checked against, so a vague one ("feels smooth") is rewritten until a test or a
@@ -88,7 +88,7 @@ outside the repository, and report the result in one line.
 Then take out the ones already answered: by the user's
 words, the project's documented rules or principles, a pattern the codebase follows, or one
 option that beats the rest on every count. Each goes into the decision record with its
-source, and none is asked. Each one left takes its tier in **Decisions** in `AGENTS.md`: a
+source, and none is asked. Each one left takes its tier in **Decisions** in `using-nstack`: a
 decide-and-tell choice, such as wording or a behavior detail, is taken with its recommended
 option and goes into the record as a `decided:` line. Ask only the goal when the request
 leaves it open, a stop-list item, and the one approval of a plan of several pull requests. When nothing is left to ask, say so in one line and go to the exit.
@@ -99,7 +99,7 @@ Take the decisions left to ask:
   recommended option first.
 - More than three, or decisions that depend on each other: ask in rounds. Each round asks
   only the frontier, the decisions whose prerequisites are already answered, in the format of
-  **Decisions** in `AGENTS.md`, and the next round waits for the answers.
+  **Decisions** in `using-nstack`, and the next round waits for the answers.
 
 ## Exit
 
@@ -123,5 +123,5 @@ nothing until the user picks.
 ## Inside `oneshot`
 
 When `oneshot` runs this skill, phase 2 asks only decisions on the stop list in **Decisions** in
-`AGENTS.md`, takes the recommended option of every other one as a `decided:` line in the
+`using-nstack`, takes the recommended option of every other one as a `decided:` line in the
 thread, and the work goes on in the same turn.

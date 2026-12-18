@@ -42,8 +42,8 @@ the task and reuse it across prototypes, code, and Figma.
 The current request wins over saved guidance. `DESIGN.md` governs durable visual decisions;
 the existing implementation supplies evidence and available components. If they disagree,
 name the conflict before changing it. A local refinement does not authorize a new identity.
-Ask only for an unresolved decision that changes the result, following the host's question
-rule in `AGENTS.md`. Do not repeat questions the user already answered.
+Ask only for an unresolved decision that changes the result, following **Decisions** in
+`using-nstack`. Do not repeat questions the user already answered.
 
 ## Document a system
 

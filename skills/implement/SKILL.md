@@ -40,7 +40,7 @@ that can run apart from the rest may go to its own thread, as `oneshot` says.
 - A wrong detail in the plan (a file moved, a name differs): fix it, add one line under
   **Deviations** in plan.md.
 - A conflict with the spec, or a recorded decision reality has broken: stop and ask.
-- Something the plan does not say that a user will notice: decide it as `AGENTS.md` says and add
+- Something the plan does not say that a user will notice: decide it as **Decisions** in `using-nstack` says and add
   a `decided:` line under **Deviations**.
 
 ## Finish

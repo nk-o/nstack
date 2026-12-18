@@ -1,7 +1,7 @@
 # nstack in Amp
 
 Amp is the client nstack is tuned for. Publishing the set to a workspace with
-`bin/amp-skills.mjs` puts the rules of `using-nstack` and this file into the workspace's Global
+`amp/publish.mjs` puts the rules of `using-nstack` and this file into the workspace's Global
 AGENTS.md, so every thread has them without loading anything.
 
 | Skills say | In Amp |

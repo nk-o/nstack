@@ -75,7 +75,7 @@ names are the exception.
 
 Give each kind to its own read-only subagent where the host has them, all at once. On Claude
 Code, architecture goes to `Explore`. The other kinds go to `general-purpose`, because they
-judge by rules in `AGENTS.md` or run commands, and Explore does neither. Each brief carries the scope, the ledger's
+judge by the session's rules or run commands, and Explore does neither. Each brief carries the scope, the ledger's
 **Rejected** lines for its kind, the row format in step 3, the added-lines file for
 recurrence, and the rule that it returns leads with `file:line` and no fixes. Without
 subagents, sweep the kinds yourself one after another.
@@ -118,7 +118,7 @@ Findings start in the range. A fix may land in older code when that is where the
   `@ts-expect-error`, `as any`, `as unknown as`, `# type: ignore`, `noqa`. A rule the
   project's own config turns off for that path is not a suppression, and neither is one whose
   reason starts with `improve: existing` or `garden: existing`. For each, find the cause and
-  decide whether it is in reach, per **Editing** in `AGENTS.md`. A comment that blames
+  decide whether it is in reach, per **Editing** in `using-nstack`. A comment that blames
   something outside the repository is a claim: check it by running something, such as a type
   probe or a call, before the workaround stays.
 - **Copies.** Strongest first: a commit in the range that made the same edit in several places;
@@ -238,7 +238,7 @@ Then update the ledger. Lines already there stay unless a rule in step 3 took th
 
 ## 5. Plan the picked rows
 
-- **One folder per concern**, per **Commits and pull requests** in `AGENTS.md`. The picked
+- **One folder per concern**, per **Commits and pull requests** in `using-nstack`. The picked
   `GUARD` and `REMOVE` rows and the map `FIX` rows share one folder, `cleanup-<YYYY-MM-DD>`.
   Each other `FIX` and each `DEEPEN` gets its own.
 - **A `DEEPEN` row is designed with the user first.** Run `grilling` on it: constraints,

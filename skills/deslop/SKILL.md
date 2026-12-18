@@ -17,9 +17,8 @@ What counts as slop, what stays, and the proof each removal needs are in
 [criteria.md](criteria.md). Read it for either mode.
 
 Let the test runner execute the cases. For a delegated inventory, give each read-only reviewer
-a related slice of code and tests. Use the existing executor's `light` tier per **Delegating**
-in `AGENTS.md`, with the user's overrides. When the host cannot use that model, review the
-slice in this session and report the limitation. The agent running the pass checks executable
+a related slice of code and tests, as a subagent on the session's own model. When the client
+has no subagents, review the slice in this session. The agent running the pass checks executable
 evidence before recommending or applying an uncertain or consequential removal.
 
 ## Audit mode
@@ -108,11 +107,11 @@ check the pass cannot fix runs out, ship what is committed. The body and the rep
 and name the ledger the next run resumes from.
 
 For a kind that will come back, such as unused exports the project's dead-code tool skips, add
-a **Guard** line per **Lessons** in `AGENTS.md`. `improve-code` plans guards.
+a **Guard** line per **Lessons** in `using-nstack`. `improve-code` plans guards.
 
 ## 5. Report
 
-The end-of-work reply in **Talking** in `AGENTS.md`: the pull request link, whether the
+The end-of-work reply in **Talking** in `using-nstack`: the pull request link, whether the
 pass is complete or partial and how much is left, and the line counts before and after for
 code and tests. Then each `DECIDE` as a question per **Decisions**, and the gaps and the rename
 or refactor candidates only when the user would act on them. The rest is in the pull request

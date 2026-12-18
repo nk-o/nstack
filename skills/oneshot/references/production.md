@@ -10,7 +10,7 @@ or has a constant default, a non-unique index built without blocking writes wher
 can, or a new optional field in a stored record. Such a change needs no question: write one
 `Attention. <what it adds>` line in the reply and the plan, and run the checks below.
 
-Anything else is on the stop list in `AGENTS.md` and needs the user's words: a unique index, a
+Anything else is on the stop list in `using-nstack` and needs the user's words: a unique index, a
 foreign key or check constraint on existing rows, a column made required, a rename, a type
 change, a drop, or a rewrite of rows.
 

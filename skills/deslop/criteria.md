@@ -10,7 +10,7 @@ Goes: a line that says what the next line does, a section banner, commented-out 
 restated name, history ("added for #123", "previously this used X"), a TODO with no
 issue, a defense of this repository's own design.
 
-Stays: the keep list in **Editing** in `AGENTS.md`, and nothing else. Any comment a runtime,
+Stays: the keep list in **Editing** in `using-nstack`, and nothing else. Any comment a runtime,
 compiler, bundler, or checker reads is on it: a WordPress `Template Name:` header, a
 `webpackChunkName` or `#__PURE__` annotation, a shebang, JSDoc or PHPDoc types a checker reads.
 
@@ -45,7 +45,7 @@ Goes:
   helper. Move it to the project's shared test helpers, or create that file where the project
   keeps them.
 
-Stays: the protection named in the permanent-test rule in **Proving and reviewing** in `AGENTS.md`.
+Stays: the protection named in the permanent-test rule in **Proving and reviewing** in `using-nstack`.
 
 Proof for a test that claims to guard behavior: first confirm the candidate and the relevant
 remaining checks pass on the unmodified scratch copy. For each distinct input class and
@@ -100,4 +100,4 @@ case that exists, so it stays.
 In a diff only. Flag, do not fix: a raised limit, timeout, budget, or retry count, an exact
 value loosened to a range, an added skip or focus, or a test deleted while the code it tested
 stays without the proof under **Tests**. Each needs a measurement in the diff or the user's
-decision, per **Proving and reviewing** in `AGENTS.md`.
+decision, per **Proving and reviewing** in `using-nstack`.
