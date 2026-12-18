@@ -28,12 +28,11 @@ step 2. Keep `improve-ui-<YYYY-MM-DD>/` and the ledger `improve-ui.md` in `.amp/
 - **Clean tree.** The run checkpoints its rounds in the git index, so it starts from a tree with
   no changes. When there are changes, ask whether to commit them, set them aside, or stop, with
   in the final message of the turn. Get off the default branch with `git switch -c`, onto `improve-ui-<date>`.
-- **Driver.** Run `<the worktree skill's directory>/wt.sh adopt` when the repository has
-  `.claude/worktree.json`. The project's `verify-<app>` skill drives every capture, so rounds
-  compare the same states: run its `start`, `doctor`, and `map`. Without one, run
-  `worktree-setup` first and commit what it writes on its own, so round 1 holds only UI fixes.
-  A capture or a state the CLI cannot reach is added to the CLI, per
-  that skill's rules, not written as a one-off script.
+- **Driver.** One driver takes every capture, so rounds compare the same states. When the
+  project has a `verify-<app>` skill, run its `start`, `doctor`, and `map` and add a capture or
+  state it cannot reach to it, not to a one-off script. Without one, write a single capture
+  script under `.amp/in/` that starts the app and shoots each screen and state, and reuse it in
+  every round.
 - **Context.** Read `design-context` for `DESIGN.md`, tokens, shared components, and the screens
   the target must match. Without a `DESIGN.md`, the existing system is the authority.
 - **Complaints.** Each thing the user named in the argument is a row in `run.md` before the

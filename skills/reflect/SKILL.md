@@ -34,7 +34,7 @@ tool or command quirk that cost time. Every lesson an end-of-work reply names is
 
 - A fact the agent could not reach at all, such as the dev server's log, a service's state,
   or a third-party response, so it guessed or asked. The route is the project's
-  `verify-<app>` or `.claude/worktree.json`, for example a log the dev server tees to a file.
+  `verify-<app>` skill or its `AGENTS.md`, for example a log the dev server tees to a file.
 - A tool call that cost far more than its answer: a whole large file read for one value, an
   unbounded search, a CLI that prints thousands of lines. The route is a narrower command in
   the project's CLI or a script beside the skill that made the call.

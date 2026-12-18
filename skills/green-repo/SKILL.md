@@ -8,8 +8,7 @@ description: >-
 
 # Green repo
 
-1. Find the gates. When `.claude/worktree.json` carries a `checks` list, run those commands in
-   that order: they are the repository's own CI gates. Otherwise run the `package.json` scripts
+1. Find the gates. Run the `package.json` scripts
    that exist, in this order: `format`, `lint`, `type-check`, `test`, `knip`, `build`, then each
    other verification script a CI workflow calls or the user names. Leave out anything that is not
    verification, such as a deploy, a release, `dev`, a watch mode, or a bench that needs live

@@ -80,8 +80,7 @@ next one.
 **Docs and writing.** `docs` writes and maintains help articles. `humanizer` edits long-form copy
 so it reads like a person wrote it.
 
-**Machines and trackers.** `worktree`, `worktree-setup`, and `dev-tidy` manage worktrees, ports,
-and leftovers on a shared machine. `issue-tracker` keeps an Oner task current.
+**Trackers.** `issue-tracker` keeps an Oner task current.
 
 ## How quality is measured
 

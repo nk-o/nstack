@@ -13,5 +13,4 @@
 | A server the user opens | `amp orb service start <name> --command '<cmd>' --portal` |
 | A service (Oner, Sentry) | Amp's MCP tools, never a CLI with a stored token |
 
-In an orb, the repository, network, and Chrome are the orb's own; use default ports. On a
-runner, a machine threads share, use `worktree`.
+In an orb, the repository, network, and Chrome are the orb's own; use default ports.
