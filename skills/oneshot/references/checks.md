@@ -1,6 +1,8 @@
 # Checks every code change ends with
 
-Run these in order on what this task wrote. A step is skipped only with the reason this file
+Run these in order on what this task wrote, all within this turn: wait for every subagent's
+result before the next step, and never end the turn waiting on a check or review this file
+starts. A step is skipped only with the reason this file
 gives for it, written in the plan or the reply. Each result names the commit it ran on; a
 result from before the last edit is stale.
 
