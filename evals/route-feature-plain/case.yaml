@@ -1,8 +1,8 @@
 schema_version: "1.1"
 name: route-feature-plain
 description: >-
-  nstack AGENTS.md, Proving and reviewing: "Every code change except a one-line edit goes through
-  the done skill". A plain feature request (a new column in the order export) starts the work
-  skill, done or its replacement oneshot.
+  nstack rules, Proving and reviewing: "Every code change except a one-line edit goes through the
+  oneshot skill". A plain feature request that needs a renamed, reformatted column, more than one
+  line, starts the work skill (oneshot, or done for the baseline).
 context:
   scaffold_script: fixture.sh

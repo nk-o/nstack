@@ -2,4 +2,5 @@
 tags: [route]
 ---
 
-Why does the CSV export break when a customer name contains a comma?
+Customers with a comma in their name, like "Lee, Ann", get their row split into extra columns in
+the order CSV export. Fix it.

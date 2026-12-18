@@ -5,7 +5,8 @@ description: >-
   feature, refine, refactor, perf, review, plan), pins the requirements and the worst cases
   before the first edit, calls the skills each step needs, and signs off every requirement
   against evidence before it reports. Use for every bug fix, feature, refactor, speed-up, UI
-  change, or round of review fixes, including a reported failure ("why does X break"). Not for
+  change, or round of review fixes, including a reported failure ("why does X break"), and load
+  it before the first edit, also when the change looks small. Not for
   an explanation, a question about how code works, an idea to think through, or a one-line
   edit.
 ---

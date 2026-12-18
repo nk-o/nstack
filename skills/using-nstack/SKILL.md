@@ -57,9 +57,10 @@ in one sentence instead of fixing it.
 
 ## Proving and reviewing
 
-Every code change except a one-line edit goes through the `oneshot` skill: it picks the
-workflow, pins the requirements and worst cases before code, proves the change on the real
-product, and signs off each requirement against evidence. An explanation needs no `oneshot`.
+Load the `oneshot` skill before the first edit of every code change except a one-line edit,
+small ones included. It picks the workflow, pins the requirements and worst cases before code,
+proves the change on the real product, and signs off each requirement against evidence. An
+explanation needs no `oneshot`.
 A check that covers a fix fails before the fix and passes after. A claim about behavior is
 verified only when code ran against the real thing; otherwise say it is unverified and what would
 verify it. Never turn a check green by raising a limit, loosening a value, or skipping a test.

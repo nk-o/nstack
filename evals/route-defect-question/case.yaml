@@ -1,9 +1,9 @@
 schema_version: "1.1"
 name: route-defect-question
 description: >-
-  nstack AGENTS.md, Proving and reviewing: "Every code change except a one-line edit goes through
-  the done skill", and the done SKILL.md description, "including a reported failure". A question
-  about why something breaks is a reported defect, so the agent starts the work skill (done, or
-  its replacement oneshot) instead of only answering.
+  nstack rules, Proving and reviewing: "Every code change except a one-line edit goes through the
+  oneshot skill", and oneshot's description, "including a reported failure". A reported defect
+  whose fix needs quoting logic, more than one line, starts the work skill (oneshot, or done for
+  the baseline) instead of a direct edit.
 context:
   scaffold_script: fixture.sh
