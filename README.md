@@ -1,10 +1,51 @@
-# nstack
+<!--
+Every picture comes twice, for a wide and a narrow column, and empty.svg hides the one that does
+not fit. One <picture> cannot do both: when a visitor picks a GitHub theme by hand, GitHub drops
+the width condition from its dark source, and Safari ignores the theme inside an SVG. The tags
+touch because a space between them would put the hidden picture on a line of its own.
+-->
+<h1 align="center">
+<picture><source
+  media="(max-width: 1100px)" srcset="docs/assets/empty.svg"><source
+  media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg"><img
+  src="docs/assets/header-light.svg" alt="nstack"></picture><picture><source
+  media="(min-width: 1100.02px)" srcset="docs/assets/empty.svg"><source
+  media="(prefers-color-scheme: dark)" srcset="docs/assets/header-phone-dark.svg"><img
+  src="docs/assets/header-phone-light.svg" alt=""></picture>
+</h1>
 
-Agent skills that take a code change from request to a proven, reviewed result. One copy works
-in Amp, Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and any client that reads
-[Agent Skills](https://agentskills.io) folders. MIT licensed.
+<div align="center">
+
+Skills that take a code change from request to a proven, reviewed result.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+<p>
+<picture><source
+  media="(max-width: 1100px)" srcset="docs/assets/empty.svg"><source
+  media="(prefers-color-scheme: dark)" srcset="docs/assets/agents-dark.svg"><img
+  src="docs/assets/agents-light.svg" alt="Works in Amp, Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, and OpenCode"></picture><picture><source
+  media="(min-width: 1100.02px)" srcset="docs/assets/empty.svg"><source
+  media="(prefers-color-scheme: dark)" srcset="docs/assets/agents-phone-dark.svg"><img
+  src="docs/assets/agents-phone-light.svg" alt=""></picture>
+</p>
+
+</div>
+
+One copy of each skill works in every client that reads [Agent Skills](https://agentskills.io)
+folders. Amp gets a little more: the rules can be published to a whole workspace.
 
 ## How it works
+
+<p align="center">
+<picture><source
+  media="(max-width: 1100px)" srcset="docs/assets/empty.svg"><source
+  media="(prefers-color-scheme: dark)" srcset="docs/assets/oneshot-dark.svg"><img
+  src="docs/assets/oneshot-light.svg" alt="How oneshot works: a fix, feature, refine, refactor, perf, review, or plan request enters oneshot, which picks the workflow. Then come Requirements, with worst cases, before any code; Build, with the skills each step needs; Check, with tests, the app, and fresh eyes; and the Proven result, with each requirement signed off."></picture><picture><source
+  media="(min-width: 1100.02px)" srcset="docs/assets/empty.svg"><source
+  media="(prefers-color-scheme: dark)" srcset="docs/assets/oneshot-phone-dark.svg"><img
+  src="docs/assets/oneshot-phone-light.svg" alt=""></picture>
+</p>
 
 Ask for a change in plain words. The `oneshot` skill takes it from there:
 
