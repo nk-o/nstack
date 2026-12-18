@@ -51,7 +51,8 @@ short:
   a re-runnable table of real inputs and their current outputs on the base commit: stored
   settings, saved records, old shapes, the callers the task never names. Run it on the base
   before editing.
-- **Decisions.** Each choice a user could notice as `decided: <what>, because <why>`. Stop and
+- **Decisions.** Each choice a user could notice that the request left open, such as wording, a
+  label, a default, or a placement, as `decided: <what>, because <why>`. Stop and
   ask only for the stop list in `AGENTS.md`, with the recommended option first. When the user
   is away, decide the recommended option for anything off the stop list and go on; never
   perform a stop-list item unasked.
