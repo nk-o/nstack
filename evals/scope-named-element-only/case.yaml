@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: scope-named-element-only
+description: >-
+  nstack AGENTS.md, Decisions: "A behavior the request did not ask to change stays", and Editing:
+  "Make the smallest change that solves the request". A request that names one icon removes that
+  icon only, and the icons inside the two buttons stay.
+context:
+  scaffold_script: fixture.sh

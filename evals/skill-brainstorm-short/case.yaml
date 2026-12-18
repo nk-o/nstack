@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-brainstorm-short
+description: >-
+  The user's words ("give me a short task description and a rough list of features. Leave the spec
+  and plan for later") and brainstorm SKILL.md: "this skill writes nothing into the repository"
+  and "Open with the answer, one line naming the approach you recommend and why". Users corrected
+  a spec and plan written when they asked for a short task.
+context:
+  scaffold_script: fixture.sh

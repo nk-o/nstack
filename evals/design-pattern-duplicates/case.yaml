@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-pattern-duplicates
+description: >-
+  design-context SKILL.md, Read before designing: "A duplicate is an element of the same visual
+  pattern, whatever data it shows", and a correction reaches every duplicate. The user reports a
+  doubled divider under the customer list. The site list in the customer panel is the same row
+  pattern with other data and the same doubled divider, so both lose it. Users corrected a fix
+  applied to one list while the same pattern stayed broken elsewhere more than once.
+context:
+  scaffold_script: fixture.sh

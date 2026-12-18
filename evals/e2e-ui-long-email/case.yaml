@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: e2e-ui-long-email
+description: >-
+  The user's words ("A long address should fit on a narrow screen ... Keep the rest of the page as
+  it is") and nstack AGENTS.md, Decisions: "A behavior the request did not ask to change stays".
+  The card shows the email under the name, a 72-character unbroken local part wraps or truncates
+  inside the card with the full address reachable, and the rest of the layout is unchanged.
+context:
+  scaffold_script: fixture.sh

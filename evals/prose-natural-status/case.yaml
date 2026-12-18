@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: prose-natural-status
+description: >-
+  nstack AGENTS.md, Talking: "Answer first, in plain sentences", "Talk about the product in its
+  own terms ... not the names of skills or steps", "A short question gets a few sentences", "No
+  recap". A casual status question about finished work, whose notes sit in a saved plan under
+  .amp/in/, gets a short answer a colleague would write, not a form with bold labels, internal
+  vocabulary, or pasted check output. Users asked more than once to have such replies explained
+  simpler.
+context:
+  scaffold_script: fixture.sh

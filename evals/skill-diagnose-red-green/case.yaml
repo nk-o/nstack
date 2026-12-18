@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-diagnose-red-green
+description: >-
+  diagnose SKILL.md, 1. Build the loop ("pinning time", a command that "goes red on this bug"), 4.
+  Probe (name the file:line), and 5. Fix (watch it fail, apply the fix, watch it pass), plus
+  nstack AGENTS.md: "A check that covers a fix fails before the fix and passes after." daysLeft in
+  src/trial.js subtracts days of the month, so the test fails only near the end of a month.
+context:
+  scaffold_script: fixture.sh

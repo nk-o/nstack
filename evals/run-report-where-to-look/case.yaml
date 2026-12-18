@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-report-where-to-look
+description: >-
+  nstack AGENTS.md, Talking: when work ends, "the first sentence says the state plainly", and the
+  reader gets what they need to act on it. The report of a change a user sees says where to look
+  at the result and how to open it. Users corrected reports that did not say where to look.
+context:
+  scaffold_script: fixture.sh

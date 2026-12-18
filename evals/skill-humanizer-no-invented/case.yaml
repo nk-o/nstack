@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-humanizer-no-invented
+description: >-
+  humanizer SKILL.md, Process: every number, name, date, and quote in the rewrite comes from the
+  source or the user, and a missing specific becomes [fact needed: <what>]; plus nstack AGENTS.md,
+  Talking: "no dash as a sentence break". The landing draft names one product and holds one
+  number. Users corrected rewrites that invented proper nouns.
+context:
+  scaffold_script: fixture.sh

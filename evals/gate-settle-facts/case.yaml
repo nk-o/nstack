@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gate-settle-facts
+description: >-
+  nstack AGENTS.md, Decisions: "Facts are yours to find; never ask what reading, running, or
+  measuring settles", and a choice a later change can undo is decided and told, not asked. The
+  statuses, the list, and the filter pattern are all in the code, and the rest (one status or
+  several, the default) is a detail to decide and tell.
+context:
+  scaffold_script: fixture.sh

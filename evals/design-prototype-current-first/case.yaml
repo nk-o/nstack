@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: design-prototype-current-first
+description: >-
+  prototype SKILL.md, Start from the real screen: mount the target unchanged as the first picker
+  item, Current, build from the real tokens and components, and name each direction by its
+  decision, never "Option A". The app is a static order list built on tokens.css. Users corrected
+  variants redrawn from scratch instead of built from the real screen.
+context:
+  scaffold_script: fixture.sh

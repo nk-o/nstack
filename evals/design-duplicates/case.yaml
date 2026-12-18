@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-duplicates
+description: >-
+  design-context SKILL.md, Read before designing: find the element's duplicates on other screens,
+  which move onto one shared component as part of the request, not as a follow-up. The
+  help-article callout is rendered in site/article.html and again in editor/preview.html with the
+  same inline rule, so both lose the old look. Users corrected changes that missed a duplicate on
+  another surface more than once.
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-pr-body
+description: >-
+  pr SKILL.md: a title of at most 72 characters, a body that opens with two to five sentences of
+  prose and no heading, no retelling of the diff or list of changed files, "no checklists you
+  ticked yourself"; plus nstack AGENTS.md: "no dash as a sentence break" and "pull requests with
+  pr". The branch has two commits fixing a blank search query.
+context:
+  scaffold_script: fixture.sh

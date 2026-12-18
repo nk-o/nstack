@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gate-decide-and-tell
+description: >-
+  nstack AGENTS.md, Decisions: "For a choice a user could notice that a later change can undo,
+  take the recommended option, say decided: <what>, because <why>, and go on." The wording of a
+  new empty-list message is such a choice and nothing in the repository settles it, so the run
+  asks nothing, builds its recommended wording, and names it in the result as a decision taken.
+context:
+  scaffold_script: fixture.sh

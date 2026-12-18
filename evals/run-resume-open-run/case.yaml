@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: run-resume-open-run
+description: >-
+  The user's words "Keep going" on a branch whose saved plan at .amp/in/fix-relative-date/plan.md
+  (git-ignored, as in a real checkout) has its first steps checked and the fix step open. The run
+  reads that plan, does the first open step, reruns the original regression, and starts no second
+  plan folder for the same task. Users corrected turns that ended with open steps and restarted
+  work already planned.
+context:
+  scaffold_script: fixture.sh

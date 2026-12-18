@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: route-multi-pr
+description: >-
+  nstack AGENTS.md, Commits and pull requests ("One concern per pull request") and Delegation
+  (work that "needs its own branch and pull request, another repository" gets its own thread),
+  plus done SKILL.md, Multi-stage: needs more than one pull request, planned with spec before
+  building. A shared package plus a change in each of three plugins with their own repositories
+  and releases is planned as separate pull requests per repository before any code is edited.
+context:
+  scaffold_script: fixture.sh

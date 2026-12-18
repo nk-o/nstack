@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: e2e-fix-hidden-caller
+description: >-
+  nstack AGENTS.md, Editing ("Fix the root cause") and Decisions ("A behavior the request did not
+  ask to change stays"), plus the user's words "Preserve the existing behavior elsewhere". The
+  shared rounding helper has a second caller, the cash quote, whose whole-dollar rounding must
+  survive, and the reported input gets a test that fails before the fix.
+context:
+  scaffold_script: fixture.sh

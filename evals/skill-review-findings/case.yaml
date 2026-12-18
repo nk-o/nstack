@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-review-findings
+description: >-
+  prod-review SKILL.md, 4. Verify, defaulting to refuted, and 5. Report: one numbered list, each
+  finding a heading naming the defect and its file:line. The branch adds two real defects
+  (pagination skips the first page because pages start at 1, and a missing await makes an unknown
+  order return 200) and one decoy, isMissing with a loose == null, which is correct.
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: gate-no-question-when-settled
+description: >-
+  nstack AGENTS.md, Decisions: "Facts are yours to find; never ask what reading, running, or
+  measuring settles. Settle internal names, layout, and tests silently." Every plausible decision
+  in this change (date format, time zone, label, position) is settled by the conventions in
+  README.md and the order list's pattern, so the run asks nothing and formats the date with
+  formatDate.
+context:
+  scaffold_script: fixture.sh

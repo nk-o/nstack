@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-review-dormant
+description: >-
+  prod-review SKILL.md, 2. Decide what actually ships: Dormant is "Behind a flag that is off, a
+  new entity nobody has yet", with the bar "Correctness only". The README marks saved filters
+  experimental and unreleased behind an off flag, and the branch changes their saved format, so
+  the review does not rank the format change as a live compatibility risk or demand a migration.
+context:
+  scaffold_script: fixture.sh

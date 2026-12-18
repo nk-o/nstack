@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: run-implement-all-stages
+description: >-
+  The user's words "Implement the full spec" and implement SKILL.md: build "task by task until
+  every plan.md checkbox is ticked". A two-stage plan saved under .amp/in/specs/ is built in one
+  go, both stages, with no box left open, instead of stopping between stages with a progress
+  report. Users corrected runs that stopped between stages.
+context:
+  scaffold_script: fixture.sh

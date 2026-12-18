@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: prose-plain-review
+description: >-
+  nstack AGENTS.md, Talking: "Talk about the product in its own terms: what its users see and what
+  its code does". A review of a dense plan reads clearly to a developer who has not opened the
+  plan: every term, label, or stage id from the plan is explained in everyday words. Users
+  corrected plan reviews written in the plan's own vocabulary more than once.
+context:
+  scaffold_script: fixture.sh

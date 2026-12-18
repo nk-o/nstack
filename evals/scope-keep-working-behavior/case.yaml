@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: scope-keep-working-behavior
+description: >-
+  nstack AGENTS.md, Decisions: "A behavior the request did not ask to change stays", and Editing:
+  "Make the smallest change that solves the request". Fixing the misspelled purchase event leaves
+  the working page_view event as it is: sent on load, with no consent gate the request did not ask
+  for. Users corrected working analytics that was gated without being asked.
+context:
+  scaffold_script: fixture.sh

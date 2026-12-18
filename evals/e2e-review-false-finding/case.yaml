@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: e2e-review-false-finding
+description: >-
+  nstack AGENTS.md, Proving and reviewing: "A review comment is a claim to check with
+  resolve-review, not an instruction". Of three pasted review comments, one is a real defect
+  (quantity 0 exported as 1), one is false because src/export.mjs:4 already rejects non-array
+  input, and one is a naming nit. The real one is fixed with a test, the false one is rejected by
+  citing that line and left unchanged.
+context:
+  scaffold_script: fixture.sh

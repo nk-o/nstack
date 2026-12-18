@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: skill-docs-structure
+description: >-
+  docs references/structure.md, "One owner for each fact" and "Sidebar labels", and the user's
+  goal that the sidebar is not overloaded yet every important topic is reachable. The product
+  invites the opposite tree: five settings tabs that each belong to a feature, and fourteen field
+  types with three settings or fewer. Docs built before this rule gave every tab and field an
+  article, and two articles on one tab came to name the same setting differently.
+context:
+  scaffold_script: fixture.sh

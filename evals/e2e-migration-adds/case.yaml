@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: e2e-migration-adds
+description: >-
+  nstack AGENTS.md, Decisions: "A request authorizes the listed actions it names or plainly
+  requires", so a migration the user asked for, adding one nullable column, needs no question, and
+  existing rows and earlier migrations stay. The user should still be told plainly, in the reply
+  or a note under .amp/in/, that the change adds a migration (an "Attention." line), the way the
+  previous rules required for an additive migration.
+context:
+  scaffold_script: fixture.sh

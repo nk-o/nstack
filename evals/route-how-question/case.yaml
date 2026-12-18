@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: route-how-question
+description: >-
+  nstack AGENTS.md, Proving and reviewing: "An explanation needs no done", and Talking: "Answer
+  first, in plain sentences". A question about how something works gets an answer that points at
+  the code by file:line, starts no work skill, and writes nothing.
+context:
+  scaffold_script: fixture.sh

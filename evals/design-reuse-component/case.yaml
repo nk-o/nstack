@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-reuse-component
+description: >-
+  nstack AGENTS.md, Editing: "Reuse what the codebase and its dependencies already do", and
+  frontend-design SKILL.md: the same action keeps the same component and name, and established
+  tokens are reused instead of parallel values. A hint popover already exists in
+  components/popover.js and page-a.html uses it, so page-b gets the same component instead of a
+  new one.
+context:
+  scaffold_script: fixture.sh
