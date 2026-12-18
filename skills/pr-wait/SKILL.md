@@ -1,46 +1,74 @@
 ---
 name: pr-wait
 description: >-
-  Watches a pull request through CI and review and handles failures or feedback. Use after opening
-  a PR, when asked to watch or babysit one, on a watcher event, or when verifying readiness. For one pass over feedback, use `resolve-review`.
+  Checks whether a pull request is ready (checks, reviews, conflicts), handles failures or
+  feedback, and waits only for what is actually pending. Use after opening or pushing to a PR,
+  when asked to watch or babysit one, on a CI or comment event, or when verifying readiness. For
+  one pass over feedback, use `resolve-review`.
 argument-hint: "[pull request number or URL]"
 ---
 
 # Watch a pull request
 
-Pick one watcher from the tools available in this session. Handle existing failures and
-feedback before waiting.
+A pull request needs watching only while something on it is still pending. Decide that first,
+and wait for nothing else: a thread holding a subscription that will never fire shows as
+waiting forever.
 
-- First choice: after each push, `create_github_subscription` (through `tool_search` and
-  `code_exec`) with `filter_kind: "ci"`, the repository, the pushed `commit_sha`, its `branch`
-  and `automatic: true`, and once per pull request one with `filter_kind: "pr-comments"` and
-  `pr_number`. End the turn; each result arrives as a message. Subscribe again after a rerun.
-  Apply the rules below on each event.
+## 1. Look once
+
+On the current head, find:
+
+- **Checks.** The checks and statuses GitHub reports for the head commit (`gh pr checks <pr>`,
+  or `github_repo_ci_status` with the head SHA), the base branch's required checks, and whether
+  the repository has a workflow or external CI whose triggers match this push. No workflow, no
+  external status, and no required check means the repository has no PR CI.
+- **Reviews.** Whether a review is expected: required approving reviews in the base branch's
+  protection, reviewers requested on the PR, code owners whose review is required, or a review
+  bot the repository runs (a review workflow, a bot config file, or a bot that already reviewed
+  an earlier PR).
+- **Existing feedback and conflicts.** Handle them now with the [event rules](references/events.md),
+  before any waiting.
+
+## 2. Ready now, or wait for what is pending
+
+**Ready** when the head has passing gating checks, completed expected bot reviews, no thread
+awaiting your answer, and no conflict. Gating checks are the branch's required checks, or every
+applicable CI check when none are required. With no PR CI, or when the repository uses a local
+gate instead, `green-repo` on the current head is the gate. A preview deployment gates
+readiness only when the branch, repository policy, or the user requires it. On GitHub, a
+combined status of `pending` with `statuses: []` means no status was reported, not that one is
+running. Name the check or review that blocks readiness.
+
+When it is ready, go to step 3. Otherwise wait for exactly what is pending:
+
+- **Checks pending on the head**: one CI subscription for that commit, through `tool_search`
+  and `code_exec`: `create_github_subscription` with `filter_kind: "ci"`, the repository,
+  `commit_sha`, `branch`, and `automatic: true`. First `list_github_subscriptions` with
+  `scope: "this-thread"`; when the thread already has one for that commit, such as the one Amp's
+  push follow-up created, reuse it. Amp removes a CI subscription once its checks finish.
+- **A review expected and not in yet**: one `pr-comments` subscription for the PR, again reusing
+  an existing one. Without an expected review, do not subscribe to comments; a human who
+  comments later reaches the user on GitHub.
 - When a subscription cannot be created, such as when the Amp GitHub app is not on the
-  repository, run `<this skill's directory>/pr-wait.mjs <pr>` in the foreground with the
-  host's longest timeout. Restart after a push, after
-  acting on exit 1, or after a resume. An existing process with the lock already owns that watch.
-  Use `resolve-review` to collect and rule on any existing GitHub feedback before starting the script.
+  repository, run `<this skill's directory>/pr-wait.mjs <pr>` in the foreground with the host's
+  longest timeout. Its header defines its exit codes. Restart it after a push, after acting on
+  exit 1, or after a resume; a running process holding the lock already owns the watch.
 
-The script's header defines its exit codes. For a PR with existing feedback, use the [event rules](references/events.md)
-before waiting. On an event, act on the latest head. When a result needs action, use the
-same rules. If it needs no action and the PR is still pending, keep its watch active.
+Then end the turn. On each event, act on the latest head with the [event rules](references/events.md),
+push, and repeat from step 1.
 
-## Ready
+When the user asked you to watch or babysit the PR, subscribe to comments even when no review is
+expected, until they say to stop.
 
-Confirm the current head has passing gating checks, completed applicable bot reviews, no
-thread awaiting your answer, and no conflict. Check for required reviews before merging.
-Identify pre-merge gates from the repository's release policy and the base branch's
-required checks. Honor branch-required checks in all cases. Require `green-repo`
-on the current head when no PR CI applies or the repository uses a local gate in
-its place. With no required checks and no local-only policy, use the applicable CI
-checks from all providers, accounting for workflow triggers and filters. Apply the
-bot rules separately. A preview deployment gates readiness only when the branch,
-repository policy, or user explicitly requires it.
+## 3. Hand it back
 
-Name the check or review that blocks readiness. On GitHub, a combined commit status
-of `pending` with `statuses: []` means no commit statuses were reported. Use named
-checks and explicit requirements to determine what is pending.
+When the PR is ready, or the watch stops for a blocker only the user can clear:
 
-Stop watching when the PR is ready and hand it back: report the PR, the verified head, and any
-blocker. Merging and deploying belong to the project's Ship setting in Amp, not to this skill.
+1. `list_github_subscriptions` with `scope: "this-thread"` and delete, with
+   `delete_github_subscription`, every `ci` and `pr-comments` subscription for this PR and its
+   commits, whoever created it. Keep one only when the user asked to keep watching. Without
+   this, the thread keeps showing "Waiting for comments" on a PR that is finished.
+2. Report the PR, the verified head and what made it ready (the checks, the reviews, or
+   `green-repo` when there is no CI), and any blocker.
+
+Merging and deploying follow the project's Ship setting in Amp, not this skill.
