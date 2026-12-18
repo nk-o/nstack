@@ -4,9 +4,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-# providers.env beside this script, when present, overrides these defaults.
 ENABLED="codex claude grok"
-if [ -f "$here/providers.env" ]; then . "$here/providers.env"; fi
 provider="all"
 model="${CURSOR_MODEL:-cursor-grok-4.6-low}"
 grok_model="${GROK_MODEL:-grok-4.7}"

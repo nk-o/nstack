@@ -42,9 +42,9 @@ in one sentence instead of fixing it.
 
 ## Proving and reviewing
 
-Every code change except a one-line edit goes through the `done` skill: it picks the kind of
-work, proves the change on the real product, compares behavior with the base for existing users,
-and sets the review depth. An explanation needs no `done`.
+Every code change except a one-line edit goes through the `oneshot` skill: it picks the
+workflow, pins the requirements and worst cases before code, proves the change on the real
+product, and signs off each requirement against evidence. An explanation needs no `oneshot`.
 A check that covers a fix fails before the fix and passes after. A claim about behavior is
 verified only when code ran against the real thing; otherwise say it is unverified and what would
 verify it. Never turn a check green by raising a limit, loosening a value, or skipping a test.
@@ -65,7 +65,7 @@ memory gate.
 Noisy work, such as a code search, a browser check, or a review, goes to a `Task` subagent: its
 result returns within this turn and adds nothing to the sidebar. Subagents that run at once write
 different files. A subagent does not get these rules, so the brief for a browser check repeats
-the data rule in `done`. Start a separate thread only for what a subagent cannot do: work that
+the data rule in `oneshot`. Start a separate thread only for what a subagent cannot do: work that
 needs its own branch and pull request, another repository, a run that outlives this turn, a
 production check, an independent review; it reports back with `send_thread_message`. Parts of
 one change stay in this thread. A large initiative of several independent threads lives in a

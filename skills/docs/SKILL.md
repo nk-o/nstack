@@ -36,7 +36,7 @@ inventory-diff.txt  Update: what changed between the two ends of the range
 live/<slug>.json    an article's id, version marker, path, url, and metadata as read; each write
                     replaces its marker, and a publish adds the url
 articles/<slug>.md  a new article or a full rewrite, with frontmatter metadata
-updates/<slug>.md   a new entry of a release feed (Poise's Updates section), with the same frontmatter plus date and version
+updates/<slug>.md   a new entry of a release feed, with the same frontmatter plus date and version
 edits/<slug>.json   an update of an existing article: fragments, metadata, product references
 images.json         the URL each uploaded file in media/ got
 upload/             what the scripts prepared for each write
@@ -73,8 +73,8 @@ The product's repository holds one contract, `.claude/docs.json`. Read it first.
 | `product` | the product's name as readers know it |
 | `audience` | one sentence on who reads the docs and what they already know |
 | `language` | the article language |
-| `platform` | `poise`, `files`, `gitbook`, `mintlify`, `docspress`, or the path of a platform file in the repository; without it the help center is Poise, as in every file written before this key |
-| `helpCenter` | where the articles live, in the shape the platform file gives: `{ workspace, id, url }` in Poise, `{ dir, media, url, frontmatter }` for files |
+| `platform` | `files`, `gitbook`, `mintlify`, `docspress`, the name of a skill that ships a platform file (such as `docs-poise`), or the path of a platform file in the repository |
+| `helpCenter` | where the articles live, in the shape the platform file gives: `{ dir, media, url, frontmatter }` for files |
 | `inventory` | the command that prints every user-facing setting, screen, or option with its interface label, as JSON |
 | `serve` | `{ command, url }` to run the product for screenshots |
 | `start` | the steps every procedure opens with, the way into the product's settings |
@@ -88,9 +88,9 @@ repository shows none, and for the audience.
 ## The platform
 
 Read the platform's file in [references/platforms/](references/platforms/) before step 1:
-`poise.md`, `files.md` for Markdown or MDX in the repository (a docs folder, a Next.js app, a
+`files.md` for Markdown or MDX in the repository (a docs folder, a Next.js app, a
 static site generator), `gitbook.md`, `mintlify.md`, `docspress.md`, or the file `platform`
-names. For a platform with no file yet, write one first, as
+names. When `platform` names a skill, load that skill; its platform file and scripts replace these. For a platform with no file yet, write one first, as
 [references/platforms/other.md](references/platforms/other.md) says. Each platform file names
 how it does these operations, and the steps below use these names:
 
@@ -235,8 +235,8 @@ at the stop in step 7, an update's on the page the report links.
    reads as machine-written, then fix each one. Where its catalogue and `writing.md` differ,
    as on dashes in ranges and bold lead-ins, `writing.md` wins for help articles.
 5. For **Update**, each edit changes only what the product change made wrong, and its `meta`
-   names only the metadata fields the change is about (on Poise,
-   `node <this skill's directory>/scripts/poise/meta.mjs <run>` prints them per article). An updated
+   names only the metadata fields the change is about (the platform file names a script that
+   prints them, where it has one). An updated
    article keeps the `id` from `live/`.
 
 Tick each article as `checked` in `run.md`.

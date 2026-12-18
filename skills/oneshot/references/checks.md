@@ -1,0 +1,85 @@
+# Checks every code change ends with
+
+Run these in order on what this task wrote. A step is skipped only with the reason this file
+gives for it, written in the plan or the reply. Each result names the commit it ran on; a
+result from before the last edit is stale.
+
+## 1. Clean the diff
+
+Read the whole diff once, delegates' parts included, against `deslop`'s
+[criteria](../../deslop/criteria.md). Remove narrating comments, options nothing uses, helpers
+with one caller, and edits outside the requirements. A relaxed check or a behavior change is a
+finding for the review, not a cleanup.
+
+## 2. Green
+
+Run `green-repo`. A failure counts as pre-existing only when it also fails on the base commit;
+show that and report it rather than fix it. Commit what is uncommitted, so review starts from a
+commit.
+
+## 3. Show it on the real surface
+
+For each requirement, produce the evidence its **Done when** named, on the surface a user or
+caller touches: the request through the running app, the endpoint over HTTP, the command
+through its CLI, the page through a browser. A passing unit test, a green suite, or a check
+from before this request is not this. Then:
+
+- Re-run the must-not-change table on the new head and show base against new, one row per
+  input. Every difference is either a requirement or a regression to fix.
+- Run the worst cases picked before the code (`break-it`), and the `model-check` properties
+  for states, timers, retries, or two writers.
+- A wire format, a stored column another service reads, or a pinned library's internals:
+  `blast-radius` on that path.
+- A migration or stored shape: [production.md](production.md).
+- A perf change: the measurement table from the perf workflow.
+
+## 4. Independent check for screens
+
+When the diff touches anything a screen renders (markup, styles, copy, a component, or data a
+screen shows), a `Task` subagent that did not write the change checks it. Skipping needs the
+list of changed files that shows no screen changed; "I checked it myself" is not a skip. Brief
+it with: the requirements, the worst cases, how to start the app, the widths (desktop and
+phone, plus any the user named), the Before captures, every page that renders the changed
+component, and this data rule:
+
+> On a page that lists customers, orders, or other people's records, read only what the check
+> needs: hrefs or a URL pattern with the ids masked, a field through its exact selector, or a
+> boolean when the check only asks whether a field is filled. Treat accessible names, titles,
+> and other row attributes as personal data.
+
+It returns `Approve` or `Not approve`, each case with its capture, and runs `design-review` on
+the captures and step 4 of `design-context` on every reworked element. It does not see your
+conclusions. Its After captures, taken after the last edit, go in the result beside the
+Befores.
+
+The author's own screenshots do not replace it: the author checks what they expect to see.
+
+## 5. Review
+
+`prod-review` in a `Task` subagent briefed with the diff, the requirements, and the
+must-not-change table, without your conclusions. Add `external-review` for a feature, for a
+fix to code other callers reach, and for anything [production.md](production.md) covers.
+Size it to the change: a two-line fix gets one short pass.
+
+Rule on the findings with `resolve-review`. Fix only confirmed ones, each with a check that
+fails before the fix. Re-run steps 2 and 3 on what the fixes touch, and retake any capture
+they change.
+
+**Second round.** When the fixes touch access control, stored data, concurrency, or security,
+or add logic beyond a direct correction, review the fix commits alone once more. Otherwise
+write `round two: skip, <why>`.
+
+## 6. Sign off every requirement
+
+Before the report, reread the user's words and the requirements list. Write a table with one
+row per requirement: the requirement, the evidence (command output, test name, capture, or
+measurement) and the commit it ran on, and `met` or `not met`. A requirement nothing shows is
+`not met`, and the report says so.
+
+Then list every change a user would notice that no requirement, review finding, or `decided:`
+line explains, such as a layout that spread to another page or an effect redone another way.
+Revert each one, or give its reason as a `decided:` line. A duplicate `design-context` brought
+in belongs to the change.
+
+When the independent screen check still says `Not approve`, the work is not done: report the
+failing cases with their captures and what the user must accept or decide.

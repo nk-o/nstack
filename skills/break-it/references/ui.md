@@ -123,6 +123,6 @@ and its reason. Changing what the boundary admits changes what a user can do, so
 user's call, not a fix.
 
 A break is a finding, not an edit. Run alone, the report goes to the user, and
-`resolve-review` fixes what they pick. Under `done`, every Broken, Ugly, and Fragile
+`resolve-review` fixes what they pick. Under `oneshot`, every Broken, Ugly, and Fragile
 row is a finding to fix before review. After a fix, render the demo data again too, since
 a fix for the worst case must not break the ordinary one.

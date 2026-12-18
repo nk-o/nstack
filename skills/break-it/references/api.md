@@ -64,5 +64,5 @@ Not reached is not a pass. Under the table, say what produced the evidence (a re
 mocked dependency, a test harness) and what stayed untested.
 
 A break is a finding, not a fix. Run alone, the table goes to the user, and `resolve-review`
-fixes what they pick. Under `done`, every `breaks` row is a finding to fix before review. The fix goes where the break is. Changing what the boundary admits, such as a new
+fixes what they pick. Under `oneshot`, every `breaks` row is a finding to fix before review. The fix goes where the break is. Changing what the boundary admits, such as a new
 length limit, changes what a caller can do, so it is a decision for the user, not a fix.

@@ -3,7 +3,7 @@ name: green-repo
 description: >-
   Makes the repository pass its own checks, fixing each failure at the right layer until green or
   blocked. Use when the user wants the project green, before opening a pull request, and as the
-  check step of `done`.
+  check step of `oneshot`.
 ---
 
 # Green repo
@@ -35,9 +35,9 @@ description: >-
 7. Stop when every step exits **0**, or when you cannot fix further without secrets,
    network-only data, or a user decision. Say which step failed and why.
 
-## Inside `done`
+## Inside `oneshot`
 
-When `done` runs this skill, a failure that also fails on the base commit is pre-existing:
+When `oneshot` runs this skill, a failure that also fails on the base commit is pre-existing:
 report it, leave it, and run the rest of the chain. For any other failure, take the fix that
 matches how this project already resolves that class of failure and say so in the result. A
 failure you cannot fix is reported, never worked around.

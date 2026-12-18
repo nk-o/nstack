@@ -3,7 +3,7 @@
 A new article's draft opens with this frontmatter. `lint.mjs` checks each field's presence and
 length. An update's `edits/<slug>.json` carries in `meta` only the fields the change is about,
 under the same names, and only those that differ from `live/<slug>.json` are written (on Poise,
-`scripts/poise/meta.mjs` prepares them), so a value the user edited since the read stays.
+the platform's metadata script prepares them), so a value the user edited since the read stays.
 
 ```yaml
 ---

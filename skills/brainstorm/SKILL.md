@@ -120,8 +120,8 @@ A map that lives only in this chat dies with it. Offer to record it where the ne
 will look, one issue on the project's tracker holding the map and its stages, and write
 nothing until the user picks.
 
-## Inside `done`
+## Inside `oneshot`
 
-When `done` runs this skill, phase 2 asks only decisions on the stop list in **Decisions** in
+When `oneshot` runs this skill, phase 2 asks only decisions on the stop list in **Decisions** in
 `AGENTS.md`, takes the recommended option of every other one as a `decided:` line in the
 thread, and the work goes on in the same turn.

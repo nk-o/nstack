@@ -85,7 +85,7 @@ change is safe because of and proves that fact by running code, which is evidenc
 
 ## When to stop
 
-Under `done`, its review depth sets how many rounds run. Run alone,
+Under `oneshot`, its review depth sets how many rounds run. Run alone,
 rounds end when the *character* of the findings changes, not when they stop arriving, since a
 large change yields tail items forever. Stop when new findings are confined to dormant or
 cosmetic code **and** your own fixes have stopped introducing regressions. If the last round's

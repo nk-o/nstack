@@ -5,7 +5,7 @@ description: >-
   a bound and reports the shortest one that breaks a stated property. Use when a change adds or
   alters a control or flow with states (a copy button, a modal, a checkout), timers, retries,
   webhooks, or two writers to one record, when a bug shows only after some order of events, and in
-  the proof step of `done`. For the data a screen renders, use `break-it`.
+  the proof step of `oneshot`. For the data a screen renders, use `break-it`.
 argument-hint: "[component, flow, or module; defaults to what this branch changed]"
 ---
 
@@ -115,4 +115,4 @@ path in the product's words with its `file:line`, and the scratch break that pro
 can fail. Then the bound and what the world leaves out: events with no step, a browser engine
 or a real device the runner does not emulate, steps a hand model collapsed into one.
 
-Under `done`, every broken property is a finding to fix before review.
+Under `oneshot`, every broken property is a finding to fix before review.

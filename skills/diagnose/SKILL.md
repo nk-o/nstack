@@ -4,7 +4,7 @@ description: >-
   Finds the cause of a bug, flaky failure, or regression: builds one command that fails on it,
   rules out ranked hypotheses until one mechanism and its file:line remain, then fixes it there.
   Use when the user says debug, diagnose, or "why does this happen", reports something broken,
-  failing, flaky, or slower than before, and in the bug lane of `done`. Not for a change
+  failing, flaky, or slower than before, and in the fix workflow of `oneshot`. Not for a change
   whose cause is known.
 ---
 

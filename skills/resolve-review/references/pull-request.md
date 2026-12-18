@@ -46,7 +46,7 @@ of files it touches.
 ## Finish
 
 The sections above are rules. Who acts on them is the caller's to say, as `pr-wait` and
-`done` do. Run on its own, this skill drafts and the user acts: report per
+`oneshot` do. Run on its own, this skill drafts and the user acts: report per
 the skill's Report, in the numbers from the Comments step, recommend the one rerun and,
 for a conflict, merging the base in, for the user to start, and add a ready-to-paste reply with its citation
 for every `WRONG` and `LATER` item, under the thread or comment link from the context block.

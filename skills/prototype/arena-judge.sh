@@ -14,18 +14,10 @@ rubric="$1"
 verdict="$2"
 shift 2
 
-here="$(cd "$(dirname "$0")" && pwd)"
-ENABLED=''
-if [ -f "$here/../external-review/providers.env" ]; then . "$here/../external-review/providers.env"; fi
-
 if [ -n "${SKIP_CODEX_ARENA:-}" ]; then
   echo 'skip: this session is Codex'
   exit 0
 fi
-case " $ENABLED " in
-  *' codex '*) ;;
-  *) echo 'skip: codex is off in externalReview'; exit 0 ;;
-esac
 if ! command -v codex >/dev/null 2>&1; then
   echo 'skip: the codex CLI is not on PATH'
   exit 0
@@ -60,7 +52,6 @@ rm -f "$verdict"
 set -m
 codex exec -C "$work" --ignore-user-config --sandbox read-only --skip-git-repo-check --ephemeral \
   --disable shell_tool --disable apps --disable plugins \
-  -m "$CODEX_MODEL" -c model_reasoning_effort="$CODEX_EFFORT" \
   "${images[@]}" -o "$answer" -- "$prompt" </dev/null >"$log" 2>&1 &
 pid=$!
 set +m

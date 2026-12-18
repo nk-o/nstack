@@ -1,7 +1,7 @@
 # Writing a platform file
 
 A help center with no file in this folder gets its own platform file before the run's step 1,
-in the shape of [poise.md](poise.md) and [files.md](files.md). Put it in the
+in the shape of [files.md](files.md) and [docspress.md](docspress.md). Put it in the
 product's repository, such as `.claude/docs-platform.md`, and set `platform` in
 `.claude/docs.json` to its path. Read the platform's API or MCP tool descriptions, not a blog
 post about them, and try each operation once on a test article before a run depends on it.
@@ -41,7 +41,7 @@ command. An operation the platform lacks names what the run does instead, and th
   answers a checksum, `drift.mjs <base.md> --sha <hex>`.
 - **Verify.** How to find the article's body on the published page and how a body link looks
   there, so a script can check text, images, and links after the publish.
-  `scripts/poise/verify.mjs` is the model to copy.
+  a platform skill's own verify script is the model to copy.
 
 - **Search.** The call that ranks published pages as the site's own search does, for the check
   of reader questions after a publish.

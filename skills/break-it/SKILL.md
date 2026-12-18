@@ -4,7 +4,7 @@ description: >-
   Runs a change against the worst realistic data and inputs it can meet, such as long names, empty
   lists, huge payloads, retries, and failed dependencies, and reports what holds and what breaks.
   Use before shipping a new or changed screen, endpoint, job, or command, when asked to
-  stress-test one, and in the proof step of `done`.
+  stress-test one, and in the proof step of `oneshot`.
 argument-hint: "[screen, route, component, endpoint, job, or command; defaults to what this branch changed]"
 ---
 

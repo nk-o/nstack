@@ -1,0 +1,110 @@
+---
+name: oneshot
+description: >-
+  Takes a code change from request to a proven, reviewed result: picks the workflow (fix,
+  feature, refine, refactor, perf, review, plan), pins the requirements and the worst cases
+  before the first edit, calls the skills each step needs, and signs off every requirement
+  against evidence before it reports. Use for every bug fix, feature, refactor, speed-up, UI
+  change, or round of review fixes, including a reported failure ("why does X break"). Not for
+  an explanation, a question about how code works, an idea to think through, or a one-line
+  edit.
+---
+
+# Oneshot
+
+Work in this thread. The work is done when every requirement has evidence from the current
+head, one independent review left nothing open, and the change is committed. Delivery (push,
+pull request, merge) follows the project's Ship setting in Amp.
+
+## 1. Pick the workflow
+
+| The request | Workflow | File |
+| --- | --- | --- |
+| Something is broken, failing, flaky, or wrong, or "why does X break" | Fix | [lanes/fix.md](lanes/fix.md) |
+| New or changed behavior | Feature | [lanes/feature.md](lanes/feature.md) |
+| How something that exists looks, reads, feels, or moves, in a direction the user names, even when they call it broken | Refine | [lanes/refine.md](lanes/refine.md) |
+| Same behavior, better structure | Refactor | [lanes/refactor.md](lanes/refactor.md) |
+| Slower, heavier, or costlier than it should be, or a target such as "50% faster" | Perf | [lanes/perf.md](lanes/perf.md) |
+| Review comments, a pasted review, or failing checks on a pull request | Review | [lanes/review.md](lanes/review.md) |
+| Work that needs several pull requests, or the user asks for a plan first | Plan | [lanes/plan.md](lanes/plan.md) |
+
+Read that file now and follow it. Say in one sentence which workflow you start and why. When
+the request touches stored data, money, access, auth, or a live integration, also read
+[references/production.md](references/production.md); it adds checks and review rounds to any
+workflow.
+
+## 2. Pin the requirements before code
+
+Before the first edit, write down in the plan (step 3) or in one message when the task is
+short:
+
+- **Requirements.** Each ask in the user's words, one per line, numbered. Add what the task or
+  tracker issue sets as done. A behavior the request does not mention stays as it is.
+- **Done when.** For each requirement, the evidence that will show it: a command and its
+  output, a test that fails before and passes after, a screenshot at a named width, a
+  measurement.
+- **Worst cases.** Picked now from what the product admits, not later from what the new code
+  handles: long and empty values, many items, odd stored shapes, retries, a failed dependency
+  (`break-it` steps 1 and 2), and for states, timers, or concurrent writers the properties from
+  `model-check` step 1.
+- **What must not change.** When the change reaches code that existing users or callers hit,
+  a re-runnable table of real inputs and their current outputs on the base commit: stored
+  settings, saved records, old shapes, the callers the task never names. Run it on the base
+  before editing.
+- **Decisions.** Each choice a user could notice as `decided: <what>, because <why>`. Stop and
+  ask only for the stop list in `AGENTS.md`, with the recommended option first. When the user
+  is away, decide the recommended option for anything off the stop list and go on; never
+  perform a stop-list item unasked.
+
+Then show the user, in two to four sentences, what you found and what you will change. Ask
+only when a decision is on the stop list; otherwise continue in the same turn.
+
+## 3. Keep a plan when the work is long
+
+When the work will take more than about ten steps, spans several turns, or the user may hand it
+to another thread, keep a plan at `.amp/in/<task-slug>/plan.md` in the checkout (`.amp/in/` is
+ignored by git). Copy [references/plan-template.md](references/plan-template.md). It holds the
+goal, the requirements and their evidence, the decisions, the steps as checkboxes, and
+blockers. Tick a box in its own edit right after its step's evidence exists, never several at
+once. After a context compaction or in a new thread, read the plan first and continue from its
+first open box; when a branch already has one, continue it rather than start a second.
+
+A short task keeps the same items in the thread instead.
+
+## 4. Do the work
+
+Follow the workflow file. Make the smallest change that delivers every requirement. For UI,
+load `design-context` and `frontend-design` before the first UI edit, and save a screenshot of
+each screen you will change before editing it, at the width and with the data you will check
+later: that is the Before.
+
+## 5. Prove and review
+
+Every workflow that writes code ends with [references/checks.md](references/checks.md): clean
+the diff, run the project's checks, show it on the real surface, re-run the must-not-change
+table, an independent check for screens, review, and the sign-off. Do not skip a step of it
+without writing the reason the file allows.
+
+## Tracker
+
+When the work belongs to an Oner task, follow `issue-tracker` at these points and no others:
+at the start, the goal, done criteria, and status In progress; after step 2, the plan and the
+decisions; when blocked, the blocker; at the end, the confirmed result with the sign-off table,
+links to this thread and the pull request, and status In review. Technical detail (commands,
+diffs, logs) stays in the thread.
+
+## Delegation
+
+Noisy work (a code search, a browser check, a review, the independent screen check) goes to a
+`Task` subagent briefed with the requirements and the evidence it must return, not with your
+conclusions. A subagent does not see `AGENTS.md`; a brief for a browser check repeats the data
+rule in [references/checks.md](references/checks.md). A separate thread only for its own
+branch and pull request, another repository, or a run that outlives this turn; it reports back
+with `send_thread_message`.
+
+## Report
+
+Write the result per **Talking** in `AGENTS.md`: the state first (what works now, committed or
+pushed, what waits on the user), the sign-off table or a link to the plan that holds it, the
+Before and After screenshots for UI, the review rounds and what they fixed, decisions the user
+may overturn, and anything not verified. Say where to look at the result and how to open it.

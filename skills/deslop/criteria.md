@@ -1,6 +1,6 @@
 # What slop is
 
-The rules `deslop` applies to a path or a whole repository, and `done` applies to a
+The rules `deslop` applies to a path or a whole repository, and `oneshot` applies to a
 diff. Each kind says what goes, what stays, and the proof a removal needs. A removal changes no
 behavior. A cleanup that needs a test's assertion changed has changed behavior, so put it back.
 

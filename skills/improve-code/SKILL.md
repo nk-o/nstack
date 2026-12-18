@@ -2,7 +2,7 @@
 name: improve-code
 description: >-
   Sweeps a repository for what is worth changing and turns the rows the user picks into plans
-  that a later thread builds with `done`. Five kinds: modules worth deepening, shown in an HTML report with
+  that a later thread builds with `oneshot`. Five kinds: modules worth deepening, shown in an HTML report with
   before and after diagrams; mistakes, workarounds, silenced checks, copies, and dead code that
   spread since the last pass; bugs in the code that changes most; holes across every entry point
   an attacker reaches; and vulnerable, abandoned, or unused dependencies. Keeps
@@ -18,7 +18,7 @@ Agents extend the patterns they read, and the code that changes most is where a 
 or a missed bug costs the most. This pass finds both, verifies every candidate, and writes a plan
 for each concern the user picks. It changes no tracked file. Everything it writes goes in the
 project state directory: the ledger `improve-code.md` and one plan folder
-per concern. A thread given a plan's folder builds it under `done`.
+per concern. A thread given a plan's folder builds it under `oneshot`.
 
 ## 1. Scope
 
@@ -262,6 +262,6 @@ Then update the ledger. Lines already there stay unless a rule in step 3 took th
 ## 6. Report
 
 The HTML report's path when there is one. One line per plan folder, with the findings it
-carries and the command that builds it, "build the plan in <absolute folder path> under `done`". The rows added to
+carries and the command that builds it, "build the plan in <absolute folder path> under `oneshot`". The rows added to
 **Rejected** and **Open**. The kinds or slices this pass did not sweep, and `partial` when it
 stopped before step 4 was done.

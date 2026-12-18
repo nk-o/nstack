@@ -3,7 +3,7 @@ name: external-review
 description: >-
   Gets an independent review of a change from models of other providers (Codex, Claude, Grok),
   one reviewer per round, at most three rounds (five for security, auth, or data loss). Use when
-  `done` calls for external review, or when the user asks for a review by other models. For a
+  `oneshot` calls for external review, or when the user asks for a review by other models. For a
   review in this thread's own model, use `prod-review`.
 ---
 
