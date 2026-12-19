@@ -274,7 +274,10 @@ async function runArm(set, arm) {
       entries.push(await runCase(test, set, attempt, arm));
     }
   };
-  await Promise.all(Array.from({ length: Math.min(options.concurrency, jobs.length) }, worker));
+  // allSettled: one failed run must not let the cleanup below remove a HOME another run is archiving from.
+  const settled = await Promise.allSettled(Array.from({ length: Math.min(options.concurrency, jobs.length) }, worker));
+  const failed = settled.find((s) => s.status === 'rejected');
+  if (failed) throw failed.reason;
   const cases = tests.map(({ name }) => {
     const runs = entries.filter((e) => e.case === name).sort((a, b) => a.attempt - b.attempt);
     const scored = runs.filter((r) => r.score !== null);

@@ -63,8 +63,8 @@ briefed with the diff, the requirements, and the must-not-change table, without 
 conclusions. When no other provider can run, `prod-review` in a subagent takes the round and
 the report says the external review did not run.
 
-Load `resolve-review` and rule on the findings with it, also when they arrive as a message
-from a review session. Fix only confirmed ones, each with a check that
+Load `resolve-review` and rule on the findings with it, also when they come back from a review
+session. Fix only confirmed ones, each with a check that
 fails before the fix. Re-run steps 2 and 3 on what the fixes touch, and retake any capture
 they change.
 

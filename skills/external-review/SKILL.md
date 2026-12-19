@@ -36,10 +36,10 @@ skill's script and the review sessions below, nothing wider.
    Without the CLI, push the branch and start a separate session on the reviewer's model with
    the repository, branch, base sha, the intent, the text of [PROMPT.md](PROMPT.md), and the
    brief in the client's file under [references/](references/) ([Amp](references/amp.md)). Its
-   findings arrive as one message. Without any way to reach another provider, say the external
+   findings are its final message. Without any way to reach another provider, say the external
    review did not run.
 3. **Rule on each finding**: load `resolve-review` as soon as the findings arrive, also when they
-   come as a message from the review session, and with it confirm it against the code with an input that
+   come back from a review session, and with it confirm it against the code with an input that
    shows the wrong output, or refute it with the `file:line` that disproves it. Fix only confirmed
    findings, each with a check that fails before the fix. Keep scope narrow: a finding outside the
    change's goal becomes a follow-up, not a fix.
