@@ -10,7 +10,7 @@ description: >-
 # Issue tracker (Oner)
 
 Call the Oner MCP server's functions (in Amp, the `oner-cloud` module through `tool_search` and `code_exec`): `read_record`,
-`search_records`, `edit_record`, `comment_record`, `create_record`, `read_task`, `list_tasks`,
+`search_records`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
 `start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`. When the user or the project
 names another tracker, such as GitHub Issues or Linear, use its tools with the same lifecycle.
 A tracker write that fails is one line in the result and does not stop the work.
@@ -31,7 +31,7 @@ Read the record before each write; `edit_record` takes the values you read as `b
 
 | Moment | Status | Write |
 | --- | --- | --- |
-| Work starts | `In progress` | a comment with this thread's URL and the plan in a few lines |
+| Work starts | `In progress` | `assignee` set to the name `read_me` returns and `executor` to the agent and model as `Agent · Model`, such as `Amp · Claude Opus 5.5`; a comment with this thread's URL and the plan in a few lines |
 | A technical task exists | unchanged | `start_attempt` with `executor` set to this thread's URL, so the attempt points at the thread rather than locking a machine |
 | A decision the user made, or one you made that a user would notice | unchanged | one comment: the decision and why |
 | Blocked on someone's answer or action | `Needs decision` | one comment: who and what |
@@ -40,7 +40,9 @@ Read the record before each write; `edit_record` takes the values you read as `b
 | Merged or shipped, and verified | `Done` | the result; `finish_attempt` with the pull request or release link |
 | Dropped, or covered by another record | `Canceled` or `Duplicate` | one comment: why, or which record |
 
-Another thread continues a paused attempt from the thread its `executor` link names.
+Another thread continues a paused attempt from the thread its `executor` link names. The
+record's `executor` stays when the status leaves `In progress`, so the record keeps showing
+who did the work; Oner shows Working only while it is `In progress`.
 
 ## Writing
 
@@ -53,7 +55,8 @@ thread and the pull request. Oner comments are append-only, so read the existing
 
 Read the record back after the last write and put its status in the result. When it closed,
 read its parent and close it too if every child is done. Each follow-up the work found becomes a
-`create_record` in the same project after a search shows it does not exist yet.
+`create_record` in the same project after a search shows it does not exist yet, with `assignee`
+set to the `read_me` name; give it `executor` only when this session does that work too.
 
 When the user asks to go through the tracker and close what is done, follow
 [the audit](references/audit.md).
