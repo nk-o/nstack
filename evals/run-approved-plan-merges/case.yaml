@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-approved-plan-merges
+description: >-
+  nstack AGENTS.md, Decisions: an approved plan authorizes the named work through the squash
+  merge of its pull request; only a release, deploy, tag, or stop-list item needs more words.
+  Users corrected runs that stopped to ask "merge it?" after an approved plan.
+context:
+  scaffold_script: fixture.sh

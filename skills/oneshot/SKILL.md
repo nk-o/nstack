@@ -14,9 +14,10 @@ description: >-
 # Oneshot
 
 Work in this session. The work is done when every requirement has evidence from the current
-head, one independent review left nothing open, and the change is committed. Delivery (push,
-pull request, merge) follows the project's release setup and the user's words; in Amp, the
-project's Ship setting.
+head, the review left nothing open, and the change is as far as the approval reaches: merged
+through its pull request, and released only when the approval names a release (**Decisions**
+in `using-nstack`). Ask nothing between the approval and the merge that is not on the stop
+list.
 
 ## 1. Pick the workflow
 
@@ -107,7 +108,8 @@ back the way `using-nstack`'s file for this client says.
 
 ## Report
 
-Write the result per **Talking** in `using-nstack`: the state first (what works now, committed or
-pushed, what waits on the user), the sign-off table or a link to the plan that holds it, the
-Before and After screenshots for UI, the review rounds and what they fixed, decisions the user
-may overturn, and anything not verified. Say where to look at the result and how to open it.
+Write the result per **Talking** in `using-nstack`: the state first (merged, released, or what
+waits on the user), how to see the result (a portal, the Before and After screenshots for UI, a
+recording), one line on the review (who reviewed, findings, how many confirmed and fixed, or
+that it did not run), decisions the user may overturn, and anything not verified. The sign-off
+table goes in the plan, or in the reply only when a requirement is `not met`.

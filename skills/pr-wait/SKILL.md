@@ -65,4 +65,4 @@ When the PR is ready, or the watch stops for a blocker only the user can clear:
 2. Report the PR, the verified head and what made it ready (the checks, the reviews, or
    `green-repo` when there is no CI), and any blocker.
 
-Merging and deploying follow the project's release setup (in Amp, its Ship setting), not this skill.
+Merging and releasing follow **Commits and pull requests** in `using-nstack`, not this skill.

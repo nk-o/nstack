@@ -6,7 +6,7 @@
 | A subagent | the `Task` tool where the agent has it; otherwise do the step yourself |
 | A separate session | a background agent, only when the user asked for parallel work |
 | A todo list | the todo tool |
-| The project's release setup | the repository's own scripts and the user's words |
+| The project's release setup | the repository's own scripts; merge and release as **Commits and pull requests** says |
 | Wait for CI or comments | `pr-wait`'s script in the foreground |
 
 For always-on rules, add a user rule that says to load `using-nstack` at the start of every

@@ -58,18 +58,19 @@ The author's own screenshots do not replace it: the author checks what they expe
 
 ## 5. Review
 
-`prod-review` in a subagent briefed with the diff, the requirements, and the
-must-not-change table, without your conclusions. Add `external-review` for a feature, for a
-fix to code other callers reach, and for anything [production.md](production.md) covers.
-Size it to the change: a two-line fix gets one short pass.
+Every code change gets `external-review`: one round by another provider on the whole change,
+briefed with the diff, the requirements, and the must-not-change table, without your
+conclusions. When no other provider can run, `prod-review` in a subagent takes the round and
+the report says the external review did not run.
 
-Rule on the findings with `resolve-review`. Fix only confirmed ones, each with a check that
+Load `resolve-review` and rule on the findings with it, also when they come back from a review
+session. Fix only confirmed ones, each with a check that
 fails before the fix. Re-run steps 2 and 3 on what the fixes touch, and retake any capture
 they change.
 
-**Second round.** When the fixes touch access control, stored data, concurrency, or security,
-or add logic beyond a direct correction, review the fix commits alone once more. Otherwise
-write `round two: skip, <why>`.
+**Next round.** Only on the fix commits, and only when a confirmed fix touches access control,
+stored data, concurrency, or security, or adds logic beyond a direct correction. Otherwise write
+`round two: skip, <why>`. A round whose findings were all refuted ends the review.
 
 ## 6. Sign off every requirement
 

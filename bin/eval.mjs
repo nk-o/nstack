@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the cases in evals/ against a skill set through Claude Code or Amp, grades each run,
 // and compares two sets. See evals/README.md.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -171,6 +171,17 @@ function hideHostedSkills(home, set) {
   }
 }
 
+// Each Amp run is a thread on the user's account; archive it so evals leave none behind.
+function archiveAmpThread(agent, stdout, env) {
+  const id = agent === 'amp' && /"session_id":"(T-[0-9a-f-]+)"/.exec(stdout)?.[1];
+  if (!id) return Promise.resolve();
+  // Asynchronous so runs going on in parallel keep their timers; awaited before HOME is removed.
+  return new Promise((done) => execFile('amp', ['threads', 'archive', id], { env, timeout: 60000 }, (error) => {
+    if (error) console.error(`eval: could not archive ${id}`);
+    done();
+  }));
+}
+
 // ---------- one run ----------
 
 async function runCase(test, set, attempt, arm) {
@@ -192,6 +203,7 @@ async function runCase(test, set, attempt, arm) {
   const result = await run(command, argv, { cwd: work, env, input, timeoutSeconds: test.prompt.timeout_seconds ?? 900, stdoutFile: join(logs, 'stream.jsonl') });
   writeFileSync(join(logs, 'stderr.txt'), result.stderr);
   const seconds = (Date.now() - started) / 1000;
+  await archiveAmpThread(options.agent, result.stdout, env);
   const transcript = normalizeTrace(result.stdout.split('\n'), options.agent);
   writeFileSync(join(logs, 'trace.jsonl'), transcript.trace + '\n');
   const created = walk(work).map(({ rel }) => rel).filter((rel) => !before.has(rel));
@@ -231,6 +243,7 @@ async function judge(graders, logs) {
     let verdict = null;
     for (let tries = 0; tries < 2 && !verdict; tries++) {
       const result = await run(command, argv, { cwd: home, env, input, timeoutSeconds: 300 });
+      await archiveAmpThread(options.judge, result.stdout, env);
       verdict = parseVerdict(normalizeTrace(result.stdout.split('\n'), options.judge).lastMessage);
     }
     rmSync(home, { recursive: true, force: true });
@@ -261,7 +274,10 @@ async function runArm(set, arm) {
       entries.push(await runCase(test, set, attempt, arm));
     }
   };
-  await Promise.all(Array.from({ length: Math.min(options.concurrency, jobs.length) }, worker));
+  // allSettled: one failed run must not let the cleanup below remove a HOME another run is archiving from.
+  const settled = await Promise.allSettled(Array.from({ length: Math.min(options.concurrency, jobs.length) }, worker));
+  const failed = settled.find((s) => s.status === 'rejected');
+  if (failed) throw failed.reason;
   const cases = tests.map(({ name }) => {
     const runs = entries.filter((e) => e.case === name).sort((a, b) => a.attempt - b.attempt);
     const scored = runs.filter((r) => r.score !== null);
