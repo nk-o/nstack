@@ -11,7 +11,8 @@ description: >-
 
 Call the Oner MCP server's functions (in Amp, the `oner-cloud` module through `tool_search` and `code_exec`): `read_record`,
 `search_records`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
-`start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`. When the user or the project
+`start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
+`end_work`. When the user or the project
 names another tracker, such as GitHub Issues or Linear, use its tools with the same lifecycle.
 A tracker write that fails is one line in the result and does not stop the work.
 
@@ -42,7 +43,18 @@ Read the record before each write; `edit_record` takes the values you read as `b
 
 Another thread continues a paused attempt from the thread its `executor` link names. The
 record's `executor` stays when the status leaves `In progress`, so the record keeps showing
-who did the work; Oner shows Working only while it is `In progress`.
+who did the work.
+
+## Working
+
+Oner shows Working on a record only while this session's work session on it is live. When work
+starts, call `start_work` with the record, the same `executor`, and this thread's URL as `link`,
+and keep the `session` it returns. Each of your edits or comments on the record keeps it live;
+between them, call `report_work` after each step of the work and before a command that may run
+longer than ten minutes, since 15 minutes of silence end it. Call `end_work` when you stop
+working on the record, with `outcome` `done`, `paused` or `stopped`, also when the work ends
+waiting on a person. A refused `report_work` means the session ended: call `start_work` again
+when you continue.
 
 ## Writing
 
