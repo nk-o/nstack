@@ -5,7 +5,7 @@
 | A subagent | `Task` |
 | A separate session | `create_thread`; it reports with `send_thread_message`. Archive it with `update_thread` once its result is in |
 | Many independent sessions | a Space |
-| Merge | `gh pr merge --squash --delete-branch`, as the Ship button does |
+| Merge | `gh pr merge --squash --delete-branch` |
 | Wait for CI or comments | `pr-wait` |
 | A server the user opens | `amp orb service start <name> --command '<cmd>' --portal` |
 | A service (Oner, Sentry) | Amp's MCP tools, never a CLI with a stored token |

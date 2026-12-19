@@ -1,6 +1,7 @@
 {
   "servicePorts": {
     "x-claude": 30312,
-    "x-amp": 31553
+    "x-amp": 31553,
+    "evals": 31484
   }
 }

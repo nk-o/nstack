@@ -103,6 +103,6 @@ through the Oner MCP tools, with links to this session and the pull request.
 
 ## Lessons
 
-A mistake the next agent could repeat gets a second fix in the first home that holds it: the
-project's types, a lint rule or check shown failing on the mistaken code, its `AGENTS.md`, or a
-skill. Name it in the result as a lesson; `reflect` routes it with the user's approval.
+A mistake the next agent could repeat gets a second fix in the first home that holds it: types,
+a check shown failing on the mistaken code, `AGENTS.md`, or a skill. Name it as a lesson;
+`reflect` routes it with the user's approval.

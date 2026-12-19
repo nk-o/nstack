@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the cases in evals/ against a skill set through Claude Code or Amp, grades each run,
 // and compares two sets. See evals/README.md.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -176,11 +176,10 @@ function archiveAmpThread(agent, stdout, env) {
   if (agent !== 'amp') return;
   const id = /"session_id":"(T-[0-9a-f-]+)"/.exec(stdout)?.[1];
   if (!id) return;
-  try {
-    execFileSync('amp', ['threads', 'archive', id], { env, stdio: 'ignore', timeout: 60000 });
-  } catch {
-    console.error(`eval: could not archive ${id}`);
-  }
+  // Not awaited: a blocking call would stall the timers of runs going on in parallel.
+  execFile('amp', ['threads', 'archive', id], { env, timeout: 60000 }, (error) => {
+    if (error) console.error(`eval: could not archive ${id}`);
+  });
 }
 
 // ---------- one run ----------
