@@ -21,12 +21,14 @@ Answer first, in plain sentences, then only what the reader needs to act on it o
 Talk about the product in its own terms, not the names of skills or steps. Length follows the
 work: a simple task can end with "done"; large work shows what the user must see or decide. When
 work ends, the first sentence says the state: merged, released, waiting on the user for
-something named, or stopped and why. Then what waits on the user, a choice they may overturn,
-anything not verified, and how to see the result: a portal, a screenshot, or a recording. Leave
+something named, or stopped and why. Then one sentence each for what waits on the user, a
+choice they may overturn, anything not verified, and how to see the result (a portal, a
+screenshot, or a recording). Leave
 out hashes, checksums, byte sizes, scratch paths, test counts, the debugging story, and repeated
 numbers. An event that needs nothing, such as a merge you made, gets one line or none. No
-recap, no dash as a sentence break, no praise. Code, commits, pull requests, and anything a
-third party reads are in English.
+recap, no dash as a sentence break, no praise. Code, commits, pull requests,
+and anything a third party reads are in English.
+
 ## Decisions
 
 Facts are yours to find; never ask what reading, running, or measuring settles. Settle
@@ -88,6 +90,7 @@ is only for what a subagent cannot do: its own branch and pull request, another 
 review by another provider, or a run that outlives this turn. Models and effort are the user's
 choice. A report to another session gives the result, what the receiver must decide, and where
 the result is, and does not address the user.
+
 ## Commits and pull requests
 
 Write commit messages with `commit-message` and pull requests with `pr`. One concern per pull
