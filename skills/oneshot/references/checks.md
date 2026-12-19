@@ -1,9 +1,8 @@
 # Checks every code change ends with
 
 Run these in order on what this task wrote, all within this turn: wait for every subagent's
-result before the next step, and never end the turn waiting on a check this file starts. The one
-exception is an external review in a separate session: its findings arrive as a message that
-starts the next turn. A step is skipped only with the reason this file
+result before the next step, and never end the turn waiting on a check or review this file
+starts. A step is skipped only with the reason this file
 gives for it, written in the plan or the reply. Each result names the commit it ran on; a
 result from before the last edit is stale.
 
@@ -64,7 +63,8 @@ briefed with the diff, the requirements, and the must-not-change table, without 
 conclusions. When no other provider can run, `prod-review` in a subagent takes the round and
 the report says the external review did not run.
 
-Rule on the findings with `resolve-review`. Fix only confirmed ones, each with a check that
+Load `resolve-review` and rule on the findings with it, also when they arrive as a message
+from a review session. Fix only confirmed ones, each with a check that
 fails before the fix. Re-run steps 2 and 3 on what the fixes touch, and retake any capture
 they change.
 

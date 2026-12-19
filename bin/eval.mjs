@@ -173,13 +173,13 @@ function hideHostedSkills(home, set) {
 
 // Each Amp run is a thread on the user's account; archive it so evals leave none behind.
 function archiveAmpThread(agent, stdout, env) {
-  if (agent !== 'amp') return;
-  const id = /"session_id":"(T-[0-9a-f-]+)"/.exec(stdout)?.[1];
-  if (!id) return;
-  // Not awaited: a blocking call would stall the timers of runs going on in parallel.
-  execFile('amp', ['threads', 'archive', id], { env, timeout: 60000 }, (error) => {
+  const id = agent === 'amp' && /"session_id":"(T-[0-9a-f-]+)"/.exec(stdout)?.[1];
+  if (!id) return Promise.resolve();
+  // Asynchronous so runs going on in parallel keep their timers; awaited before HOME is removed.
+  return new Promise((done) => execFile('amp', ['threads', 'archive', id], { env, timeout: 60000 }, (error) => {
     if (error) console.error(`eval: could not archive ${id}`);
-  });
+    done();
+  }));
 }
 
 // ---------- one run ----------
@@ -201,9 +201,9 @@ async function runCase(test, set, attempt, arm) {
   const started = Date.now();
   const [command, argv, input] = agentCommand(options.agent, test.prompt.body, { model: options.model, maxTurns: test.prompt.max_turns });
   const result = await run(command, argv, { cwd: work, env, input, timeoutSeconds: test.prompt.timeout_seconds ?? 900, stdoutFile: join(logs, 'stream.jsonl') });
-  archiveAmpThread(options.agent, result.stdout, env);
   writeFileSync(join(logs, 'stderr.txt'), result.stderr);
   const seconds = (Date.now() - started) / 1000;
+  await archiveAmpThread(options.agent, result.stdout, env);
   const transcript = normalizeTrace(result.stdout.split('\n'), options.agent);
   writeFileSync(join(logs, 'trace.jsonl'), transcript.trace + '\n');
   const created = walk(work).map(({ rel }) => rel).filter((rel) => !before.has(rel));
@@ -243,7 +243,7 @@ async function judge(graders, logs) {
     let verdict = null;
     for (let tries = 0; tries < 2 && !verdict; tries++) {
       const result = await run(command, argv, { cwd: home, env, input, timeoutSeconds: 300 });
-      archiveAmpThread(options.judge, result.stdout, env);
+      await archiveAmpThread(options.judge, result.stdout, env);
       verdict = parseVerdict(normalizeTrace(result.stdout.split('\n'), options.judge).lastMessage);
     }
     rmSync(home, { recursive: true, force: true });

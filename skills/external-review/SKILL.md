@@ -16,7 +16,10 @@ skill's script and the review sessions below, nothing wider.
 
 1. **Pick the reviewer.** Round 1 is OpenAI, round 2 Anthropic, round 3 xAI, so each round
    reads with fresh eyes from another provider, on the model the user's rules name for it. Skip the provider of the model you run on
-   while another remains, and skip one that is not available.
+   while another remains, and skip one that is not available. Run a reviewer only on the user's own subscription or key for
+   that provider; one the client would bill to its own credits, or whose limit is used up, is
+   skipped with one line saying who and why. With no external reviewer left, `prod-review` in a
+   subagent takes the round and the report says so.
 2. **Run it.** First the reviewer's CLI, by running this skill's script with `bash` (the copy you
    loaded may have lost its execute bit), in the background while you go on with other checks:
 
@@ -35,7 +38,8 @@ skill's script and the review sessions below, nothing wider.
    brief in the client's file under [references/](references/) ([Amp](references/amp.md)). Its
    findings arrive as one message. Without any way to reach another provider, say the external
    review did not run.
-3. **Rule on each finding** with `resolve-review`: confirm it against the code with an input that
+3. **Rule on each finding**: load `resolve-review` as soon as the findings arrive, also when they
+   come as a message from the review session, and with it confirm it against the code with an input that
    shows the wrong output, or refute it with the `file:line` that disproves it. Fix only confirmed
    findings, each with a check that fails before the fix. Keep scope narrow: a finding outside the
    change's goal becomes a follow-up, not a fix.

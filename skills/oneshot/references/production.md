@@ -34,7 +34,8 @@ old code path that breaks on it, or a check that cannot run stops the work.
 ## Review depth
 
 `external-review` for every round, up to five rounds. Here the next round
-on the fix commits runs whenever a round confirmed a finding, even for a direct correction.
+on the fix commits runs whenever a round confirmed a finding, even for a direct correction; this
+replaces the bar for the next round in [checks.md](checks.md) and `external-review`.
 
 ## Release
 
