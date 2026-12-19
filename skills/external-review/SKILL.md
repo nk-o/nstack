@@ -16,10 +16,12 @@ skill's script and the review sessions below, nothing wider.
 
 1. **Pick the reviewer.** Round 1 is OpenAI, round 2 Anthropic, round 3 xAI, so each round
    reads with fresh eyes from another provider, on the model the user's rules name for it. Skip the provider of the model you run on
-   while another remains, and skip one that is not available. Run a reviewer only on the user's own subscription or key for
-   that provider; one the client would bill to its own credits, or whose limit is used up, is
-   skipped with one line saying who and why. With no external reviewer left, `prod-review` in a
-   subagent takes the round and the report says so.
+   while another remains, and skip one that is unavailable.
+   A reviewer is unavailable when it does not start or fails: no CLI, no access to its model, a
+   used-up limit, or a review session that stops with an error or without findings. Take the
+   next one at once, without waiting, and write one line on who did not run and why. With no
+   external reviewer left, `prod-review` in a subagent on your own model takes the round, and
+   one line says so.
 2. **Run it.** First the reviewer's CLI, by running this skill's script with `bash` (the copy you
    loaded may have lost its execute bit), in the background while you go on with other checks:
 
