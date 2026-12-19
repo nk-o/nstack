@@ -33,10 +33,11 @@ old code path that breaks on it, or a check that cannot run stops the work.
 
 ## Review depth
 
-`external-review` for every round, up to five rounds, and the second round in
-[checks.md](checks.md) is never skipped for these changes.
+`external-review` for every round, up to five rounds. The next round in
+[checks.md](checks.md) runs on the fix commits whenever a round confirmed a finding.
 
 ## Release
 
-Merging and deploying follow the project's release setup (in Amp, its Ship setting). Writing to production outside the
-release pipeline is on the stop list.
+A merge follows the approval as **Decisions** in `using-nstack` says; a deploy or a merge that
+deploys needs words that name the release. Writing to production outside the release pipeline is
+on the stop list.

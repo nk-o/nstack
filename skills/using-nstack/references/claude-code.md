@@ -7,7 +7,7 @@
 | A separate session | no tool starts one: tell the user the exact prompt and the branch or worktree to start it in, or run `claude -p '<prompt>'` in a worktree in the background when the user asked for parallel work |
 | A todo list | `TodoWrite` |
 | Ask the user to choose | `AskUserQuestion` when it exists, else numbered options in the reply |
-| The project's release setup | the repository's own scripts and the user's words; never merge without them |
+| The project's release setup | the repository's own scripts; merge and release as **Commits and pull requests** says |
 | Wait for CI or comments | `pr-wait`'s script, run in the foreground or with `Monitor` where it exists |
 
 The plugin's session hook puts `using-nstack` in context at the start, after `/clear`, and after

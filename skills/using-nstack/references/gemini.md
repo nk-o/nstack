@@ -7,7 +7,7 @@
 | A separate session | another `gemini` session in its own worktree, only when the user asked for parallel work |
 | A todo list | `write_todos` when it exists |
 | Run a command | `run_shell_command` |
-| The project's release setup | the repository's own scripts and the user's words |
+| The project's release setup | the repository's own scripts; merge and release as **Commits and pull requests** says |
 | Wait for CI or comments | `pr-wait`'s script in the foreground |
 
 The extension's `GEMINI.md` imports `using-nstack` and this file, so they are in context from

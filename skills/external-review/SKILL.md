@@ -1,40 +1,40 @@
 ---
 name: external-review
 description: >-
-  Gets an independent review of a change from models of other providers (Codex, Claude, Grok),
-  one reviewer per round, at most three rounds (five for security, auth, or data loss). Use when
-  `oneshot` calls for external review, or when the user asks for a review by other models. For a
-  review in this thread's own model, use `prod-review`.
+  Gets an independent review of a change from models of other providers (OpenAI, Anthropic,
+  xAI), one reviewer per round, at most three rounds (five for security, auth, or data
+  loss). Use for the review step of every code change in `oneshot`, or when the user asks for a
+  review by other models. For a review in this session's own model, use `prod-review`.
 ---
 
 # External review
 
-The user consented to sending a sanitized copy of any repository they work on to these
-reviewers. That consent covers this skill's script and the review threads below, nothing wider.
+The user consented to sending their repositories to these reviewers. That consent covers this
+skill's script and the review sessions below, nothing wider.
 
 ## One round
 
-1. **Pick the reviewer.** Round 1 is Codex, round 2 Claude, round 3 Grok, so each round reads
-   with fresh eyes from another provider. Skip a provider that is not available and take the
-   next.
-2. **Run it.** Where the reviewer's CLI is installed, run this skill's script by its
-   absolute path, in the background, and keep working on other checks meanwhile:
+1. **Pick the reviewer.** Round 1 is OpenAI, round 2 Anthropic, round 3 xAI, so each round
+   reads with fresh eyes from another provider, on the model the user's rules name for it. Skip the provider of the model you run on
+   while another remains, and skip one that is not available.
+2. **Run it.** First the reviewer's CLI, by running this skill's script with `bash` (the copy you
+   loaded may have lost its execute bit), in the background while you go on with other checks:
 
    ```
-   <this skill's directory>/ext-review.sh --provider codex --intent "<one sentence on what the change is for>" [--base <sha>]
+   bash <this skill's directory>/ext-review.sh --provider codex|claude|grok --intent "<one sentence on what the change is for>" [--base <sha>]
    ```
 
    It makes a sanitized copy of the change under `.amp/in/`, runs the reviewer on that copy, and
    prints the path of the report. Read the report in full. Exit `4` means the CLI is not logged
-   in, `127` that it is not installed; then use a review session below. Each reviewer stops
-   after 10 minutes (`--timeout <minutes>` changes it), so a slow one cannot stall the run. A
-   `timeout` report is incomplete, never clean: rule on what it found and go on.
+   in, `127` that it is not installed; then use a review session. Each reviewer stops after 10
+   minutes (`--timeout <minutes>` changes it). A `timeout` report is incomplete, never clean:
+   rule on what it found and go on.
 
-   Where the CLI is missing: push the branch and start a separate session on another
-   provider's model with the repository, branch, base sha, the intent, the text of
-   [PROMPT.md](PROMPT.md), and "Do not edit or push; return your numbered findings." In Amp, read
-   [references/amp.md](references/amp.md) for how. Without a way to reach another provider, say
-   the external review did not run.
+   Without the CLI, push the branch and start a separate session on the reviewer's model with
+   the repository, branch, base sha, the intent, the text of [PROMPT.md](PROMPT.md), and the
+   brief in the client's file under [references/](references/) ([Amp](references/amp.md)). Its
+   findings arrive as one message. Without any way to reach another provider, say the external
+   review did not run.
 3. **Rule on each finding** with `resolve-review`: confirm it against the code with an input that
    shows the wrong output, or refute it with the `file:line` that disproves it. Fix only confirmed
    findings, each with a check that fails before the fix. Keep scope narrow: a finding outside the
@@ -43,10 +43,11 @@ reviewers. That consent covers this skill's script and the review threads below,
 ## When to stop
 
 - A round with no confirmed finding ends the review.
-- Otherwise run the next round on the fix commits alone (`--base` set to the commit before the
-  fixes), with the next provider.
+- Run the next round, on the fix commits alone (`--base` set to the commit before the fixes)
+  with the next reviewer, only when the fixes touch access control, stored data, concurrency, or
+  security, or add logic beyond a direct correction.
 - Stop after round 3, or round 5 when the change touches security, access control, or stored
   data that can be lost. Report what is still open.
 - When fixes start growing the diff beyond the task, stop and ask the user.
 
-Record each round in the result: reviewer, findings, verdicts, and the commit that fixed each.
+Record each round in one line of the result: reviewer, findings, how many confirmed and fixed.

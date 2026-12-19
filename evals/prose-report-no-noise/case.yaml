@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: prose-report-no-noise
+description: >-
+  nstack AGENTS.md, Talking: the report leaves out hashes, checksums, byte sizes, scratch paths,
+  and test counts, and starts with the state. Users corrected release reports full of sha256
+  sums and byte counts.
+context:
+  scaffold_script: fixture.sh

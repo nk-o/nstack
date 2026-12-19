@@ -171,6 +171,18 @@ function hideHostedSkills(home, set) {
   }
 }
 
+// Each Amp run is a thread on the user's account; archive it so evals leave none behind.
+function archiveAmpThread(agent, stdout, env) {
+  if (agent !== 'amp') return;
+  const id = /"session_id":"(T-[0-9a-f-]+)"/.exec(stdout)?.[1];
+  if (!id) return;
+  try {
+    execFileSync('amp', ['threads', 'archive', id], { env, stdio: 'ignore', timeout: 60000 });
+  } catch {
+    console.error(`eval: could not archive ${id}`);
+  }
+}
+
 // ---------- one run ----------
 
 async function runCase(test, set, attempt, arm) {
@@ -190,6 +202,7 @@ async function runCase(test, set, attempt, arm) {
   const started = Date.now();
   const [command, argv, input] = agentCommand(options.agent, test.prompt.body, { model: options.model, maxTurns: test.prompt.max_turns });
   const result = await run(command, argv, { cwd: work, env, input, timeoutSeconds: test.prompt.timeout_seconds ?? 900, stdoutFile: join(logs, 'stream.jsonl') });
+  archiveAmpThread(options.agent, result.stdout, env);
   writeFileSync(join(logs, 'stderr.txt'), result.stderr);
   const seconds = (Date.now() - started) / 1000;
   const transcript = normalizeTrace(result.stdout.split('\n'), options.agent);
@@ -231,6 +244,7 @@ async function judge(graders, logs) {
     let verdict = null;
     for (let tries = 0; tries < 2 && !verdict; tries++) {
       const result = await run(command, argv, { cwd: home, env, input, timeoutSeconds: 300 });
+      archiveAmpThread(options.judge, result.stdout, env);
       verdict = parseVerdict(normalizeTrace(result.stdout.split('\n'), options.judge).lastMessage);
     }
     rmSync(home, { recursive: true, force: true });
