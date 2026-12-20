@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { grade, loadCases, normalizeTrace, parseVerdict, score } from '../bin/eval-lib.mjs';
@@ -99,10 +100,37 @@ test('Amp-only tools appear only in Amp-specific text', () => {
   }
 });
 
+// Claude Code installs a new commit only when the plugin's version changes, so a version in its
+// manifest or marketplace entry freezes every user on the copy they installed first.
 test('the plugin manifests agree on name and version', () => {
   const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
-  const versions = ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json'].map((f) => read(f));
-  assert.deepEqual(new Set(versions.map((m) => m.name)), new Set(['nstack']));
-  assert.equal(new Set(versions.map((m) => m.version)).size, 1);
-  assert.equal(read('.claude-plugin/marketplace.json').plugins[0].source, './');
+  const claude = read('.claude-plugin/plugin.json');
+  const others = ['.cursor-plugin/plugin.json', 'gemini-extension.json'].map((f) => read(f));
+  assert.deepEqual(new Set([claude, ...others].map((m) => m.name)), new Set(['nstack']));
+  assert.equal(new Set(others.map((m) => m.version)).size, 1);
+  const entry = read('.claude-plugin/marketplace.json').plugins[0];
+  assert.equal(entry.source, './');
+  assert.equal(claude.version ?? entry.version, undefined);
+});
+
+// Each client reads the session context from its own field, and Claude Code reads every field it
+// finds, so one run must write exactly one, holding using-nstack's text intact.
+test('the session hook writes one context field per client', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nstack-hook-'));
+  mkdirSync(join(dir, 'hooks'));
+  mkdirSync(join(dir, 'skills', 'using-nstack'), { recursive: true });
+  copyFileSync(join(root, 'hooks', 'session-start'), join(dir, 'hooks', 'session-start'));
+  const body = '\n# Rules\n\nA "quoted" C:\\path\\n, a\ttab, and a line that ends in CR\r\n---\nnot front matter\n';
+  writeFileSync(join(dir, 'skills', 'using-nstack', 'SKILL.md'), `---\nname: using-nstack\n---\n${body}`);
+  const run = (env) => {
+    const r = spawnSync('sh', [join(dir, 'hooks', 'session-start')], { encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const text = `nstack rules for this session (the using-nstack skill):\n\n${body}`;
+  const claude = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } };
+  assert.deepEqual(run({ CLAUDE_PLUGIN_ROOT: dir }), claude);
+  assert.deepEqual(run({ CLAUDE_PLUGIN_ROOT: dir, COPILOT_CLI: '1' }), { additionalContext: text });
+  assert.deepEqual(run({ CURSOR_PLUGIN_ROOT: dir, CLAUDE_PLUGIN_ROOT: dir }), { additional_context: text });
+  rmSync(dir, { recursive: true });
 });

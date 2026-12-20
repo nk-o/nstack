@@ -12,8 +12,9 @@ These rules hold in every session. A skill adds steps to them, never removes one
 name tools by what they do: "load the skill", "a subagent", "a separate session". The file for
 your client in [references/](references/) names the tools; read it once per session:
 [Amp](references/amp.md), [Claude Code](references/claude-code.md),
-[Codex](references/codex.md), [Cursor](references/cursor.md),
-[Gemini CLI](references/gemini.md). Another client maps the same capabilities to its own tools.
+[Codex](references/codex.md), [Copilot CLI](references/copilot.md), [Cursor](references/cursor.md),
+[Gemini CLI](references/gemini.md), [Grok Build](references/grok.md). Another client maps the
+same capabilities to its own tools.
 
 ## Talking
 

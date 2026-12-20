@@ -1,10 +1,29 @@
 #!/bin/sh
-# Claude Code SessionStart hook: puts using-nstack in context so the shared rules hold from the
-# first reply, also after /clear and compaction.
-root="$(cd "$(dirname "$0")/.." && pwd)"
-node -e '
-const fs = require("fs");
-const text = fs.readFileSync(process.argv[1], "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
-process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart",
-  additionalContext: "nstack rules for this session (the using-nstack skill):\n\n" + text } }));
-' "$root/skills/using-nstack/SKILL.md"
+# Session start hook for Claude Code, Codex, Copilot CLI, and Cursor: puts using-nstack in
+# context so the shared rules hold from the first reply, also after /clear and compaction.
+# Each client reads the context from its own field, and Claude Code reads every field it finds,
+# so the hook writes only the one field this client reads. Plain sh and awk, because a client
+# installed without Node still runs it. Gemini CLI loads hooks/hooks.json too but sets no plugin
+# root, so the command there skips this hook; Gemini gets the rules from GEMINI.md.
+case "${CURSOR_PLUGIN_ROOT:+cursor}${COPILOT_CLI:+copilot}" in
+  cursor*) pre='{"additional_context":"' post='"}' ;;
+  copilot) pre='{"additionalContext":"' post='"}' ;;
+  *) pre='{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"' post='"}}' ;;
+esac
+LC_ALL=C awk -v pre="$pre" -v post="$post" '
+  function esc(s,   out, i, c) {
+    out = ""
+    for (i = 1; i <= length(s); i++) {
+      c = substr(s, i, 1)
+      if (c == "\\" || c == "\"") out = out "\\" c
+      else if (c == "\t") out = out "\\t"
+      else if (c == "\r") out = out "\\r"
+      else out = out c
+    }
+    return out
+  }
+  NR == 1 && $0 == "---" { front = 1; next }
+  front { if ($0 == "---") front = 0; next }
+  { body = body esc($0) "\\n" }
+  END { printf "%snstack rules for this session (the using-nstack skill):\\n\\n%s%s", pre, body, post }
+' "${0%/*}/../skills/using-nstack/SKILL.md"

@@ -9,5 +9,5 @@
 | The project's release setup | the repository's own scripts; merge and release as **Commits and pull requests** says |
 | Wait for CI or comments | `pr-wait`'s script in the foreground |
 
-For always-on rules, add a user rule that says to load `using-nstack` at the start of every
-chat.
+The plugin's session hook puts `using-nstack` in context at the start of every chat. Without the
+plugin, add a user rule that says to load `using-nstack` at the start of every chat.

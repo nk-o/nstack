@@ -1,7 +1,7 @@
 {
   "name": "nstack",
   "owner": { "name": "nK", "url": "https://github.com/nk-o" },
-  "description": "nstack skills for Claude Code, Codex, and Copilot CLI.",
+  "description": "nstack skills for Claude Code, Codex, Copilot CLI, and Grok Build.",
   "plugins": [
     {
       "name": "nstack",

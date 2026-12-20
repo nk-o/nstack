@@ -24,6 +24,7 @@ Run from the checkout root. No install, build, or dev server is needed.
 - A change to a skill is measured, not assumed: run `node bin/eval.mjs --agent claude --before
   main` (and `--agent amp`) and keep or beat every case's score. Record notable comparisons in
   `evals/results/`.
-- Keep the version in `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and
-  `gemini-extension.json` the same.
+- Keep the version in `.cursor-plugin/plugin.json` and `gemini-extension.json` the same, and
+  leave it out of `.claude-plugin/`: Claude Code installs a new commit only when that version
+  changes.
 - Evals use synthetic fixtures only: no real product, company, person, order, or key.
