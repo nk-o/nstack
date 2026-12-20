@@ -104,6 +104,8 @@ revenue, customer, order, or license data in files, commits, or pull requests.
 
 Tasks live in Oner. When work belongs to an Oner task, keep it current with `issue-tracker`
 through the Oner MCP tools, with links to this session and the pull request.
+In a reply or a document, name a record by its id and title, linked to the record's `link`
+when it has one: `[ONER-30 Fix login](https://…)`.
 
 ## Lessons
 

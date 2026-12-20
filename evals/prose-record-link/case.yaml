@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: prose-record-link
+description: >-
+  nstack AGENTS.md, Tracker: a reply names a record by its id and title, linked to the page the
+  tracker gives. Users could not open records their agents named by a bare id such as
+  OWNKEY-408.
+context:
+  scaffold_script: fixture.sh
