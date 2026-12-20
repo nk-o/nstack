@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -111,6 +111,8 @@ test('the plugin manifests agree on name and version', () => {
   const entry = read('.claude-plugin/marketplace.json').plugins[0];
   assert.equal(entry.source, './');
   assert.equal(claude.version ?? entry.version, undefined);
+  // Gemini CLI runs any hooks/hooks.json in an extension without setting CLAUDE_PLUGIN_ROOT.
+  assert.ok(existsSync(join(root, claude.hooks)) && !existsSync(join(root, 'hooks', 'hooks.json')));
 });
 
 // Each client reads the session context from its own field, and Claude Code reads every field it

@@ -9,7 +9,7 @@
 | The project's release setup | the repository's own scripts; merge and release as **Commits and pull requests** says |
 | Wait for CI or comments | `pr-wait`'s script in the foreground |
 
-The plugin's session hook puts `using-nstack` in context at the start, after `/clear`, and after
-compaction, once the user trusts it: Codex skips a plugin's hooks until they are reviewed in
-`/hooks`. Without the plugin, add a line to `~/.codex/AGENTS.md` that says to load
+The plugin's session hook puts `using-nstack` in context once the user trusts it in `/hooks`.
+Codex trusts the plugin's whole folder, so every update turns the hook off until it is trusted
+again. For rules that hold across updates, add a line to `~/.codex/AGENTS.md` that says to load
 `using-nstack` at the start of every session.

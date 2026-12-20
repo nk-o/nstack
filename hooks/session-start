@@ -3,8 +3,8 @@
 # context so the shared rules hold from the first reply, also after /clear and compaction.
 # Each client reads the context from its own field, and Claude Code reads every field it finds,
 # so the hook writes only the one field this client reads. Plain sh and awk, because a client
-# installed without Node still runs it. Gemini CLI loads hooks/hooks.json too but sets no plugin
-# root, so the command there skips this hook; Gemini gets the rules from GEMINI.md.
+# installed without Node still runs it. The Claude manifest names its hook file because Gemini CLI
+# loads any hooks/hooks.json and sets no plugin root; Gemini gets the rules from GEMINI.md.
 case "${CURSOR_PLUGIN_ROOT:+cursor}${COPILOT_CLI:+copilot}" in
   cursor*) pre='{"additional_context":"' post='"}' ;;
   copilot) pre='{"additionalContext":"' post='"}' ;;

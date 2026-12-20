@@ -70,8 +70,8 @@ it up where the last one stopped.
 | Client | Install | Update | Always-on rules |
 | --- | --- | --- | --- |
 | Claude Code | `/plugin marketplace add nk-o/nstack`, then `/plugin install nstack@nstack` | turn on auto-update for nstack in `/plugin` → Marketplaces, or run `claude plugin marketplace update nstack`, then `claude plugin update nstack@nstack` | loaded by the plugin |
-| Codex | `codex plugin marketplace add nk-o/nstack`, then `codex plugin add nstack@nstack` | at every start, or `codex plugin marketplace upgrade nstack` | loaded by the plugin once you trust its hook in `/hooks` |
-| Copilot CLI | `copilot plugin marketplace add nk-o/nstack`, then `copilot plugin install nstack@nstack` | `copilot plugin update nstack` | loaded by the plugin |
+| Codex | `codex plugin marketplace add nk-o/nstack`, then `codex plugin add nstack@nstack` | at every start, or `codex plugin marketplace upgrade nstack` | the line below in `~/.codex/AGENTS.md`; the plugin's hook loads them too, but Codex asks to trust it again in `/hooks` after every update |
+| Copilot CLI | `copilot plugin marketplace add nk-o/nstack`, then `copilot plugin install nstack@nstack` | `copilot plugin update nstack` | loaded by the plugin; after `/compact`, ask it to load `using-nstack` again |
 | Grok Build | `grok plugin marketplace add nk-o/nstack`, then `grok plugin install nstack@nstack --trust` | `grok plugin update nstack` | a file in `~/.grok/rules/` with the line below |
 | Gemini CLI | `gemini extensions install https://github.com/nk-o/nstack` | `gemini extensions update nstack`, which asks before an update that changes skills | imported by the extension's `GEMINI.md` |
 | Cursor | `git clone https://github.com/nk-o/nstack ~/.cursor/plugins/local/nstack`, then reload the window | `git -C ~/.cursor/plugins/local/nstack pull` | loaded by the plugin |
