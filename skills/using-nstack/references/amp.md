@@ -8,7 +8,7 @@
 | Merge | `gh pr merge --squash --delete-branch` |
 | Wait for CI or comments | `pr-wait` |
 | A server the user opens | `amp orb service start <name> --command '<cmd>' --portal` |
-| A service (Oner, Sentry) | Amp's MCP tools, never a CLI with a stored token |
+| A service (Oner, Sentry) | Amp's MCP tools |
 
 In an orb, the repository, network, and Chrome are the orb's own; use default ports.
 
