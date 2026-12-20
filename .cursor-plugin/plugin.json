@@ -5,5 +5,6 @@
   "version": "0.2.0",
   "license": "MIT",
   "repository": "https://github.com/nk-o/nstack",
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks-cursor.json"
 }

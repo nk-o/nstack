@@ -67,18 +67,21 @@ it up where the last one stopped.
 
 ## Install
 
-| Client | Install | Always-on rules |
-| --- | --- | --- |
-| Amp, whole workspace | `node amp/publish.mjs publish --push`, then set the printed text as the workspace Global AGENTS.md | published with the skills |
-| Amp, one machine | `npx skills add nk-o/nstack -a amp -g` | add "Load the using-nstack skill at the start of every thread." to `~/.config/amp/AGENTS.md` |
-| Claude Code | `/plugin marketplace add nk-o/nstack`, then `/plugin install nstack@nstack` | loaded by the plugin at session start |
-| Codex | `codex plugin marketplace add nk-o/nstack`, or `npx skills add nk-o/nstack -a codex -g` | add the same line to `~/.codex/AGENTS.md` |
-| Gemini CLI | `gemini extensions install https://github.com/nk-o/nstack` | imported by the extension's `GEMINI.md` |
-| Cursor | `npx skills add nk-o/nstack -a cursor -g` | a user rule with the same line |
-| OpenCode, Copilot CLI, others | `npx skills add nk-o/nstack -a <agent> -g` | the same line in the client's instructions file |
+| Client | Install | Update | Always-on rules |
+| --- | --- | --- | --- |
+| Claude Code | `/plugin marketplace add nk-o/nstack`, then `/plugin install nstack@nstack` | turn on auto-update for nstack in `/plugin` → Marketplaces, or run `claude plugin marketplace update nstack`, then `claude plugin update nstack@nstack` | loaded by the plugin |
+| Codex | `codex plugin marketplace add nk-o/nstack`, then `codex plugin add nstack@nstack` | at every start, or `codex plugin marketplace upgrade nstack` | the line below in `~/.codex/AGENTS.md`; the plugin's hook loads them too, but Codex asks to trust it again in `/hooks` after every update |
+| Copilot CLI | `copilot plugin marketplace add nk-o/nstack`, then `copilot plugin install nstack@nstack` | `copilot plugin update nstack` | loaded by the plugin; after `/compact`, ask it to load `using-nstack` again |
+| Grok Build | `grok plugin marketplace add nk-o/nstack`, then `grok plugin install nstack@nstack --trust` | `grok plugin update nstack` | a file in `~/.grok/rules/` with the line below |
+| Gemini CLI | `gemini extensions install https://github.com/nk-o/nstack` | `gemini extensions update nstack`, which asks before an update that changes skills | imported by the extension's `GEMINI.md` |
+| Cursor | `git clone https://github.com/nk-o/nstack ~/.cursor/plugins/local/nstack`, then reload the window | `git -C ~/.cursor/plugins/local/nstack pull` | loaded by the plugin |
+| Amp, whole workspace | `node amp/publish.mjs publish --push`, then set the printed text as the workspace Global AGENTS.md | publish again | published with the skills |
+| Amp, one machine | `npx skills add nk-o/nstack -a amp -g` | `npx skills update -g` | the line below in `~/.config/amp/AGENTS.md` |
+| OpenCode, others | `npx skills add nk-o/nstack -a <agent> -g` | `npx skills update -g` | the line below in the client's instructions file |
 
-Without an installer, copy `skills/*` into the client's skills folder, such as
-`~/.agents/skills/` or `~/.claude/skills/`.
+The line is "Load the using-nstack skill at the start of every session." Without an installer,
+copy `skills/*` into the client's skills folder, such as `~/.agents/skills/` or
+`~/.claude/skills/`.
 
 A team adds its own rules and skills to an Amp workspace with
 `node amp/publish.mjs publish --overlay <dir>`, where the folder holds `AGENTS.md` and
