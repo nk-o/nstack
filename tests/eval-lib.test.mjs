@@ -10,6 +10,18 @@ const line = (o) => JSON.stringify(o);
 
 // Graders name Claude's tools, so an Amp run must land on the same names or every
 // tool_used grader silently fails on Amp.
+// Codex loads a skill by reading its SKILL.md, often several in one brace-expanded path.
+test('a Codex command that reads skills through brace expansion loads each of them', () => {
+  const run = (command) => normalizeTrace([
+    line({ type: 'item.completed', item: { id: 'c', type: 'command_execution', command, aggregated_output: '' } }),
+    line({ type: 'turn.completed', usage: {} }),
+  ], 'codex').calls.filter((c) => c.name === 'Skill').map((c) => c.input.skill);
+  assert.deepEqual(run("bash -lc 'cat ../home/.agents/skills/{using-nstack/references/codex.md,oneshot/SKILL.md}'"), ['oneshot']);
+  assert.deepEqual(run('sed -n 1,80p skills/{diagnose,oneshot}/SKILL.md'), ['diagnose', 'oneshot']);
+  assert.deepEqual(run('cat skills/oneshot/{lanes/plan.md,SKILL.md} skills/{brainstorm/SKILL.md,spec/SKILL.md}'), ['oneshot', 'brainstorm', 'spec']);
+  assert.deepEqual(run('cat skills/oneshot/lanes/plan.md'), []);
+});
+
 test('an Amp trace is graded with the same tool names as a Claude trace', () => {
   const amp = normalizeTrace([
     line({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'a', name: 'skill', input: { name: 'oneshot' } }] } }),
