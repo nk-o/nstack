@@ -43,8 +43,7 @@ ask, recommended option first with what each option loses, only for:
 4. Changing who has access, or putting a secret somewhere new.
 5. An incompatible change to an API, schema, or file format outside callers use.
 6. Changing which personal data is collected, kept, or shared.
-7. A message to a person, or publishing a package, a release, a deploy, or a tag that no
-   approval below names.
+7. A message to a person, or publishing a package, a release, a deploy, or a tag.
 8. A new dependency that ships in the product.
 9. A new look beyond the requested screen in a direction the user has not named.
 
@@ -67,9 +66,7 @@ in one sentence instead of fixing it.
 
 ## Proving and reviewing
 
-Load the `oneshot` skill before the first edit of every code change except a one-line edit. It
-pins the requirements and worst cases before code, proves the change on the real product,
-reviews it, and signs off each requirement against evidence. A check that covers a fix fails
+Load the `oneshot` skill before the first edit of every code change except a one-line edit. A check that covers a fix fails
 before the fix and passes after. A claim about behavior is verified only when code ran against
 the real thing; otherwise say what would verify it. Never turn a check green by raising a limit,
 loosening a value, or skipping a test. A review comment is a claim to check with
@@ -84,8 +81,7 @@ uses a stored token.
 
 ## Delegation
 
-Noisy work, such as a code search or a browser check, goes to a subagent, which keeps the output
-out of this conversation; subagents that run at once write different files. A subagent does not
+Noisy work, such as a code search or a browser check, goes to a subagent; subagents that run at once write different files. A subagent does not
 get these rules, so a browser-check brief repeats the data rule in `oneshot`. A separate session
 is only for what a subagent cannot do: its own branch and pull request, another repository, a
 review by another provider, or a run that outlives this turn. Models and effort are the user's
@@ -102,8 +98,8 @@ revenue, customer, order, or license data in files, commits, or pull requests.
 
 ## Tracker
 
-Tasks live in Oner. When work belongs to an Oner task, keep it current with `issue-tracker`
-through the Oner MCP tools, with links to this session and the pull request.
+Tasks live in Oner. When work belongs to an Oner task, keep it current with `issue-tracker`,
+with links to this session and the pull request.
 In a reply or a document, name a record by its id and title, linked to the record's `link`
 when it has one: `[ONER-30 Fix login](https://…)`.
 
