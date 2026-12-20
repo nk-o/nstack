@@ -3,6 +3,15 @@
 These rules are for changing this repository. The rules nstack gives its users live in
 `skills/using-nstack/SKILL.md`.
 
+## Local checks
+
+Run from the checkout root. No install, build, or dev server is needed.
+
+- In an Amp orb, run `node --test --test-isolation=none --test-name-pattern=manifests tests/` for the version check. Replace `manifests` with part of a test name from `tests/eval-lib.test.mjs` and confirm the intended test ran.
+- Drop `--test-name-pattern=manifests` to run all tests in one process during edits. Before a PR, run `node --test tests/` with default isolation. Skill changes also need the evals below.
+
+## Repository rules
+
 - One skill is one folder under `skills/` with a `SKILL.md` whose `name` matches the folder.
   Everything a skill reads lives inside its folder, because installers copy folders one by one.
   No symlinks: some clients drop them when they copy a plugin.
@@ -16,5 +25,5 @@ These rules are for changing this repository. The rules nstack gives its users l
   main` (and `--agent amp`) and keep or beat every case's score. Record notable comparisons in
   `evals/results/`.
 - Keep the version in `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and
-  `gemini-extension.json` the same. `node --test tests/` checks it.
+  `gemini-extension.json` the same.
 - Evals use synthetic fixtures only: no real product, company, person, order, or key.
