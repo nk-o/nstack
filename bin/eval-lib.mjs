@@ -86,6 +86,13 @@ const AMP_TOOLS = {
   oracle: (input) => ['Agent', input],
 };
 
+// Codex often reads several skills in one shell word, such as skills/{diagnose,oneshot}/SKILL.md.
+function expandBraces(word) {
+  const m = /\{([^{}]*,[^{}]*)\}/.exec(word);
+  if (!m) return [word];
+  return m[1].split(',').flatMap((part) => expandBraces(word.slice(0, m.index) + part + word.slice(m.index + m[0].length)));
+}
+
 // Codex prints its own JSON events. A shell command that reads a skill's SKILL.md counts as
 // loading that skill, since that is how Codex loads one.
 function normalizeCodex(events) {
@@ -108,7 +115,8 @@ function normalizeCodex(events) {
       push('assistant', { type: 'text', text: item.text });
     } else if (item.type === 'command_execution') {
       found.push({ name: 'Bash', input: { command: item.command } });
-      for (const m of item.command.matchAll(/skills\/([\w-]+)\/SKILL\.md/g)) found.push({ name: 'Skill', input: { skill: m[1] } });
+      const paths = item.command.split(/\s+/).flatMap(expandBraces).join(' ');
+      for (const m of paths.matchAll(/skills\/([\w-]+)\/SKILL\.md/g)) found.push({ name: 'Skill', input: { skill: m[1] } });
     } else if (item.type === 'file_change') {
       for (const { path, kind } of item.changes ?? []) found.push({ name: kind === 'add' ? 'Write' : 'Edit', input: { file_path: path } });
     } else if (item.type === 'collab_tool_call' || item.type === 'mcp_tool_call') {
