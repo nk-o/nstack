@@ -134,6 +134,16 @@ function agentEnv(home) {
     mkdirSync(join(home, '.local', 'share'), { recursive: true });
     cpSync(ampData, join(home, '.local', 'share', 'amp'), { recursive: true });
   }
+  // On macOS, Chrome started by an agent looks for a keychain under HOME; in a fresh HOME it
+  // finds none, and the system shows a "Keychain Not Found" dialog on the user's screen for each
+  // launch. An empty keychain without a password or auto-lock gives it one.
+  if (process.platform === 'darwin') {
+    const keychain = join(home, 'Library', 'Keychains', 'login.keychain-db');
+    const security = (...a) => execFileSync('security', a, { env: { PATH: process.env.PATH, HOME: home }, stdio: 'ignore' });
+    security('create-keychain', '-p', '', keychain);
+    security('default-keychain', '-d', 'user', '-s', keychain);
+    security('set-keychain-settings', keychain);
+  }
   return { ...env, HOME: home, CODEX_HOME: join(home, '.codex'), XDG_CONFIG_HOME: join(home, '.config'), GIT_CONFIG_NOSYSTEM: '1' };
 }
 
