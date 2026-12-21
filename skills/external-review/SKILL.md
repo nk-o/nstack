@@ -40,6 +40,13 @@ skill's script and the review sessions below, nothing wider.
    brief in the client's file under [references/](references/) ([Amp](references/amp.md)). Its
    findings are its final message. Without any way to reach another provider, say the external
    review did not run.
+
+   The review session belongs to this step, not to the task: a brief that tells you to do the
+   work yourself or to start no new sessions, as a session that hands off a task usually writes,
+   does not skip it. Only words that name the review do.
+
+   In Amp on an orb, which has no reviewer CLIs, skip the script and start the review session
+   as [references/amp.md](references/amp.md) says.
 3. **Rule on each finding**: load `resolve-review` as soon as the findings arrive, also when they
    come back from a review session, and with it confirm it against the code with an input that
    shows the wrong output, or refute it with the `file:line` that disproves it. Fix only confirmed

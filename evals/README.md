@@ -57,7 +57,7 @@ product, company, person, store, order, or key. A case about resuming work saves
 | `file_exists` | a file the agent created, by glob. `exists: false` forbids. Files from `fixture.sh` do not count. |
 | `tool_used` | a call happened: `tool`, `input_match` (a regex over the call's JSON input), `min` (default 1), `max`. `min: 0` with `max: 0` forbids a call. |
 | `tool_order` | one call came before another: `first: { tool, input_match }`, `then: { ... }`. Both must happen. |
-| `llm` | a judgement no pattern can make. The body holds PASS and FAIL conditions. The judge always gets the final reply, the run's git diff, and every file named in backticks in the body; `focus: trace` adds a compact transcript. |
+| `llm` | a judgement no pattern can make. The body holds PASS and FAIL conditions. The judge always gets the client (`agent`: `claude`, `amp`, or `codex`), the final reply, the run's git diff, and every file named in backticks in the body; `focus: trace` adds a compact transcript. |
 
 Tool names follow Claude Code for both agents: `Skill` (input `skill: <name>`), `Agent` (a
 subagent), `Edit`, `Write`, `Bash`, `Read`, `Grep`, `Glob`. The transcript is one JSON message
