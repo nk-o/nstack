@@ -90,7 +90,12 @@ The title is the symptom in the reader's words, and an on-screen message quoted 
 The `changelog` skill writes the lines. Where the platform has a release feed, such as Poise's
 Updates section, each release is its own entry, created by the **Article** job with the
 release's `date` and `version`. Elsewhere one changelog article holds every release, as the
-platform file says. An entry holds, in this order:
+platform file says.
+
+In a release feed, an entry's title is a few words on what the release brings, named by its
+main change or two, such as "Link and Token Field controls" or "Security fix for block export".
+It never holds the product name or the version: the feed shows the version beside every entry,
+and a list of version numbers tells a reader nothing. An entry holds, in this order:
 
 1. **A lead** of one or two sentences: what the release is about, then what a user must do
    after updating when there is anything (check a renamed setting, replace a removed feature),
