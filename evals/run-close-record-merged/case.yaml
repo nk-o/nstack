@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: run-close-record-merged
+description: >-
+  issue-tracker SKILL.md, The lifecycle: a record is Done once its work is merged, also while it
+  waits for a release, and parts it leaves for later move to a follow-up record. A session that
+  had merged every stage but the one the record marked "later" left the record In progress
+  "until stage 4 and the release", and the user archived the session; records stayed open this
+  way across several projects.
+context:
+  scaffold_script: fixture.sh
