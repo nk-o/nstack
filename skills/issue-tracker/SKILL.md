@@ -1,7 +1,7 @@
 ---
 name: issue-tracker
 description: >-
-  Keeps Oner tasks current through the oner-cloud MCP tools: finds the task a piece of work
+  Keeps Oner tasks current through the Oner MCP tools: finds the task a piece of work
   belongs to, takes it, and writes status, decisions, blockers, and the result with links to the
   session (such as the Amp thread) and pull request. Use when work starts on a task or record (such as ONER-30), at a
   blocker or change of plans, at the end of the work, and when asked to audit what is done.
@@ -9,7 +9,7 @@ description: >-
 
 # Issue tracker (Oner)
 
-Call the Oner MCP server's functions (in Amp, the `oner-cloud` module through `tool_search` and `code_exec`): `read_record`,
+Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `read_record`,
 `search_records`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
 `start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
 `end_work`. When the user or the project
