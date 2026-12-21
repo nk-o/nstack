@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: run-record-left-paused
+description: >-
+  issue-tracker SKILL.md, The lifecycle: a session that stops before the work is done leaves the
+  record Paused with a handoff, not Done and not In progress. Control for
+  run-close-record-merged: a rule that closes merged records must not close one whose own
+  stages are still unbuilt.
+context:
+  scaffold_script: fixture.sh
