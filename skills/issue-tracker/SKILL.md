@@ -30,11 +30,12 @@ whether to wait, join, or go on separately.
 ## Two kinds of comment
 
 A **comment** is for people: the app shows it and every one costs a reader's attention. Write
-one only when a person must act or the work ended: a question, the result, or why the record
-closed without it. An **agent note** is `comment_record` with `agentActivity: true`: the app
-hides it from people, and `read_record` returns it to the next session. The plan, decisions,
-progress, and handoff go there. Progress never goes in a comment: the status, Working, and the
-pull request already show it.
+one only when a person must act, the work ended (a question, the result, or why the record
+closed without it), or the user asked you to post it. An **agent note** is `comment_record` with
+`agentActivity: true`: the app hides it from people, and `read_record` returns it to the next
+session. The plan, decisions, progress, and handoff go there. Progress never goes in a comment:
+the status, Working, and the pull request already show it. Pass `executor` as `Agent · Model`
+on every `comment_record`, so the app shows which model wrote it for the person.
 
 ## The lifecycle
 
