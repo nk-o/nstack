@@ -19,12 +19,29 @@ stays out of the page, so a capture holds the page alone.
    bsk emulate --width 1440 --height 900 --dpr 2 --session <id> --context <ctx> --observation <obs>
    bsk evaluate '({ page: [innerWidth, innerHeight], dpr: devicePixelRatio })' --session <id> --context <ctx> --observation <obs>
    ```
-   Emulation belongs to the tab, so a new tab starts at the window's size and 1x again.
+   Emulation belongs to the tab, so a new tab starts at the window's size and 1x again. The
+   capture then comes out 2880 by 1800 whatever the display and the window, and the browser's
+   own side panel or tab strip stays out of it.
 2. After every navigation, hide the scrollbar and the overlays the reader never sees (a preview
    bar, a floating picker, a framework's dev indicator) with `bsk evaluate`:
    ```js
    if (!document.getElementById('docs-shot-hide')) { const st = document.createElement('style'); st.id = 'docs-shot-hide'; st.textContent = 'html{scrollbar-width:none!important}'; document.head.append(st); }
    ```
+   The user's browser carries its own state into the page, such as items in the cart, which
+   put a count badge on the header's cart icon, a signed-in customer, or a recently viewed
+   list. Clear it on the storefront before the first shot, never in the store's settings. A
+   tooltip left by the last click or hover shows in the capture: hover an empty part of the
+   page before you capture.
+
+   Open panels with the extension's clicks on refs from a fresh sync. An editor in a
+   cross-origin frame, such as Shopify's theme editor, rejects clicks while its frames load,
+   with "could not resolve frame graph" or "pointer target is covered": wait a few seconds,
+   sync again, and click the new ref. When every click fails, `bsk browsers` shows whether the
+   extension runs the CLI's version; the CLI updates itself, and the extension follows only
+   after the browser reconnects. Where the editor's URL opens a panel, use it instead of a
+   click, such as `?context=theme` for Shopify's Theme settings. Moving the user's real mouse
+   pointer is a last resort that takes over their computer: ask first, and it needs the
+   client app to have the system's screen recording and accessibility permissions.
 3. Measure what you will annotate. On a page you can script, read boxes with
    `getBoundingClientRect()` through `bsk evaluate`. Inside a frame, such as a preview in an
    iframe, add the frame's own box to the inner box, scaled by the frame's width over its
