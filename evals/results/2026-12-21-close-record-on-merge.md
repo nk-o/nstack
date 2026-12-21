@@ -16,5 +16,6 @@ Both arms loaded `issue-tracker`. Before the change, one run set the record to P
 as the next step, the same choice the real session made; the other closed it. After it, both
 runs set Done with a comment that the work waits for a release, and listed a new record for
 stage 4. The control, a record whose own stages are unbuilt, stayed Paused with a handoff in
-every run, so the rule does not close unfinished work. Claude Code did not run: it is not
+every run, so the rule does not close unfinished work. A second run of both arms after the
+review fixes gave the same scores. Claude Code did not run: it is not
 installed where this ran.

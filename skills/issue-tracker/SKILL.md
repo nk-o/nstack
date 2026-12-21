@@ -50,17 +50,17 @@ its agent notes too: the newest handoff says where the last session stopped.
 | Blocked on someone's answer or action | `Needs decision` | a comment: who decides what, in one or two sentences |
 | Pull request open for the whole task, waiting for someone else to merge it | `In review` | none |
 | The session stops before the work is done | `Paused`, or `Needs decision` when it waits on a person | an agent note with the handoff; `pause_attempt` with the branch and commit when a technical task exists |
-| Merged and verified, or for a task without code, its outcome is live | `Done` | a comment with the result that says when it waits for a release; `finish_attempt` with the pull request or release link |
+| All of the record's work merged and verified, also while it waits for a release; published, when the goal is a release or has no code | `Done` | a comment with the result that says when it waits for a release; `finish_attempt` with the pull request or release link |
 | Dropped, or covered by another record | `Canceled` or `Duplicate` | a comment: why, or which record |
 
 `In progress` means a session is working on the record now. End every turn with the status
-that stays true if nobody writes to this session again, because people close a finished
-session without saying so: `Done` once the work is merged, also while it waits for a release,
-unless the record's goal is the release itself; `Needs decision` when the turn ends on a
-question the work cannot go on without; `Paused` with a handoff when work is left and nobody
-holds it up. Keep `In progress` only while the session goes on by itself, such as a running
-command or a wait for CI that resumes it. Parts the record leaves for later do not keep it
-open: each becomes a follow-up record (**At the end**) and the record closes.
+from this table that stays true if nobody writes to this session again, because people close a
+finished session without saying so: `Done` when its row holds, `Needs decision` when the turn
+ends on a question the work cannot go on without, `Paused` with a handoff when work is left and
+nobody holds it up. Keep `In progress` only while the session goes on by itself, such as a
+running command or a wait for CI that resumes it. A part the record itself sets aside as later
+or optional, rather than as its next stage, does not keep it open: it becomes a follow-up
+record (**At the end**) and the record closes.
 
 A handoff names where the work is (branch, pull request, commit), what is done and verified,
 the next step, and what was ruled out, so another session continues without the thread.

@@ -11,7 +11,7 @@ When the user asks to go through the tracker and close what is done:
    for each part it left for later. A partial one gets its
    ticks and one comment naming what is left. A not-started one gets no write. Obsolete is a
    judgement, so list those for the user and change nothing.
-4. Check each closed issue's parent per **At the end** in the skill, except a parent the audit judged obsolete.
+4. Check each closed issue's parent per **At the end** in the skill, except a parent the audit judged obsolete or partial.
 
 Done when every listed issue has a verdict and each one closed was read back closed. The
 report gives the count per verdict with links, and the obsolete list as a question.

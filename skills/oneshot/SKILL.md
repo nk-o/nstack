@@ -95,7 +95,8 @@ When the work belongs to an Oner task, follow `issue-tracker` at these points an
 at the start, status In progress and an agent note with the goal and done criteria; after step
 2, an agent note with the plan and the decisions; when blocked, a comment with the question; at
 the end, a comment with the confirmed result and links to this session and the pull request, an
-agent note with the sign-off table, and status Done after the merge, or In review while the
+agent note with the sign-off table, and the status `issue-tracker` sets for that moment: Done
+after the merge when it finishes the record, Paused when stages are left, In review while the
 pull request waits for someone else to merge it. Technical detail (commands, diffs, logs) stays
 in the session.
 

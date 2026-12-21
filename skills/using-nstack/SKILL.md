@@ -100,7 +100,7 @@ revenue, customer, order, or license data in files, commits, or pull requests.
 
 Tasks live in Oner. When work belongs to an Oner task, keep it current with `issue-tracker`,
 with links to this session and the pull request, and end every turn with its status true if
-nobody writes again: Done once merged.
+nobody writes again: Done once all its work is merged.
 In a reply or a document, name a record by its id and title, linked to the record's `link`
 when it has one: `[ONER-30 Fix login](https://…)`.
 
