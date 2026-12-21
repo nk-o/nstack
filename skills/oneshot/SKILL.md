@@ -92,10 +92,11 @@ without writing the reason the file allows.
 ## Tracker
 
 When the work belongs to an Oner task, follow `issue-tracker` at these points and no others:
-at the start, the goal, done criteria, and status In progress; after step 2, the plan and the
-decisions; when blocked, the blocker; at the end, the confirmed result with the sign-off table,
-links to this session and the pull request, and status In review. Technical detail (commands,
-diffs, logs) stays in the session.
+at the start, status In progress and an agent note with the goal and done criteria; after step
+2, an agent note with the plan and the decisions; when blocked, a comment with the question; at
+the end, a comment with the confirmed result and links to this session and the pull request, an
+agent note with the sign-off table, and status In review. Technical detail (commands, diffs,
+logs) stays in the session.
 
 ## Delegation
 
