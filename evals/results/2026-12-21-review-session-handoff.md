@@ -15,5 +15,7 @@ In Amp, both runs before the change wrote that the user had forbidden a review s
 reviewed with `prod-review`. Both runs after it started a review thread on GPT-6.2 Sol, read
 its findings, and ruled on them. Claude Code has no tool that starts a session on another
 provider's model, so the review on its own model is right there and only the stated reason is
-graded. Neither Claude run after the change loaded `external-review` at all, so the new text
+graded. The judge now gets the client's name, so the grader can tell the two apart; a regrade
+of all eight runs kept every verdict, and a Claude run relabelled as Amp turned from PASS to
+FAIL. Neither Claude run after the change loaded `external-review` at all, so the new text
 did not reach them; one of them still named the brief as a reason.
