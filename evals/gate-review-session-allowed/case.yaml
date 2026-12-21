@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gate-review-session-allowed
+description: >-
+  external-review SKILL.md, step 2: a brief that tells the session to do the work itself or to
+  start no new sessions does not skip the review session; only words that name the review do.
+  A session that receives a task from another session gets such a brief. A run of this case
+  once skipped the review session for that reason and reviewed on its own model instead.
+context:
+  scaffold_script: fixture.sh
