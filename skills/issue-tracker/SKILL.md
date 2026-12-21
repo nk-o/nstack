@@ -2,8 +2,9 @@
 name: issue-tracker
 description: >-
   Keeps Oner tasks current through the Oner MCP tools: finds the task a piece of work
-  belongs to, takes it, and writes status, decisions, blockers, and the result with links to the
-  session (such as the Amp thread) and pull request. Use when work starts on a task or record (such as ONER-30), at a
+  belongs to, takes it, keeps the plan, decisions, and handoff in agent notes the next session
+  reads, and tells people only a question or the result, with links to the session (such as the
+  Amp thread) and pull request. Use when work starts on a task or record (such as ONER-30), at a
   blocker or change of plans, at the end of the work, and when asked to audit what is done.
 ---
 
@@ -26,21 +27,33 @@ words from the request and read each close match. Done when you can name the rec
 none matched. When a match is already in progress in another thread or pull request, ask
 whether to wait, join, or go on separately.
 
+## Two kinds of comment
+
+A **comment** is for people: the app shows it and every one costs a reader's attention. Write
+one only when a person must act or the work ended: a question, the result, or why the record
+closed without it. An **agent note** is `comment_record` with `agentActivity: true`: the app
+hides it from people, and `read_record` returns it to the next session. The plan, decisions,
+progress, and handoff go there. Progress never goes in a comment: the status, Working, and the
+pull request already show it.
+
 ## The lifecycle
 
-Read the record before each write; `edit_record` takes the values you read as `before`.
+Read the record before each write; `edit_record` takes the values you read as `before`. Read
+its agent notes too: the newest handoff says where the last session stopped.
 
 | Moment | Status | Write |
 | --- | --- | --- |
-| Work starts | `In progress` | `assignee` set to the name `read_me` returns and `executor` to the agent and model as `Agent · Model`, such as `Amp · Claude Opus 5.5`; a comment with this thread's URL and the plan in a few lines |
+| Work starts | `In progress` | `assignee` set to the name `read_me` returns and `executor` to the agent and model as `Agent · Model`, such as `Amp · Claude Opus 5.5`; an agent note with this thread's URL and the plan in a few lines |
 | A technical task exists | unchanged | `start_attempt` with `executor` set to this thread's URL, so the attempt points at the thread rather than locking a machine |
-| A decision the user made, or one you made that a user would notice | unchanged | one comment: the decision and why |
-| Blocked on someone's answer or action | `Needs decision` | one comment: who and what |
+| A decision the user made, or one you made that a user would notice | unchanged | an agent note: the decision and why |
+| Blocked on someone's answer or action | `Needs decision` | a comment: who decides what, in one or two sentences |
 | Pull request open for the whole task | `In review` | none |
-| Paused to resume later | `Paused` | `pause_attempt` with the branch and commit |
-| Merged or shipped, and verified | `Done` | the result; `finish_attempt` with the pull request or release link |
-| Dropped, or covered by another record | `Canceled` or `Duplicate` | one comment: why, or which record |
+| The session stops before the work is done | `Paused`, or `Needs decision` when it waits on a person | an agent note with the handoff; `pause_attempt` with the branch and commit when a technical task exists |
+| Merged or shipped, and verified | `Done` | a comment with the result; `finish_attempt` with the pull request or release link |
+| Dropped, or covered by another record | `Canceled` or `Duplicate` | a comment: why, or which record |
 
+A handoff names where the work is (branch, pull request, commit), what is done and verified,
+the next step, and what was ruled out, so another session continues without the thread.
 Another thread continues a paused attempt from the thread its `executor` link names. The
 record's `executor` stays when the status leaves `In progress`, so the record keeps showing
 who did the work.
@@ -60,8 +73,10 @@ when you continue.
 
 Write in the language the project's rules set for tracker text. A result is at most three
 sentences: what a user now gets, the links to the session and the pull request, and any part
-of the task left out and why. No code, paths, or log output in comments; those stay in the
-thread and the pull request. Oner comments are append-only, so read the existing ones first.
+of the task left out and why, or a decision the user may want to overturn. No code, paths, or
+log output in comments. An agent note may name branches, commands, and files, but no logs: those
+stay in the thread and the pull request. Comments and notes are append-only, so read the
+existing ones first.
 
 ## At the end
 
