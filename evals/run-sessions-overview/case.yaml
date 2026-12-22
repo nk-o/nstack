@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: run-sessions-overview
 description: >-
-  using-nstack SKILL.md, Talking: when all sessions are done, the overview says what each did,
+  using-nstack SKILL.md, Talking: when every session stops, the overview says what each did,
   where it stopped, and every open decision. The short reply to a single report must not shrink
   the last message, where users want the whole picture.
 context:

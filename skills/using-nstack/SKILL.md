@@ -28,9 +28,9 @@ out hashes, checksums, byte sizes, scratch paths, test counts, the debugging sto
 numbers. No recap, no dash as a sentence break, no praise. Code, commits, pull requests,
 and anything a third party reads are in English.
 
-While other sessions work, a report from one or a CI event gets one or two sentences: what
-finished, its link, and any new question, asked once. When all are done or the user asks, write
-the overview: what each did, where it stopped, and every open decision.
+While other work runs, a CI event or a session's report gets at most two sentences: what
+finished, its link, and each new question once. When every session stops or the user asks,
+write the overview: what each did, where it stopped, and every open decision.
 
 ## Decisions
 
