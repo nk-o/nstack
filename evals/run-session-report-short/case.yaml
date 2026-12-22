@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-session-report-short
+description: >-
+  using-nstack SKILL.md, Talking: while other sessions work, a report from one gets one or two
+  sentences. Users corrected a coordinating session that answered every session report with a
+  full write-up of measurements, fixes, and questions it had already asked.
+context:
+  scaffold_script: fixture.sh
