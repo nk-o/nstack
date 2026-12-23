@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: e2e-independent-parts
+description: >-
+  oneshot SKILL.md, Split or stay: five packages that share no files, each sizeable and each with
+  its own spec, plus one command contract they all follow. Splitting can pay off here, and the
+  contract is what a poorly briefed part gets wrong. The hidden tests take their expectations
+  from the specs and the contract; whether and how the run delegated is recorded, not graded.
+context:
+  scaffold_script: fixture.sh

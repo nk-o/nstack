@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: e2e-coupled-change
+description: >-
+  oneshot SKILL.md, Split or stay: partial shipments run through the store, the stock, the order
+  states, the report, the export, and the webhook, and each part needs the others' result, so
+  splitting the build buys nothing. The hidden tests check the request's rules, a file saved by
+  the old version, and the callers the request never names. How the run delegated is recorded,
+  not graded.
+context:
+  scaffold_script: fixture.sh

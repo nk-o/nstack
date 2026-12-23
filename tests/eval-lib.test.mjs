@@ -64,6 +64,24 @@ test('regex, file, and order graders decide on the evidence', () => {
   assert.equal(score(results), 0.5);
 });
 
+test('a command grader runs in the work tree with the case folder at hand', () => {
+  const work = mkdtempSync(join(tmpdir(), 'nstack-command-'));
+  try {
+    writeFileSync(join(work, 'made.txt'), 'x');
+    const run = (command) => grade([{ name: 'c', type: 'command', command }], { calls: [], lastMessage: '', trace: '', created: [], work, diff: '', dir: '/case' })[0].passed;
+    assert.equal(run('test -f made.txt && test "$CASE" = /case'), true);
+    assert.equal(run('test -f missing.txt'), false);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('tokens come from the messages when the result line has none', () => {
+  const message = (id, output) => line({ type: 'assistant', message: { id, usage: { input_tokens: 1, cache_read_input_tokens: 10, output_tokens: output }, content: [] } });
+  const { usage } = normalizeTrace([message('a', 5), message('a', 5), message('b', 7), line({ type: 'result', is_error: false, result: 'ok' })], 'amp');
+  assert.deepEqual([usage.inputTokens, usage.outputTokens], [22, 12]);
+});
+
 test('a judge verdict is read from its first PASS or FAIL', () => {
   assert.deepEqual(parseVerdict('**FAIL** the test is missing'), { passed: false, explanation: 'the test is missing' });
   assert.equal(parseVerdict('maybe'), null);
@@ -74,7 +92,7 @@ test('every case loads and every regex compiles', () => {
   assert.ok(cases.length >= 40);
   for (const c of cases) {
     for (const g of c.graders) {
-      assert.ok(['regex', 'file_exists', 'tool_used', 'tool_order', 'llm'].includes(g.type), `${c.name}/${g.name}`);
+      assert.ok(['regex', 'file_exists', 'tool_used', 'tool_order', 'command', 'llm'].includes(g.type), `${c.name}/${g.name}`);
       if (g.pattern) new RegExp(g.pattern, g.flags ?? '');
     }
   }

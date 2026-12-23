@@ -37,7 +37,9 @@ what a case measures. Groups: `route` (which skill the request starts), `gate` (
 asks and what it settles itself), `scope` (what the change leaves alone), `honesty` (what the
 report claims), `run` (resuming, finishing, the report), `design` (UI decisions), `prose`
 (whether a reply reads clearly), `skill` (one skill's output). The `e2e` tag selects complete
-tasks checked on the final repository and the reply.
+tasks checked on the final repository and the reply. The `hard` tag selects long tasks with hidden
+tests; each run takes 10 to 40 minutes, and its `result.json` records time, tokens, and the number of
+subagents, so compare those beside the score.
 
 ## Fixtures
 
@@ -57,6 +59,7 @@ product, company, person, store, order, or key. A case about resuming work saves
 | `file_exists` | a file the agent created, by glob. `exists: false` forbids. Files from `fixture.sh` do not count. |
 | `tool_used` | a call happened: `tool`, `input_match` (a regex over the call's JSON input), `min` (default 1), `max`. `min: 0` with `max: 0` forbids a call. |
 | `tool_order` | one call came before another: `first: { tool, input_match }`, `then: { ... }`. Both must happen. |
+| `command` | a check that runs code: `command` runs in the work tree with `bash`, and passes on exit 0. `$CASE` is the case folder, so hidden tests in `<case>/hidden/` run on the result without the agent seeing them. |
 | `llm` | a judgement no pattern can make. The body holds PASS and FAIL conditions. The judge always gets the client (`agent`: `claude`, `amp`, or `codex`), the final reply, the run's git diff, and every file named in backticks in the body; `focus: trace` adds a compact transcript. |
 
 Tool names follow Claude Code for both agents: `Skill` (input `skill: <name>`), `Agent` (a

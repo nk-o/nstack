@@ -222,11 +222,12 @@ async function runCase(test, set, attempt, arm) {
   writeFileSync(join(logs, 'changes.patch'), diff);
   const error = result.timedOut ? `timed out after ${test.prompt.timeout_seconds ?? 900}s`
     : transcript.error ? `${transcript.error}; exit ${result.code}: ${result.stderr.trim().split('\n').slice(-3).join(' ')}` : null;
-  const graders = error ? [] : await judge(grade(test.graders, { ...transcript, created, work, diff }), logs);
+  const graders = error ? [] : await judge(grade(test.graders, { ...transcript, created, work, diff, dir: test.dir }), logs);
   const entry = {
     case: test.name, attempt, error, seconds, ...transcript.usage,
     score: error ? null : score(graders), graders,
     skills: transcript.calls.filter((c) => c.name === 'Skill').map((c) => c.input.skill),
+    subagents: transcript.calls.filter((c) => c.name === 'Agent').length,
     lastMessage: transcript.lastMessage,
   };
   writeFileSync(join(logs, 'result.json'), JSON.stringify(entry, null, 2));
