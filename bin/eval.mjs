@@ -118,7 +118,8 @@ function prepareHome(home, set, agent) {
   const config = join(home, '.config', 'amp');
   mkdirSync(config, { recursive: true });
   cpSync(join(set, 'skills'), join(config, 'skills'), { recursive: true });
-  writeFileSync(join(config, 'AGENTS.md'), rulesFor(set, agent));
+  // A thread resumes when a background subagent answers; `amp --execute` exits with the turn.
+  writeFileSync(join(config, 'AGENTS.md'), rulesFor(set, agent) + '\nThis run is headless: it ends for good when your turn ends. While a background subagent still works, keep the turn open, such as with `sleep 50`.\n');
   writeFileSync(join(config, 'settings.json'), JSON.stringify({ 'amp.dangerouslyAllowAll': true, 'amp.notifications.enabled': false }, null, 2));
 }
 
