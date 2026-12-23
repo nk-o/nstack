@@ -49,6 +49,7 @@ for (let i = 0; i < args.length; i++) {
 if (!['claude', 'amp', 'codex'].includes(options.agent)) fail('--agent must be claude, amp, or codex');
 options.judge ??= options.agent === 'codex' ? 'claude' : options.agent;
 if (!['claude', 'amp'].includes(options.judge)) fail('--judge must be claude or amp');
+if (options.agent === 'amp' && options.effort && !options.model) fail('--effort needs --model in Amp');
 for (const key of ['runs', 'concurrency']) if (!Number.isInteger(options[key]) || options[key] < 1) fail(`--${key} takes a positive integer`);
 if (options.before && options.against) fail('--before and --against cannot be combined');
 

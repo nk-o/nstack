@@ -59,7 +59,7 @@ What decides it:
   nothing serves. Before a `FIX`, name who sends the failing input: a caller in the repository, a
   client the docs or the request describe, or data already stored. A case the request or the spec
   sets a rule for counts as sent, whoever sends it, and so does input an attacker can send to
-  reach data, money, or access that is not theirs. A `Live` label or a reproduction does not
+  do harm, such as reaching another user's data or taking the service down. A `Live` label or a reproduction does not
   show a sender, because any input can be made up and run. It turns into `FIX` when this branch
   made it reachable for one of them. **Editing** in
   `using-nstack` governs review fixes as much as first drafts, so error handling, options, and

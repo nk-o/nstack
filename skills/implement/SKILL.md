@@ -32,9 +32,9 @@ commit with `commit-message`. The checkboxes are the state, so an interrupted ru
 them in this thread or a new one.
 
 Build the tasks here, one after another, unless **Split or stay** in `oneshot` says otherwise. When
-the tasks of a stage together overflow this session's context, their files not overlapping, give
-each subagent the spec folder's absolute path, its tasks, and the files it may write. A stage that
-is a job of its own, with its own pull request and review, goes to a separate session. A
+the tasks or stages of one pull request together overflow this session's context and write different
+files, give each subagent the spec folder's absolute path, its tasks, and the files it may write. A
+stage that is a job of its own, with its own pull request and review, goes to a separate session. A
 session in another checkout does not see `.amp/in/`, so its brief carries the stage's text, the
 decisions, and what the stages share. This session ticks the boxes when the results are in.
 

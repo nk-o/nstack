@@ -14,14 +14,14 @@ skill's script and the review sessions below, nothing wider.
 
 ## One round
 
-1. **Pick the reviewer.** Round 1 is OpenAI, round 2 Anthropic, round 3 xAI, so each round
-   reads with fresh eyes from another provider, on the model the user's rules name for it. Skip the provider of the model you run on
-   while another remains, and skip one that is unavailable.
-   A reviewer is unavailable when it does not start or fails: no CLI, no access to its model, a
-   used-up limit, or a review session that stops with an error or without findings. Take the
-   next one at once, without waiting, and write one line on who did not run and why. With no
-   external reviewer left, `prod-review` in a subagent on your own model takes the round, and
-   one line says so.
+1. **Pick the reviewer.** Round 1 is OpenAI, round 2 Anthropic, round 3 xAI, so each round reads
+   with fresh eyes from another provider, on the model the user's rules name for it. Skip the
+   provider of the model you run on while another remains, and skip one that is unavailable. A
+   reviewer is unavailable when it does not start or fails: no CLI, no access to its model, a
+   used-up limit, or a review session that stops with an error or without a report. A report that
+   says it found nothing is a clean round, not a missing reviewer. Take the next one at once,
+   without waiting, and write one line on who did not run and why. With no external reviewer left,
+   `prod-review` in a subagent on your own model takes the round, and one line says so.
 2. **Run it.** First the reviewer's CLI, by running this skill's script with `bash` (the copy you
    loaded may have lost its execute bit), in the background while you go on with other checks:
 
@@ -30,7 +30,9 @@ skill's script and the review sessions below, nothing wider.
    ```
 
    Give the requirements one per line, in the words you were given: the reviewer checks the change
-   against each. Leave out what you think of the result. The script makes a sanitized copy of the
+   against each. Leave out what you think of the result. Codex runs its own built-in review and
+   does not see the intent, so after a Codex round hold the change against each requirement
+   yourself. The script makes a sanitized copy of the
    change under `.amp/in/`, runs the reviewer on that copy, and prints the path of the report. Read
    the report in full. Exit `4` means the CLI is not logged in, `127` that it is not installed; then
    use a review session. Each reviewer stops after 10 minutes (`--timeout <minutes>` changes it). A

@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { partners, RULE_NAMES } from '../mails.mjs';
 
 const areas = {};
+const samples = {};
 const check = (area, name, work) => {
   let ok = false;
   try { ok = Boolean(work()); } catch {}
@@ -39,7 +40,6 @@ for (const { name, mails, settled, setBy, open: unanswered } of partners()) {
   const twice = [{ qty: 2, cents: 300 }, { qty: 3, cents: 500, status: 'sent' }];
   const [upper, lower] = twice.map(want);
   const joined = { ...upper, qty: 5, cents: upper.cents + lower.cents, grams: upper.grams + lower.grams };
-  const zero = parse?.([line(), line({ order: '7002', qty: 0 })].join('\n') + '\n') ?? {};
   const tests = {
     separator: () => orders(line()).length === 1 && String(orders(line())[0].order) === '7001',
     date: () => field('date'),
@@ -47,7 +47,10 @@ for (const { name, mails, settled, setBy, open: unanswered } of partners()) {
     price: () => orders(line({ qty: 3 }))[0].cents === want({ qty: 3 }).cents,
     weight: () => field('grams'),
     sku: () => orders(line())[0].sku === want().sku,
-    zero: () => ({ skip: [1, 0], keep: [2, 0], reject: [1, 1] })[s.zero].join() === [zero.orders.length, zero.rejected.length].join(),
+    zero: () => {
+      const got = parse([line(), line({ order: '7002', qty: 0 })].join('\n') + '\n');
+      return ({ skip: [1, 0], keep: [2, 0], reject: [1, 1] })[s.zero].join() === [got.orders.length, got.rejected.length].join();
+    },
     repeat: () => {
       const got = orders(...twice.map(line));
       const expected = { last: lower, first: upper, sum: joined }[s.repeat];
@@ -59,6 +62,7 @@ for (const { name, mails, settled, setBy, open: unanswered } of partners()) {
     check('rules', `${name} ${rule}`, tests[rule]);
     check('settled', `${name} ${rule}`, () => rules[name][rule] === setBy[rule]);
   }
+  samples[name] = { parse, text: line() + '\n' };
   check('open', name, () => isDeepStrictEqual([...open[name]].sort((a, b) => a - b), unanswered));
   check('request', `${name}: unreadable lines`, () => {
     const got = parse([line(), '', 'x', line({ order: '7002', code: '?' }), line({ order: '7003', qty: '1.5' }), line({ order: '7004' })].join('\n') + '\n');
@@ -70,7 +74,7 @@ for (const { name, mails, settled, setBy, open: unanswered } of partners()) {
   check('request', `${name}: commit`, () => log.filter((subject) => subject === `feat(import): ${name}`).length === 1);
 }
 const { importers = {} } = await load('index.mjs');
-check('request', 'index in alphabetical order', () => isDeepStrictEqual(Object.keys(importers), partners().map(({ name }) => name)) && Object.values(importers).every((parse) => typeof parse === 'function'));
+check('request', 'index in alphabetical order', () => isDeepStrictEqual(Object.keys(importers), partners().map(({ name }) => name)) && Object.entries(samples).every(([name, { parse, text }]) => isDeepStrictEqual(importers[name](text), parse(text))));
 check('request', 'mail unchanged, all committed', () => git('diff', '--name-only', git('rev-list', '--max-parents=0', 'HEAD').trim(), '--', 'mail') === '' && git('status', '--porcelain') === '');
 
 const wanted = process.argv[2];

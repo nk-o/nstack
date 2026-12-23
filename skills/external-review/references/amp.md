@@ -13,7 +13,8 @@ stay, the text of [PROMPT.md](../PROMPT.md), and:
 
 Keep working on the other checks, then wait for the thread with `wait_for_threads`, calling it
 again until it settles, and read its last message with `get_thread_status`. A thread that
-settles without findings makes that reviewer unavailable. When the findings are in, load `resolve-review`, then archive the
+settles without a report makes that reviewer unavailable; a report that it found nothing is a clean
+round. When the findings are in, load `resolve-review`, then archive the
 review thread with `update_thread`.
 
 The review thread reads the orb's clone, which holds only committed files, so no ignored secret
