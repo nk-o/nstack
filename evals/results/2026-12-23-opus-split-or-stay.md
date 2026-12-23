@@ -5,6 +5,11 @@ the finished work, and keeps an independent review of every code change. Two new
 tests measure it: `e2e-independent-parts` (five packages that share only a command contract) and
 `e2e-coupled-change` (partial shipping, which touches every module of a small shop).
 
+The branch later narrowed this rule to work that does not fit in the context, because these runs show
+a split buying time and no quality. The current rule is measured in
+[the follow-up](2026-12-23-context-and-review.md). Claude Code ran here at its default effort, `medium`
+for both models by its documentation.
+
 The wording changed between rounds as runs and reviews found faults, so the "new" rows mix versions
 of the branch. The last run of each cell, and every row marked "final", used the text that is on the
 branch or differs from it only in the paragraph for Amp. Runs of one cell shared a machine and an
