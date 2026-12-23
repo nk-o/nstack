@@ -30,11 +30,11 @@ The user's words, verbatim, then what the task sets as done.
 
 ## Steps
 
-Tick each box in its own edit, right after its evidence exists.
+Tick a box once its evidence exists.
 
 - [ ] Reproduce / baseline / Before captures
 - [ ] Pin what must not change (ran on base)
-- [ ] Build
+- [ ] Build (split or stay, and why)
 - [ ] Clean the diff
 - [ ] Green
 - [ ] Shown on the real surface, must-not-change re-run

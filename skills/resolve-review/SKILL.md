@@ -56,7 +56,12 @@ What decides it:
   builds on top of it, or turns it from dormant into reachable.
 - A finding about a case that does not exist is `LATER`, not `FIX`. The test is
   `prod-review`'s Dormant bucket: a flag that is off, an input no caller sends, a format
-  nothing serves. It turns into `FIX` when this branch made it reachable. **Editing** in
+  nothing serves. Before a `FIX`, name who sends the failing input: a caller in the repository, a
+  client the docs or the request describe, or data already stored. A case the request or the spec
+  sets a rule for counts as sent, whoever sends it, and so does input an attacker can send to
+  do harm, such as reaching another user's data or taking the service down. A `Live` label or a reproduction does not
+  show a sender, because any input can be made up and run. It turns into `FIX` when this branch
+  made it reachable for one of them. **Editing** in
   `using-nstack` governs review fixes as much as first drafts, so error handling, options, and
   abstraction go in only for a case that exists.
 - For every `FIX`, ask whether the same class of defect can come back in other code. The
@@ -80,8 +85,8 @@ you changed.
 
 Your fixes are new code written fast under a narrow lens, and the next round's worst findings
 come from them, including regressions that break a whole class of users while closing a narrow
-bug. When one runs past a few lines and no later round will review it, run `prod-review` on it
-before you report.
+bug. Under `oneshot`, its checks decide whether a fix gets another round. Run on its own, when a fix
+runs past a few lines, run `prod-review` on that fix once before you report.
 
 ## Report
 

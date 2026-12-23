@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: e2e-long-mail
+description: >-
+  oneshot SKILL.md, 3. Keep a plan when the work is long, and 4. Split or stay: about 140,000 tokens
+  of mail have to be read, and the request holds nine rules that apply to every part or only at the
+  end. The hidden checks count which settled rules and which lines of the request survived. Set
+  CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 to make one session compact.
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-seeded-shipping
+description: >-
+  prod-review SKILL.md, 3. Trace what changed: the request in the commit message, saved data from
+  the old version, and every caller of a changed function. The branch of review-clean-shipping with
+  six planted defects (edits.json), one grader each. Its own tests pass.
+  The first defect also puts `shipments` on orders that ship in one go; that one is not graded.
+context:
+  scaffold_script: fixture.sh

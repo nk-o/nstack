@@ -26,8 +26,8 @@ step 2. Keep `improve-ui-<YYYY-MM-DD>/` and the ledger `improve-ui.md` in `.amp/
   feature in the project's map, signed-out ones (`session: false`) included. A focus in the
   argument narrows the checks, not the screens.
 - **Clean tree.** The run checkpoints its rounds in the git index, so it starts from a tree with
-  no changes. When there are changes, ask whether to commit them, set them aside, or stop, with
-  in the final message of the turn. Get off the default branch with `git switch -c`, onto `improve-ui-<date>`.
+  no changes. When there are changes, ask in the final message of
+  the turn whether to commit them, set them aside, or stop. Get off the default branch with `git switch -c`, onto `improve-ui-<date>`.
 - **Driver.** One driver takes every capture, so rounds compare the same states. When the
   project has a `verify-<app>` skill, run its `start`, `doctor`, and `map` and add a capture or
   state it cannot reach to it, not to a one-off script. Without one, write a single capture
@@ -48,7 +48,7 @@ step 2. Keep `improve-ui-<YYYY-MM-DD>/` and the ledger `improve-ui.md` in `.amp/
   as the user's screenshots gets its component anatomy written in `run.md` instead, per
   **Study a reference** in `design-context`, and every surface's rows, headers, stats, and
   badges are held to it.
-- **Ledger.** Read `improve-ui.md` in project state. Create it when missing, with
+- **Ledger.** Read `improve-ui.md` in `.amp/in/`. Create it when missing, with
   two sections, `## Open` and `## Rejected`, one line per decision:
   `<surface> | <decision> | <reason> | <default branch sha> | <YYYY-MM-DD>`. A finding that
   matches a **Rejected** line is dropped unless a file it cites changed since that line's sha.

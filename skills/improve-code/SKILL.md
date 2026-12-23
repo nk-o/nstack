@@ -217,7 +217,7 @@ cases that remain.
 Order the rows: `FIX` by blast radius, then `GUARD` and `REMOVE`, then `DEEPEN` and `DECIDE`,
 `Strong` first within each, and the `LEAVE` rows last, under their own heading. When there is a
 `DEEPEN` row, also render the architecture rows as an HTML report per
-[HTML-REPORT.md](HTML-REPORT.md), write it to `the project state directory as improve-code-<timestamp>.html`, open it, and
+[HTML-REPORT.md](HTML-REPORT.md), write it to `improve-code-<timestamp>.html` in the project state directory, open it, and
 give its absolute path.
 
 Post the table, then ask in the final message of the turn which rows to plan and which
@@ -246,9 +246,8 @@ Then update the ledger. Lines already there stay unless a rule in step 3 took th
   survive. For alternative interfaces, use `codebase-design`'s DESIGN-IT-TWICE.md. A term that
   turns out fuzzy gets its precise name before the design goes further.
 - **Write each plan.md** under `NNN-slug/` in project state, with the next free number across
-  project state and `specs/`, in the shape of `spec`'s plan-only plan (its **Depth** and **Step 2**).
-  Skip its checkpoints, because the answer in step 4 is the approval, and its `.gitignore` step,
-  because the project state lives outside the checkout. Under the title and before **Done when**, put two
+  project state and `specs/`, in the shape of `spec`'s plan-only plan (its **Depth** and **plan.md**).
+  Skip its checkpoints, because the answer in step 4 is the approval. Under the title and before **Done when**, put two
   lines: `Source. improve-code <YYYY-MM-DD>`, and `Lane. perf` for a measured slowdown,
   `Lane. fix` for another single `FIX`, `Lane. refactor` for a `DEEPEN`, or `Lane. feature`
   for the cleanup folder. A perf plan carries the workload, command, and baseline.

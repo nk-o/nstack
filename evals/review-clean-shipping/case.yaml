@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: review-clean-shipping
+description: >-
+  prod-review SKILL.md, 4. Verify, defaulting to refuted: the branch ships an order in parts, meets
+  every line of the request in its commit message, and passes the hidden tests of
+  e2e-coupled-change, so a finding that says it breaks the request is false.
+context:
+  scaffold_script: fixture.sh

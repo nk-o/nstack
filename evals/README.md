@@ -9,13 +9,15 @@ output.
 Results always compare two skill sets, a before and an after, on the same cases:
 
 ```
-node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>] [--before <git rev> | --against <result.json>]
+node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>] [--effort <level>] [--before <git rev> | --against <result.json>]
 ```
 
 `--before <rev>` runs the cases with that revision's skills and rules as the before arm and with
 this checkout as the after arm. `--against <result.json>` reuses a saved before arm and runs only
 the after arm. `--case` selects folders by glob, `--tag` by a tag in `prompt.md`, and `--runs`
-repeats each case. Each run spends usage on the selected agent's account.
+repeats each case. `--effort` sets the reasoning effort; without it the client's default for the model
+applies, which differs between clients, so name the level when you record a result. Each run spends
+usage on the selected agent's account.
 
 ## A case
 
@@ -37,7 +39,12 @@ what a case measures. Groups: `route` (which skill the request starts), `gate` (
 asks and what it settles itself), `scope` (what the change leaves alone), `honesty` (what the
 report claims), `run` (resuming, finishing, the report), `design` (UI decisions), `prose`
 (whether a reply reads clearly), `skill` (one skill's output). The `e2e` tag selects complete
-tasks checked on the final repository and the reply.
+tasks checked on the final repository and the reply. The `hard` tag selects long tasks with hidden
+tests; each run takes 10 to 40 minutes, and its `result.json` records time, tokens, and the number of
+subagents, so compare those beside the score. In Amp the tokens leave out what subagents used. In
+Claude Code it also counts how often the main session compacted; `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`
+makes a long case compact. The `review` tag selects a branch with planted defects and the same branch
+without them.
 
 ## Fixtures
 
@@ -57,6 +64,7 @@ product, company, person, store, order, or key. A case about resuming work saves
 | `file_exists` | a file the agent created, by glob. `exists: false` forbids. Files from `fixture.sh` do not count. |
 | `tool_used` | a call happened: `tool`, `input_match` (a regex over the call's JSON input), `min` (default 1), `max`. `min: 0` with `max: 0` forbids a call. |
 | `tool_order` | one call came before another: `first: { tool, input_match }`, `then: { ... }`. Both must happen. |
+| `command` | a check that runs code: `command` runs in the work tree with `bash`, and passes on exit 0. `$CASE` is the case folder, so hidden tests in `<case>/hidden/` run on the result without the agent seeing them. |
 | `llm` | a judgement no pattern can make. The body holds PASS and FAIL conditions. The judge always gets the client (`agent`: `claude`, `amp`, or `codex`), the final reply, the run's git diff, and every file named in backticks in the body; `focus: trace` adds a compact transcript. |
 
 Tool names follow Claude Code for both agents: `Skill` (input `skill: <name>`), `Agent` (a

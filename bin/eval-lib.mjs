@@ -1,4 +1,5 @@
 // Case loading, trace normalization, and grading for bin/eval.mjs. No dependencies.
+import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 
@@ -56,7 +57,7 @@ export function loadCases(dir, { pattern = '*', tag } = {}) {
       if (tag && !(prompt.tags ?? []).includes(tag)) return [];
       const graders = walk(join(root, 'graders')).filter(({ rel }) => rel.endsWith('.md'))
         .map(({ abs, rel }) => ({ name: basename(rel, '.md'), ...readFrontmatter(readFileSync(abs, 'utf8')) }));
-      return [{ name, prompt, graders, fixture: join(root, 'fixture.sh') }];
+      return [{ name, dir: root, prompt, graders, fixture: join(root, 'fixture.sh') }];
     });
 }
 
@@ -176,7 +177,7 @@ export function normalizeTrace(lines, agent) {
     messages.push({ ...event, message: { ...event.message, content } });
   }
   if (typeof result?.result === 'string' && result.result.trim()) lastMessage = result.result.trim();
-  const usage = result?.usage ?? {};
+  const usage = result?.usage ?? streamedUsage(events);
   return {
     calls,
     lastMessage,
@@ -189,6 +190,15 @@ export function normalizeTrace(lines, agent) {
       turns: result?.num_turns ?? null,
     },
   };
+}
+
+// Amp's result line carries no usage, so add up the messages. A message printed once per content
+// block repeats its id and its usage.
+function streamedUsage(events) {
+  const byId = new Map();
+  for (const [i, { type, message }] of events.entries()) if (type === 'assistant' && message?.usage) byId.set(message.id ?? i, message.usage);
+  const total = (key) => sum([...byId.values()].map((usage) => usage[key]));
+  return Object.fromEntries(['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'].map((key) => [key, total(key)]));
 }
 
 function sum(values) {
@@ -209,8 +219,19 @@ export function readRunFile(work, path) {
   }
 }
 
-// Deterministic graders return a verdict; an llm grader returns a `judge` request that the
-// runner sends to a model and turns into a verdict.
+// Runs a command grader. Asynchronous, so runs going on in parallel keep their timers.
+export function runCommand(command, { work, home, dir }) {
+  return new Promise((done) => {
+    const env = { PATH: process.env.PATH, HOME: home, CASE: dir };
+    execFile('bash', ['-c', command], { cwd: work, env, encoding: 'utf8', timeout: 300000, maxBuffer: 2 ** 26 }, (error, stdout) => {
+      const failed = [...new Set([...stdout.matchAll(/^\s*(?:✖|not ok \d+ -) (?!failing tests)(.+?)(?: \([\d.]+ms\))?$/gm)].map((m) => m[1]))];
+      done({ passed: !error, explanation: error ? `exit ${error.code ?? error.signal}${failed.length ? `: ${failed.join('; ')}` : ''}` : 'exit 0' });
+    });
+  });
+}
+
+// Deterministic graders return a verdict; an llm grader returns a `judge` request and a command
+// grader a `command`, which the runner carries out and turns into a verdict.
 export function grade(graders, { calls, lastMessage, trace, created, work, diff }) {
   return graders.map(({ name, type, body, weight = 1, ...options }) => {
     const verdict = (passed, explanation) => ({ name, passed, weight, explanation });
@@ -247,6 +268,9 @@ export function grade(graders, { calls, lastMessage, trace, created, work, diff 
       const first = index(options.first);
       const then = index(options.then);
       return verdict(first !== -1 && then !== -1 && first < then, `first at ${first}, then at ${then}`);
+    }
+    if (type === 'command') {
+      return { ...verdict(null, 'not run yet'), command: options.command };
     }
     if (type === 'llm') {
       const files = new Set([...body.matchAll(/`([\w./-]+\.[\w-]+)(?::\d+)?`|\b((?:[\w.-]+\/)+[\w.-]+\.[\w-]+)/g)]

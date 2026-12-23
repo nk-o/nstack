@@ -40,8 +40,9 @@ Usage: ext-review.sh [--provider cursor|grok|codex|claude|antigravity|all]
   --model      Model for the cursor voice. Default: config.json, else
                cursor-grok-4.6-low.
                `cursor-agent models` lists what the account can reach.
-  --intent     One sentence on what the change is for. The reviewer challenges
-               whether the code achieves it, not whether it is the right goal.
+  --intent     What the change is for, what it must do, and what must stay, one
+               per line. The reviewer challenges whether the code achieves it,
+               not whether it is the right goal.
   --ask        Answer a question from a file instead of reviewing a diff. The file
                must be readable and non-empty. A clean tree is accepted.
   --timeout    Minutes each voice may run, login check included. Default: 10,

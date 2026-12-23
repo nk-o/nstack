@@ -34,7 +34,7 @@ the skill's references when it applies beyond this product.
 
 ## 3. Write the rest
 
-Hand the articles to writer subagents on the strongest model, one batch per collection, as
+Hand the articles to writer subagents, one batch per collection, as
 [agents.md](agents.md) describes. Each brief holds the run folder's
 path, the slugs of its batch, the rules from the pilot, and these steps: read `SKILL.md` steps
 3 to 6 and the references they name, write each article into `articles/`, add its shots to
@@ -58,7 +58,7 @@ Nothing stops in this stage.
 Create the collections the structure stop approved, then write every new article as a draft in
 reading order, as the platform file describes under **Writing**: titles and slugs first, so
 every link has a path, then the bodies, metadata and product references from the files the
-scripts prepared, each write checked. These are mechanical lanes on the cheaper model. An
+scripts prepared, each write checked. These are mechanical lanes. An
 existing article the build updates is written after the stop, as `SKILL.md` step 7 says.
 Then write each collection's page from `collections/<slug>.md`, its links filled with the paths
 the drafts got.

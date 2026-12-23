@@ -1,30 +1,21 @@
-# Lanes and models
+# Lanes
 
 A run of more than a few articles splits into lanes of subagents. Each lane gets a brief with the
 run folder's path, the slugs it owns, the rules from the pilot or the user, and the command that
 proves its part. Lanes that write different files run at once. Lanes that call the help center
 share the platform's limits, as its file says under **Limits**.
 
-## Which model does what
+## What a lane may decide
 
-Work splits by what can go wrong in it. A mechanical step with a precise brief and a script or a
-checksum behind it loses nothing on a cheaper model. A step that decides what a sentence says
-does.
+Every lane runs on the session's model; the user picks models. Lanes differ in what they decide:
 
-| Work | Model | Why |
-| --- | --- | --- |
-| Lookups: exact search, product references, reading into `live/<slug>.json` | cheaper | The search answers a complete list; nothing is judged |
-| Uploading media and recording each URL in `images.json` | cheaper | The tool answers the URL; the brief says where it goes |
-| Writing from `upload/`: edits, a file body, metadata, product references | cheaper | The scripts prepared every value, and each write is checked |
-| Publishing and the platform's verify | cheaper | Both answer per article, and a failure names itself |
-| Writing and updating articles | strongest | A writer reads the code behind each sentence and finds what the brief did not say: a default the inventory spells differently, a condition only the rendering code shows, a label that misleads |
-| Fresh reader | strongest | Its value is the question a reader would ask and the brief did not foresee |
-| Reading the writers' output before ticking `checked` | the session's own | It is the run's own check and is never delegated |
-
-Run each as a subagent on this session's model; the user picks models, not this skill. A
-mechanical lane's brief names the
-exact tool calls, the files they read, and what to record, and stops at the first answer that
-differs from the brief: a mechanical lane never decides what to do about one.
+- **Mechanical lanes** look up exact text, read articles into `live/`, upload media, write from
+  `upload/`, publish, and verify. The brief names the exact tool calls, the files they read, and
+  what to record. Such a lane stops at the first answer that differs from the brief and returns it.
+- **Writers** read the code behind each sentence, because they find what the brief did not say: a
+  default the inventory spells differently, a condition only the rendering code shows, a label
+  that misleads.
+- **The session** reads the writers' output itself before it ticks `checked`.
 
 ## The fresh reader at scale
 

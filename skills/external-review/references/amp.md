@@ -2,8 +2,9 @@
 
 Orbs have no reviewer CLIs, so a review is a thread. Push the branch, then `create_thread` with
 `intent: "independent-review"`, `model` set to the reviewer the workspace rules name for that
-provider (else the newest model of that provider in the user's model list), and a prompt with the repository, branch, base
-sha, the commits to review, the intent, the text of [PROMPT.md](../PROMPT.md), and:
+provider (else the newest model of that provider in the user's model list), and a prompt with the
+repository, branch, base sha, the commits to review, the intent with the requirements and what must
+stay, the text of [PROMPT.md](../PROMPT.md), and:
 
 > You read this orb's clone of the branch, not a sanitized copy; skip PROMPT.md's lines about the
 > copy. Do not edit, push, or start threads. Load no skill: PROMPT.md is your whole method. Read the
@@ -12,7 +13,8 @@ sha, the commits to review, the intent, the text of [PROMPT.md](../PROMPT.md), a
 
 Keep working on the other checks, then wait for the thread with `wait_for_threads`, calling it
 again until it settles, and read its last message with `get_thread_status`. A thread that
-settles without findings makes that reviewer unavailable. When the findings are in, load `resolve-review`, then archive the
+settles without a report makes that reviewer unavailable; a report that it found nothing is a clean
+round. When the findings are in, load `resolve-review`, then archive the
 review thread with `update_thread`.
 
 The review thread reads the orb's clone, which holds only committed files, so no ignored secret

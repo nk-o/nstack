@@ -31,9 +31,12 @@ run its check until it passes, tick its box. At the end of a stage run its **Ver
 commit with `commit-message`. The checkboxes are the state, so an interrupted run resumes from
 them in this thread or a new one.
 
-Tasks in one stage whose files do not overlap may go to parallel subagents. Give each the
-spec folder's absolute path, its task, and the rule that it edits only its own files. A stage
-that can run apart from the rest may go to its own thread, as `oneshot` says.
+Build the tasks here, one after another, unless **Split or stay** in `oneshot` says otherwise. When
+the tasks or stages of one pull request together overflow this session's context and write different
+files, give each subagent the spec folder's absolute path, its tasks, and the files it may write. A
+stage that is a job of its own, with its own pull request and review, goes to a separate session. A
+session in another checkout does not see `.amp/in/`, so its brief carries the stage's text, the
+decisions, and what the stages share. This session ticks the boxes when the results are in.
 
 ## Deviations
 
@@ -45,7 +48,8 @@ that can run apart from the rest may go to its own thread, as `oneshot` says.
 
 ## Finish
 
-Run the full checks, then walk every acceptance criterion in the running product, with
+Run the full checks once: `oneshot`'s checks are that run, so do not add another. Then walk every
+acceptance criterion in the running product, with
 screenshots for the visual ones and the base commit captured beside them when a user already
 sees that screen. An unverified criterion is reported as unverified. The reply names the spec
 folder, each deviation the user might overturn, and what waits on them.

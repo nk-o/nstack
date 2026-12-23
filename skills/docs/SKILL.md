@@ -227,8 +227,8 @@ at the stop in step 7, an update's on the page the report links.
    undefined, every question the article left open, every image that disagrees with its text,
    and every sentence it would cut. It reads; it does not operate the product, because the
    steps end on **Save** in a real account. Its questions are leads: answer from the code the ones a user would ask,
-   and leave out what the product does not do unless a reader would look for it. Ask again
-   until it lists nothing a reader would need. For an update, the reader gets the article as the
+   and leave out what the product does not do unless a reader would look for it. When the answers
+   changed the article, ask a second reader, and stop there. For an update, the reader gets the article as the
    platform's read returns it and its `edits/<slug>.json`, and reads the article with the edits
    applied; what it finds changes the edits file before any write.
 4. Run step 4 of the `humanizer` skill, **Still-AI check**, on the article: list what still
@@ -243,7 +243,7 @@ Tick each article as `checked` in `run.md`.
 
 ## 7. Write, stop where it must, publish
 
-Stop and ask, by in the final message of the turn, before any of these:
+Stop and ask, in the final message of the turn, before any of these:
 
 - Publishing a new article, or a new part of a published article in place of one the user asked
   for. The stop shows the part's text, since it has no draft link.

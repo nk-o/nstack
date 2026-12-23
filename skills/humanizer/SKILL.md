@@ -26,7 +26,7 @@ The patterns come from Wikipedia's "Signs of AI writing", maintained by WikiProj
   user asks to update a file.
 - **Boundaries:** rewrite the prose the user targeted, nothing else. Code, config keys, and
   string literals stay untouched unless those strings are the copy being fixed.
-- **Clarifications:** use in the final message of the turn for tone, audience, or a voice sample.
+- **Clarifications:** ask for tone, audience, or a voice sample in the final message of the turn.
 
 ## Process
 

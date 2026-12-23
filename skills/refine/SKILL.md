@@ -87,7 +87,8 @@ Done when every planned cause is fixed or listed as a proposal.
 
 Capture the target again at the same widths and states as step 2, and look at each pair side
 by side. The change should be visible in the pair. If it is not, the edit did not address the
-cause. Run `design-review` on the changed surface and reuse these captures as its evidence.
+cause. Run `design-review` on the changed surface and reuse these captures as its evidence; under
+`oneshot`, its independent screen check is that run.
 Check that `git diff` touches only the target, its duplicates, and the owner fixes that rule
 allowed.
 
