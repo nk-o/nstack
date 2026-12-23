@@ -1,10 +1,13 @@
 # Checks every code change ends with
 
-Run these in order on what this task wrote, all within this turn: wait for every subagent's
-result before the next step, and never end the turn waiting on a check or review this file
-starts. A step is skipped only with the reason this file
-gives for it, written in the plan or the reply. Each result names the commit it ran on; a
-result from before the last edit is stale.
+Run these once, in order, on the finished work. A step is skipped only with the reason this file
+gives for it, written in the plan or the reply. Each result names the commit it ran on. A later
+edit makes stale only the results it could change: repeat those, and not a check that passed on
+code that is still the same, because the second pass tells you nothing new.
+
+Report the work as done only when every check and review this file starts has answered. Do not
+edit files a running check or review reads; collect the fixes until it returns. In Amp, run a
+check you have nothing to do beside in the default mode, so its result arrives in this turn.
 
 ## 1. Clean the diff
 
@@ -15,7 +18,8 @@ finding for the review, not a cleanup.
 
 ## 2. Green
 
-Run `green-repo`. A failure counts as pre-existing only when it also fails on the base commit;
+Run `green-repo`. While building, run only the tests that cover what you change; the full chain
+runs here, once. A failure counts as pre-existing only when it also fails on the base commit;
 show that and report it rather than fix it. Commit what is uncommitted, so review starts from a
 commit.
 
@@ -51,8 +55,9 @@ component, and this data rule:
 
 It returns `Approve` or `Not approve`, each case with its capture, and runs `design-review` on
 the captures and step 4 of `design-context` on every reworked element. It does not see your
-conclusions. Its After captures, taken after the last edit, go in the result beside the
-Befores.
+conclusions. This is the `design-review` run that `frontend-design` and `refine` ask for, so do
+not run another. After your fixes, the same subagent looks only at the failed cases and at what
+the fixes touch, at most twice. Its last After captures go in the result beside the Befores.
 
 The author's own screenshots do not replace it: the author checks what they expect to see.
 

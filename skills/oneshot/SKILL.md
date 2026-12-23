@@ -13,7 +13,7 @@ description: >-
 
 # Oneshot
 
-Work in this session. The work is done when every requirement has evidence from the current
+This session owns the result, also when parts of the work run elsewhere. The work is done when every requirement has evidence from the current
 head, the review left nothing open, and the change is as far as the approval reaches: merged
 through its pull request, and released only when the approval names a release (**Decisions**
 in `using-nstack`). Ask nothing between the approval and the merge that is not on the stop
@@ -69,20 +69,48 @@ When the work will take more than about ten steps, spans several turns, or the u
 to another session, keep a plan at `.amp/in/<task-slug>/plan.md` in the checkout (`.amp/in/` is
 ignored by git). Copy [references/plan-template.md](references/plan-template.md). It holds the
 goal, the requirements and their evidence, the decisions, the steps as checkboxes, and
-blockers. Tick a box in its own edit right after its step's evidence exists, never several at
-once. After a context compaction or in a new session, read the plan first and continue from its
+blockers. Tick a box once its step's evidence exists, because the first open box is where a
+resumed session starts. After a context compaction or in a new session, read the plan first and continue from its
 first open box; when a branch already has one, continue it rather than start a second.
 
 A short task keeps the same items in the conversation instead.
 
-## 4. Do the work
+## 4. Split or stay
+
+Splitting buys time and costs tokens, because each subagent reads the code anew and knows only its
+brief. Decide once, when the requirements are pinned.
+
+- **Split** when two or more parts are sizeable, write different files, and need none of each
+  other's results: a feature in each of several packages, independent stages of a plan, a question
+  asked of many modules. Start one subagent per part, all at once. A part that ends in its own pull
+  request, or lives in a repository this checkout does not have, goes to a separate session, also
+  at once.
+- **Stay** when the parts change the same files or wait on each other's decisions, or when a part
+  is a handful of calls. Coupled work stays in one session however long it is.
+
+Before the start, settle what the parts share: names, output formats, interfaces, and who writes a
+file two of them need. The brief carries the goal in the user's words, that shared contract, the
+files the part may write, the check that proves it, and what to return. When the parts are back,
+read each diff, run the one check that covers them together, and do not repeat a check a part ran
+on code that has not changed. What a subagent says it did is its claim until you see the evidence;
+report it as its claim or not at all.
+
+A wide search or a browser check whose output only you would read also goes to a subagent. Ask for
+the answer and its evidence, and leave your conclusions out of the brief. A browser brief repeats
+the data rule in [references/checks.md](references/checks.md), because no session rule reaches a
+subagent.
+
+In Amp, `Task` calls made in the same turn run at once and return together. Use `mode: "async"`
+only when you build a part of your own meanwhile, since its result arrives after the turn ends.
+
+## 5. Do the work
 
 Follow the workflow file. Make the smallest change that delivers every requirement. For UI,
 load `design-context` and `frontend-design` before the first UI edit, and save a screenshot of
 each screen you will change before editing it, at the width and with the data you will check
 later: that is the Before.
 
-## 5. Prove and review
+## 6. Prove and review
 
 Every workflow that writes code ends with [references/checks.md](references/checks.md): clean
 the diff, run the project's checks, show it on the real surface, re-run the must-not-change
@@ -99,15 +127,6 @@ agent note with the sign-off table, and the status `issue-tracker` sets for that
 after the merge when it finishes the record, Paused when stages are left, In review while the
 pull request waits for someone else to merge it. Technical detail (commands, diffs, logs) stays
 in the session.
-
-## Delegation
-
-Noisy work (a code search, a browser check, a review, the independent screen check) goes to a
-subagent briefed with the requirements and the evidence it must return, not with your
-conclusions. A subagent does not see the session's rules; a brief for a browser check repeats
-the data rule in [references/checks.md](references/checks.md). A separate session only for its
-own branch and pull request, another repository, or a run that outlives this turn; it reports
-back the way `using-nstack`'s file for this client says.
 
 ## Report
 

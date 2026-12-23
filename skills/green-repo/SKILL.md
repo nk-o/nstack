@@ -12,7 +12,7 @@ description: >-
    that exist, in this order: `format`, `lint`, `type-check`, `test`, `knip`, `build`, then each
    other verification script a CI workflow calls or the user names. Leave out anything that is not
    verification, such as a deploy, a release, `dev`, a watch mode, or a bench that needs live
-   secrets. With neither, take the verification commands the CI workflow or the `Makefile` runs, and
+   secrets. With no such script, take the verification commands the CI workflow or the `Makefile` runs, and
    when there are none, stop and say that no gate was found: such a repository is not green.
 
 2. Use the repository's package manager, from `packageManager` or the lockfile.
@@ -29,7 +29,8 @@ description: >-
 5. When more than one reasonable fix exists and you are not confident which is correct, **stop
    and ask** in the final message of the turn, recommended option first.
 
-6. After you change files, run the chain again from its first step.
+6. After a fix, run the failed step until it passes, then the steps the fix could change. End with
+   every step passed on the final files; a step that passed on the same files is not run again.
 
 7. Stop when every step exits **0**, or when you cannot fix further without secrets,
    network-only data, or a user decision. Say which step failed and why.

@@ -15,8 +15,6 @@ without conflicts says nothing about whether the change still belongs in the pro
 
 ## One pull request
 
-for both individual PRs and sweeps.
-
 1. **Pin what it was for.** Read the title, the body, the linked issue, the commits, every
    review thread, and the whole diff. Record its url, author, base branch, head sha, and merge
    base (`git merge-base origin/<base> <head>`). Check it out in a separate worktree with
@@ -65,7 +63,7 @@ each pull request its own read-only subagent that returns its verdict line.
 
 The result is one table: the pull request, its author, days since its last update, the
 verdict, the reason with its evidence, and the next step. Then ask the user which to update,
-which to rework, and which to close, by in the final message of the turn.
+which to rework, and which to close, in the final message of the turn.
 
 ## Report
 

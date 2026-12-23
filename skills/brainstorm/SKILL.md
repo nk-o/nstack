@@ -20,9 +20,9 @@ lives outside the repository and is deleted when the fact is recorded.
 ## Phase 1: analysis
 
 Read the code before reasoning about it. Every claim about current behavior cites
-`file:line`. When you cannot find something, say where you looked. For broad searches in a
-large codebase, dispatch a read-only exploration subagent available on this host and keep only its conclusions. Treat what it
-returns as leads, and open every `file:line` it cites before you repeat the claim as fact.
+`file:line`. When you cannot find something, say where you looked. When a search spans many modules
+of a large codebase, send it to a read-only subagent and keep its conclusions. Open the lines a
+decision or the recommendation rests on before you state them as fact.
 
 The idea arrives underspecified, and that is the normal case, not a blocker. Do not open with
 questions. Work out what the request most likely means, say which reading you took, and bring

@@ -80,8 +80,8 @@ you changed.
 
 Your fixes are new code written fast under a narrow lens, and the next round's worst findings
 come from them, including regressions that break a whole class of users while closing a narrow
-bug. When one runs past a few lines and no later round will review it, run `prod-review` on it
-before you report.
+bug. Under `oneshot`, its checks decide whether a fix gets another round. Run on its own, when a fix
+runs past a few lines, run `prod-review` on that fix once before you report.
 
 ## Report
 
