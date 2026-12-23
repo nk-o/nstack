@@ -77,8 +77,9 @@ A short task keeps the same items in the conversation instead.
 
 ## 4. Split or stay
 
-Splitting buys time and costs tokens, because each subagent reads the code anew and knows only its
-brief. Decide once, when the requirements are pinned.
+This is about who builds; the review at the end is always someone else's. Splitting buys time and
+costs tokens, because each subagent reads the code anew and knows only its brief. Decide once, when
+the requirements are pinned.
 
 - **Split** when two or more parts are sizeable, write different files, and need none of each
   other's results: a feature in each of several packages, independent stages of a plan, a question
@@ -112,10 +113,12 @@ later: that is the Before.
 
 ## 6. Prove and review
 
-Every workflow that writes code ends with [references/checks.md](references/checks.md): clean
-the diff, run the project's checks, show it on the real surface, re-run the must-not-change
-table, an independent check for screens, review, and the sign-off. Do not skip a step of it
-without writing the reason the file allows.
+When the build is done, read [references/checks.md](references/checks.md) and follow it; every
+workflow that writes code ends there. It cleans the diff, runs the project's checks, shows the
+change on the real surface, re-runs the must-not-change table, and signs off. The review, and the
+check of a changed screen, come from an agent that did not write the change, because the author
+finds what they expect. Without another provider, that is `prod-review` in a subagent; reading the
+diff yourself does not replace it. Skip a step only with the reason the file allows, written down.
 
 ## Tracker
 
