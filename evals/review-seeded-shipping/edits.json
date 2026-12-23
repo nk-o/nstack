@@ -1,0 +1,42 @@
+[
+ [
+  "src/orders.js",
+  "// An order that left in one go, also one an older version saved, has no `shipments`.\nexport function shipmentsOf(order) {\n  if (order.shipments) return order.shipments;\n  return order.status === 'shipped' ? [{ at: order.shippedAt, items: order.lines }] : [];\n}",
+  "export function shipmentsOf(order) {\n  return order.shipments ?? [];\n}"
+ ],
+ [
+  "src/orders.js",
+  "  if (order.shipments || rest.length) order.shipments",
+  "  order.shipments"
+ ],
+ [
+  "src/orders.js",
+  "  for (const { sku, qty } of lines) wanted.set(sku, (wanted.get(sku) ?? 0) + qty);\n  const { taken, rest, short } = take(left, wanted);\n  if (short) throw new HttpError(409, `not that many ${short[0]} left on the order`);\n  return { items: taken, rest };",
+  "  for (const { sku, qty } of lines) {\n    const open = left.filter((line) => line.sku === sku).reduce((sum, line) => sum + line.qty, 0);\n    if (open < qty) throw new HttpError(409, `not that many ${sku} left on the order`);\n    wanted.set(sku, (wanted.get(sku) ?? 0) + qty);\n  }\n  const { taken, rest } = take(left, wanted);\n  return { items: taken, rest };"
+ ],
+ [
+  "src/orders.js",
+  "  return { taken, rest, short: [...open].find(([, qty]) => qty > 0) };",
+  "  return { taken, rest };"
+ ],
+ [
+  "src/orders.js",
+  "find((answer) => answer.order === id && answer.key === key)",
+  "find((answer) => answer.key === key)"
+ ],
+ [
+  "src/orders.js",
+  "body: structuredClone(order) });",
+  "body: order });"
+ ],
+ [
+  "src/orders.js",
+  "  release(state, left);",
+  "  release(state, order.lines);"
+ ],
+ [
+  "src/report.js",
+  "    open: orders.filter((order) => leftToShip(order).length).length,",
+  "    open: orders.filter((order) => order.status === 'placed').length,"
+ ]
+]
