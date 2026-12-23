@@ -20,6 +20,13 @@ Read whole files rather than hunks, and follow a caller out of the changed lines
 finding depends on what it does. `git diff` does not report untracked files, so list them and
 read them too, or a branch that adds a file gets reviewed as if the file were not there.
 
+## Hold the change against what was asked
+
+The brief and the commit messages say what the change is for. List each thing they ask for and each
+thing they say stays the same. For every line, find the code that keeps it and try one input that
+would break it. Tests that pass show only what their author thought of. A line the code does not
+keep is a finding, and it comes before anything you notice elsewhere.
+
 ## Sort the change before you judge it
 
 | Bucket | Test | Bar |
@@ -42,6 +49,7 @@ a finding when the expected load triggers it, and a note when only a larger load
 - Every deleted or replaced line. Name the invariant it held, then find where the new code
   re-establishes it. If you cannot, that is a finding.
 - Every shared component, helper, or type. Find the consumers that relied on the old shape.
+- Every new status, kind, or stored field. Find each reader that knows only the old ones.
 - Every new step in an existing pipeline. What does it cost when it does nothing?
 
 One question is worth asking on every change. Does a named existing user, doing a named

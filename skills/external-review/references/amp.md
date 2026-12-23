@@ -2,8 +2,9 @@
 
 Orbs have no reviewer CLIs, so a review is a thread. Push the branch, then `create_thread` with
 `intent: "independent-review"`, `model` set to the reviewer the workspace rules name for that
-provider (else the newest model of that provider in the user's model list), and a prompt with the repository, branch, base
-sha, the commits to review, the intent, the text of [PROMPT.md](../PROMPT.md), and:
+provider (else the newest model of that provider in the user's model list), and a prompt with the
+repository, branch, base sha, the commits to review, the intent with the requirements and what must
+stay, the text of [PROMPT.md](../PROMPT.md), and:
 
 > You read this orb's clone of the branch, not a sanitized copy; skip PROMPT.md's lines about the
 > copy. Do not edit, push, or start threads. Load no skill: PROMPT.md is your whole method. Read the

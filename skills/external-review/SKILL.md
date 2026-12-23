@@ -26,20 +26,21 @@ skill's script and the review sessions below, nothing wider.
    loaded may have lost its execute bit), in the background while you go on with other checks:
 
    ```
-   bash <this skill's directory>/ext-review.sh --provider codex|claude|grok --intent "<one sentence on what the change is for>" [--base <sha>]
+   bash <this skill's directory>/ext-review.sh --provider codex|claude|grok --intent "<what the change is for, what it must do, and what must stay>" [--base <sha>]
    ```
 
-   It makes a sanitized copy of the change under `.amp/in/`, runs the reviewer on that copy, and
-   prints the path of the report. Read the report in full. Exit `4` means the CLI is not logged
-   in, `127` that it is not installed; then use a review session. Each reviewer stops after 10
-   minutes (`--timeout <minutes>` changes it). A `timeout` report is incomplete, never clean:
-   rule on what it found and go on.
+   Give the requirements one per line, in the words you were given: the reviewer checks the change
+   against each. Leave out what you think of the result. The script makes a sanitized copy of the
+   change under `.amp/in/`, runs the reviewer on that copy, and prints the path of the report. Read
+   the report in full. Exit `4` means the CLI is not logged in, `127` that it is not installed; then
+   use a review session. Each reviewer stops after 10 minutes (`--timeout <minutes>` changes it). A
+   `timeout` report is incomplete, never clean: rule on what it found and go on.
 
-   Without the CLI, push the branch and start a separate session on the reviewer's model with
-   the repository, branch, base sha, the intent, the text of [PROMPT.md](PROMPT.md), and the
-   brief in the client's file under [references/](references/) ([Amp](references/amp.md)). Its
-   findings are its final message. Without any way to reach another provider, say the external
-   review did not run.
+   Without the CLI, push the branch and start a separate session on the reviewer's model with the
+   repository, branch, base sha, the same intent with its requirements, the text of
+   [PROMPT.md](PROMPT.md), and the brief in the client's file under [references/](references/)
+   ([Amp](references/amp.md)). Its findings are its final message. Without any way to reach another
+   provider, say the external review did not run.
 
    The review session belongs to this step, not to the task: a brief that tells you to do the
    work yourself or to start no new sessions, as a session that hands off a task usually writes,

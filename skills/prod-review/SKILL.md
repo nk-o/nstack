@@ -70,10 +70,14 @@ would.
 
 At every size, at least:
 
+- List each thing the request, the spec, or the commit messages ask for and each thing they say
+  stays the same. For every line, find the code that keeps it and try one input that would break
+  it. A line the code does not keep is a finding, also when the tests pass.
 - Name an existing user and an action, and answer whether they still get exactly what they got
   before. With no diff, answer whether the code keeps what it promises that caller.
 - For every function whose signature or semantics changed, check each caller. For every deleted
-  or replaced line, find where the new code keeps what it held.
+  or replaced line, find where the new code keeps what it held. For every new status, kind, or
+  stored field, find each reader that knows only the old ones.
 - For a route, handler, job, webhook or query that is new or changed, check who can reach it and
   whether the code checks that caller against the object it touches, and follow user input that
   reaches SQL, a shell, HTML, a fetched URL or a file path.
