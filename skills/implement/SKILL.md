@@ -31,12 +31,12 @@ run its check until it passes, tick its box. At the end of a stage run its **Ver
 commit with `commit-message`. The checkboxes are the state, so an interrupted run resumes from
 them in this thread or a new one.
 
-Decide what runs at once by **Split or stay** in `oneshot`. Sizeable tasks in one stage whose files
-do not overlap go to parallel subagents: give each the spec folder's absolute path, its task, and
-the files it may write. Stages that need none of each other's results and end in their own pull
-requests go to separate sessions, started together, where that section allows them. A session in another checkout does not see
-`.amp/in/`, so its brief carries the stage's text, the decisions, and what the stages share. This
-session ticks the boxes when the results are in.
+Build the tasks here, one after another, unless **Split or stay** in `oneshot` says otherwise. When
+the tasks of a stage together overflow this session's context, their files not overlapping, give
+each subagent the spec folder's absolute path, its tasks, and the files it may write. A stage that
+is a job of its own, with its own pull request and review, goes to a separate session. A
+session in another checkout does not see `.amp/in/`, so its brief carries the stage's text, the
+decisions, and what the stages share. This session ticks the boxes when the results are in.
 
 ## Deviations
 
