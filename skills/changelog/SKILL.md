@@ -13,6 +13,12 @@ The reader is a user of the product, not a contributor. They open the changelog 
 question: what is different for me now. Every line has to answer that question, and a release
 with three real lines is a release with three lines.
 
+The project decides how technical a line may be. Take the reader from `audience` in
+`.claude/docs.json`, or from the README when that file is missing. For an app, a theme, or a
+plugin people use through its screens, write what a person who has never seen the code would say.
+For a library, an API, or a command line tool, the reader is a developer, so name the functions,
+options, and versions their own code uses.
+
 ## 1. Find where the entry goes
 
 Look for the file before asking for it, in this order: `CHANGELOG.md` at the root,
@@ -54,7 +60,8 @@ line of the feature it belongs to, or nowhere.
 Keep a new capability, setting, block, or screen. Keep a bug they could have hit, described by
 what went wrong for them. Keep behavior that changed under them: a new default, a removal, a
 raised minimum version, anything that needs action on their side. Keep security fixes, in
-plain words. Keep performance only when you can say what got faster.
+plain words. Keep performance only when a user would feel it, and give all the speed work of a
+release one general line.
 
 Drop CI, dependencies, tests, linting, build tooling, and the development environment. Drop
 refactors, renames, and moves, including internal APIs, unless third-party code calls them.
@@ -87,11 +94,13 @@ another project.
 Beyond that:
 
 - Verb first, from the set the file already uses.
-- Name things the way the interface names them. No file, class, function, hook, or option key.
-  No library name unless the user chose that library.
-- Say what changed for the user, then the condition it happens under.
-- No bare "improved performance", "improved compatibility", or "polish". Name the thing that
-  got faster, or the setup that now works.
+- Name things the way the interface names them. No file, class, function, hook, or option key,
+  unless the reader's own code uses it. No library name unless the user chose that library.
+- Say what changed for the user and stop there. Add a condition only when the reader needs it to
+  tell whether the line concerns them. Leave out the cause, the dates, the measurements, and how
+  the product now handles it.
+- No bare "improved performance", "improved compatibility", or "polish". Name the area that got
+  faster, such as "the dashboard", without listing what in it did, or the setup that now works.
 - One sentence per line. Backticks only for something the user types or sees.
 - Add a documentation link when the file already links out and a page explains the feature.
 
@@ -101,6 +110,7 @@ Beyond that:
 | --- | --- |
 | `fix(export): stop a concurrent export from breaking the CSV` | fixed report export producing a broken file when two exports ran at once |
 | `perf(search): load only the results of the current page` | improved search speed on large projects |
+| `perf(list): cache the rows`, `perf(list): rename without waiting for the server`, `perf(editor): load panels early` | improved the speed of the project list and the editor |
 | `feat(invoices): add recurring invoices`, plus four follow-up fixes | added recurring invoices |
 | `fix(preview): match the sandbox policy in the embedded preview` | fixed the preview on sites that restrict embedded scripts |
 | `chore(deps): move to eslint 10`, `ci: cut runner minutes`, `fix(i18n): add the missing translator comments` | no line |
