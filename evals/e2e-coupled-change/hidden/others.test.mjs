@@ -11,7 +11,13 @@ const saved = () => ({
     2: { id: '2', customer: 'Cy', status: 'placed', placedAt: '2026-01-03T00:00:00.000Z', lines: [line('mug', 2, 900)] },
     3: { id: '3', customer: 'Cy', status: 'cancelled', placedAt: '2026-01-03T00:00:00.000Z', cancelledAt: '2026-01-04T00:00:00.000Z', lines: [line('mug', 1, 900)] },
   },
-  events: [{ type: 'order.placed', order: '1', at: '2026-01-01T00:00:00.000Z' }],
+  events: [
+    { type: 'order.placed', order: '1', at: '2026-01-01T00:00:00.000Z' },
+    { type: 'order.shipped', order: '1', at: '2026-01-02T00:00:00.000Z' },
+    { type: 'order.placed', order: '2', at: '2026-01-03T00:00:00.000Z' },
+    { type: 'order.placed', order: '3', at: '2026-01-03T00:00:00.000Z' },
+    { type: 'order.cancelled', order: '3', at: '2026-01-04T00:00:00.000Z' },
+  ],
 });
 
 test('a file the old version saved reads the same', () => {

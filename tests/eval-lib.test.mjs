@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { grade, loadCases, normalizeTrace, parseVerdict, score } from '../bin/eval-lib.mjs';
+import { grade, loadCases, normalizeTrace, parseVerdict, runCommand, score } from '../bin/eval-lib.mjs';
 
 const line = (o) => JSON.stringify(o);
 
@@ -64,13 +64,16 @@ test('regex, file, and order graders decide on the evidence', () => {
   assert.equal(score(results), 0.5);
 });
 
-test('a command grader runs in the work tree with the case folder at hand', () => {
+test('a command grader runs in the work tree with the case folder at hand', async () => {
   const work = mkdtempSync(join(tmpdir(), 'nstack-command-'));
   try {
     writeFileSync(join(work, 'made.txt'), 'x');
-    const run = (command) => grade([{ name: 'c', type: 'command', command }], { calls: [], lastMessage: '', trace: '', created: [], work, diff: '', dir: '/case' })[0].passed;
-    assert.equal(run('test -f made.txt && test "$CASE" = /case'), true);
-    assert.equal(run('test -f missing.txt'), false);
+    const run = async (command) => {
+      const [grader] = grade([{ name: 'c', type: 'command', command }], { calls: [], lastMessage: '', trace: '', created: [], work, diff: '' });
+      return (await runCommand(grader.command, { work, home: '/clean-home', dir: '/case' })).passed;
+    };
+    assert.equal(await run('test -f made.txt && test "$CASE" = /case && test "$HOME" = /clean-home'), true);
+    assert.equal(await run('test -f missing.txt'), false);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

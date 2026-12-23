@@ -31,7 +31,7 @@ test('a carriage return belongs to its line', () => assert.equal(changes(unified
 
 function lcs(a, b) { const d = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0)); for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]); return d[0][0]; }
 test('random texts: minimal, removals first, and git applies them', () => {
-  let seed = 7; const rnd = (n) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+  let seed = 7; const rnd = (n) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 16) % n;
   const dir = mkdtempSync(join(tmpdir(), 'diff-'));
   try {
     execFileSync('git', ['init', '-q', dir]);

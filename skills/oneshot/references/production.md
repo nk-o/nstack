@@ -33,9 +33,9 @@ old code path that breaks on it, or a check that cannot run stops the work.
 
 ## Review depth
 
-Up to five rounds of `external-review` instead of three. The bar for the next round stays the one in
-[checks.md](checks.md): a fix that touches access control, stored data, concurrency, or security,
-or adds logic, gets one, and a direct correction elsewhere does not.
+`external-review` for every round, up to five rounds. Here the next round
+on the fix commits runs whenever a round confirmed a finding, even for a direct correction; this
+replaces the bar for the next round in [checks.md](checks.md) and `external-review`.
 
 ## Release
 

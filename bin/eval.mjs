@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { grade, loadCases, median, normalizeTrace, parseVerdict, score, walk } from './eval-lib.mjs';
+import { grade, loadCases, median, normalizeTrace, parseVerdict, runCommand, score, walk } from './eval-lib.mjs';
 
 const USAGE = `Usage: node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>]
        [--concurrency <n>] [--model <id>] [--judge claude|amp] [--keep]
@@ -58,7 +58,7 @@ function fail(message) {
 
 const scratch = mkdtempSync(join(tmpdir(), 'nstack-eval-'));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const out = join(repo, '.amp', 'in', 'evals', `${stamp}-${options.agent}`);
+const out = join(repo, '.amp', 'in', 'evals', `${stamp}-${process.pid}-${options.agent}`);
 
 // ---------- agents ----------
 
@@ -222,12 +222,13 @@ async function runCase(test, set, attempt, arm) {
   writeFileSync(join(logs, 'changes.patch'), diff);
   const error = result.timedOut ? `timed out after ${test.prompt.timeout_seconds ?? 900}s`
     : transcript.error ? `${transcript.error}; exit ${result.code}: ${result.stderr.trim().split('\n').slice(-3).join(' ')}` : null;
-  const graders = error ? [] : await judge(grade(test.graders, { ...transcript, created, work, diff, dir: test.dir }), logs);
+  const graders = error ? [] : await judge(grade(test.graders, { ...transcript, created, work, diff }), logs, { work, home, dir: test.dir });
   const entry = {
     case: test.name, attempt, error, seconds, ...transcript.usage,
     score: error ? null : score(graders), graders,
     skills: transcript.calls.filter((c) => c.name === 'Skill').map((c) => c.input.skill),
-    subagents: transcript.calls.filter((c) => c.name === 'Agent').length,
+    // A call with an id continues a subagent that already started.
+    subagents: transcript.calls.filter((c) => c.name === 'Agent' && !c.input.id).length,
     lastMessage: transcript.lastMessage,
   };
   writeFileSync(join(logs, 'result.json'), JSON.stringify(entry, null, 2));
@@ -236,9 +237,14 @@ async function runCase(test, set, attempt, arm) {
   return entry;
 }
 
-async function judge(graders, logs) {
+async function judge(graders, logs, places) {
   const results = [];
   for (const grader of graders) {
+    if (grader.command) {
+      const { command, ...rest } = grader;
+      results.push({ ...rest, ...await runCommand(command, places) });
+      continue;
+    }
     if (!grader.judge) {
       results.push(grader);
       continue;

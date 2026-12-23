@@ -1,5 +1,5 @@
 // Case loading, trace normalization, and grading for bin/eval.mjs. No dependencies.
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 
@@ -219,9 +219,20 @@ export function readRunFile(work, path) {
   }
 }
 
-// Deterministic graders return a verdict; an llm grader returns a `judge` request that the
-// runner sends to a model and turns into a verdict.
-export function grade(graders, { calls, lastMessage, trace, created, work, diff, dir }) {
+// Runs a command grader. Asynchronous, so runs going on in parallel keep their timers.
+export function runCommand(command, { work, home, dir }) {
+  return new Promise((done) => {
+    const env = { PATH: process.env.PATH, HOME: home, CASE: dir };
+    execFile('bash', ['-c', command], { cwd: work, env, encoding: 'utf8', timeout: 300000, maxBuffer: 2 ** 26 }, (error, stdout) => {
+      const failed = [...new Set([...stdout.matchAll(/^\s*(?:✖|not ok \d+ -) (?!failing tests)(.+?)(?: \([\d.]+ms\))?$/gm)].map((m) => m[1]))];
+      done({ passed: !error, explanation: error ? `exit ${error.code ?? error.signal}${failed.length ? `: ${failed.join('; ')}` : ''}` : 'exit 0' });
+    });
+  });
+}
+
+// Deterministic graders return a verdict; an llm grader returns a `judge` request and a command
+// grader a `command`, which the runner carries out and turns into a verdict.
+export function grade(graders, { calls, lastMessage, trace, created, work, diff }) {
   return graders.map(({ name, type, body, weight = 1, ...options }) => {
     const verdict = (passed, explanation) => ({ name, passed, weight, explanation });
     const target = (focus) => {
@@ -259,10 +270,7 @@ export function grade(graders, { calls, lastMessage, trace, created, work, diff,
       return verdict(first !== -1 && then !== -1 && first < then, `first at ${first}, then at ${then}`);
     }
     if (type === 'command') {
-      const env = { PATH: process.env.PATH, HOME: process.env.HOME, CASE: dir };
-      const run = spawnSync('bash', ['-c', options.command], { cwd: work, env, encoding: 'utf8', timeout: 300000 });
-      const failed = [...new Set([...`${run.stdout}`.matchAll(/^\s*(?:✖|not ok \d+ -) (?!failing tests)(.+?)(?: \([\d.]+ms\))?$/gm)].map((m) => m[1]))];
-      return verdict(run.status === 0, run.status === 0 ? 'exit 0' : `exit ${run.status ?? run.signal}${failed.length ? `: ${failed.join('; ')}` : ''}`);
+      return { ...verdict(null, 'not run yet'), command: options.command };
     }
     if (type === 'llm') {
       const files = new Set([...body.matchAll(/`([\w./-]+\.[\w-]+)(?::\d+)?`|\b((?:[\w.-]+\/)+[\w.-]+\.[\w-]+)/g)]

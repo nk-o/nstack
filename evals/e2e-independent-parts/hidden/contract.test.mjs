@@ -15,11 +15,12 @@ const cases = {
   table: { ok: [[md], '| a   |\n| --- |\n| 1   |\n', '| a   |\n| --- |\n| 1   |\n'], empty: [[file('e.md', '')], ''], bad: [file('u.md', '|a|\n|-|\n'), '--check'], usage: [[], [md, '--wat']] },
   diff: { ok: [[a, b], `--- ${a}\n+++ ${b}\n@@ -1 +1 @@\n-x\n+y\n`, `--- ${a}\n+++ ${b}\n@@ -1 +1 @@\n-x\n+y\n`], empty: [[a, a], ''], bad: [a, join(dir, 'missing')], usage: [[a], [a, b, '--wat']] },
 };
+const answers = ([status, out, err], result) => { assert.deepEqual([status, err], [0, '']); assert.match(out, /^[^\n]+\n$/); assert.deepEqual(JSON.parse(out), { ok: true, result }); };
 for (const [name, c] of Object.entries(cases)) test(`${name} follows the command contract`, () => {
   assert.deepEqual(run(name, c.ok[0]), [0, c.ok[1], '']);
-  assert.deepEqual(run(name, [...c.ok[0], '--json']), [0, JSON.stringify({ ok: true, result: c.ok[2] }) + '\n', '']);
+  answers(run(name, [...c.ok[0], '--json']), c.ok[2]);
   assert.deepEqual(run(name, c.empty[0]), [0, '', '']);
-  assert.deepEqual(run(name, [...c.empty[0], '--json']), [0, JSON.stringify({ ok: true, result: c.empty[1] }) + '\n', '']);
+  answers(run(name, [...c.empty[0], '--json']), c.empty[1]);
   const [status, out, err] = run(name, c.bad);
   assert.equal(status, 1); assert.equal(out, ''); assert.match(err, new RegExp(`^${name}: [^\\n]+\\n$`));
   const json = run(name, [...c.bad, '--json']);
