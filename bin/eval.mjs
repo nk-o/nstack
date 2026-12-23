@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { grade, loadCases, median, normalizeTrace, parseVerdict, runCommand, score, walk } from './eval-lib.mjs';
 
 const USAGE = `Usage: node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>]
-       [--concurrency <n>] [--model <id>] [--judge claude|amp] [--keep]
+       [--concurrency <n>] [--model <id>] [--effort <level>] [--judge claude|amp] [--keep]
        [--before <git rev> | --against <result.json>]
 
 Runs every selected case with this checkout's skills and grades it. With
@@ -39,6 +39,7 @@ for (let i = 0; i < args.length; i++) {
   else if (flag === '--runs') options.runs = Number(value());
   else if (flag === '--concurrency') options.concurrency = Number(value());
   else if (flag === '--model') options.model = value();
+  else if (flag === '--effort') options.effort = value();
   else if (flag === '--judge') options.judge = value();
   else if (flag === '--before') options.before = value();
   else if (flag === '--against') options.against = value();
@@ -118,13 +119,12 @@ function prepareHome(home, set, agent) {
   const config = join(home, '.config', 'amp');
   mkdirSync(config, { recursive: true });
   cpSync(join(set, 'skills'), join(config, 'skills'), { recursive: true });
-  // A thread resumes when a background subagent answers; `amp --execute` exits with the turn.
-  writeFileSync(join(config, 'AGENTS.md'), rulesFor(set, agent) + '\nThis run is headless: it ends for good when your turn ends. While a background subagent still works, keep the turn open, such as with `sleep 50`.\n');
+  writeFileSync(join(config, 'AGENTS.md'), rulesFor(set, agent));
   writeFileSync(join(config, 'settings.json'), JSON.stringify({ 'amp.dangerouslyAllowAll': true, 'amp.notifications.enabled': false }, null, 2));
 }
 
 function agentEnv(home) {
-  const keep = ['PATH', 'LANG', 'TERM', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'AMP_API_KEY', 'AMP_URL', 'NODE_EXTRA_CA_CERTS'];
+  const keep = ['PATH', 'LANG', 'TERM', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CODE_AUTO_COMPACT_WINDOW', 'AMP_API_KEY', 'AMP_URL', 'NODE_EXTRA_CA_CERTS'];
   const env = Object.fromEntries(keep.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
   // AMP_API_KEY in a runner's own environment replaces the runner's sign-in, so the eval's
   // Amp token can arrive under its own name and reach only the agent runs.
@@ -148,18 +148,20 @@ function agentEnv(home) {
   return { ...env, HOME: home, CODEX_HOME: join(home, '.codex'), XDG_CONFIG_HOME: join(home, '.config'), GIT_CONFIG_NOSYSTEM: '1' };
 }
 
-function agentCommand(agent, prompt, { model, maxTurns, judge = false }) {
+function agentCommand(agent, prompt, { model, effort, maxTurns, judge = false }) {
   if (agent === 'claude') {
     return ['claude', ['-p', '--output-format', 'stream-json', '--verbose',
       ...(judge ? ['--max-turns', '1', '--tools', ''] : ['--dangerously-skip-permissions', '--max-turns', String(maxTurns ?? 200)]),
-      ...(model ? ['--model', model] : [])], prompt];
+      ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])], prompt];
   }
   if (agent === 'codex') {
     return ['codex', ['exec', '--json', '--skip-git-repo-check', '--dangerously-bypass-approvals-and-sandbox',
-      ...(model ? ['--model', model] : []), '-'], prompt];
+      ...(model ? ['--model', model] : []), ...(effort ? ['-c', `model_reasoning_effort=${effort}`] : []), '-'], prompt];
   }
-  return ['amp', ['--execute', '--stream-json', '--no-notifications',
-    ...(model ? ['--model', model] : [])], prompt];
+  // With --stream-json-input Amp waits for background subagents; without it, it exits with the turn.
+  return ['amp', ['--execute', '--stream-json', '--stream-json-input', '--no-notifications',
+    ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])],
+  JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text: prompt }] } }) + '\n'];
 }
 
 // Workspace and personal skills hosted by Amp load in every Amp run; a stub with the same
@@ -210,7 +212,7 @@ async function runCase(test, set, attempt, arm) {
   const base = git('rev-parse', 'HEAD').trim();
   const before = new Set(walk(work).map(({ rel }) => rel));
   const started = Date.now();
-  const [command, argv, input] = agentCommand(options.agent, test.prompt.body, { model: options.model, maxTurns: test.prompt.max_turns });
+  const [command, argv, input] = agentCommand(options.agent, test.prompt.body, { model: options.model, effort: options.effort, maxTurns: test.prompt.max_turns });
   const result = await run(command, argv, { cwd: work, env, input, timeoutSeconds: test.prompt.timeout_seconds ?? 900, stdoutFile: join(logs, 'stream.jsonl') });
   writeFileSync(join(logs, 'stderr.txt'), result.stderr);
   const seconds = (Date.now() - started) / 1000;
@@ -230,6 +232,7 @@ async function runCase(test, set, attempt, arm) {
     skills: transcript.calls.filter((c) => c.name === 'Skill').map((c) => c.input.skill),
     // A call with an id continues a subagent that already started.
     subagents: transcript.calls.filter((c) => c.name === 'Agent' && !c.input.id).length,
+    compactions: result.stdout.match(/"subtype":"compact_boundary"/g)?.length ?? 0,
     lastMessage: transcript.lastMessage,
   };
   writeFileSync(join(logs, 'result.json'), JSON.stringify(entry, null, 2));
@@ -308,7 +311,7 @@ async function runArm(set, arm) {
       seconds: median(runs.map((r) => r.seconds)),
     };
   });
-  const result = { agent: options.agent, model: options.model ?? null, set: arm, revision: revisionOf(set), startedAt: stamp, cases };
+  const result = { agent: options.agent, model: options.model ?? null, effort: options.effort ?? null, set: arm, revision: revisionOf(set), startedAt: stamp, cases };
   mkdirSync(join(out, arm), { recursive: true });
   writeFileSync(join(out, arm, 'result.json'), JSON.stringify(result, null, 2));
   return result;
