@@ -77,8 +77,9 @@ A short task keeps the same items in the conversation instead.
 
 ## 4. Split or stay
 
-This is about who builds; the review at the end is always someone else's. Splitting buys time and
-costs tokens, because each subagent reads the code anew and knows only its brief. Decide once, when
+This is about who builds. The review at the end is always someone else's, so a request to do the
+work yourself or to start no new sessions leaves the review session in place, and is never the
+reason it did not run. Splitting buys time and costs tokens, because each subagent reads the code anew and knows only its brief. Decide once, when
 the requirements are pinned.
 
 - **Split** when two or more parts are sizeable, write different files, and need none of each
