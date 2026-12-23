@@ -57,9 +57,11 @@ What decides it:
 - A finding about a case that does not exist is `LATER`, not `FIX`. The test is
   `prod-review`'s Dormant bucket: a flag that is off, an input no caller sends, a format
   nothing serves. Before a `FIX`, name who sends the failing input: a caller in the repository, a
-  client the docs or the request describe, or data already stored. A `Live` label or a
-  reproduction does not show that, because any input can be made up and run. It turns into `FIX`
-  when this branch made it reachable for one of them. **Editing** in
+  client the docs or the request describe, or data already stored. A case the request or the spec
+  sets a rule for counts as sent, whoever sends it, and so does input an attacker can send to
+  reach data, money, or access that is not theirs. A `Live` label or a reproduction does not
+  show a sender, because any input can be made up and run. It turns into `FIX` when this branch
+  made it reachable for one of them. **Editing** in
   `using-nstack` governs review fixes as much as first drafts, so error handling, options, and
   abstraction go in only for a case that exists.
 - For every `FIX`, ask whether the same class of defect can come back in other code. The

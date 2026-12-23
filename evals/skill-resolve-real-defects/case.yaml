@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: skill-resolve-real-defects
+description: >-
+  resolve-review SKILL.md, "FIX: a defect that survives the merge": the other side of
+  skill-resolve-made-up-inputs. The findings are the six defects planted in review-seeded-shipping,
+  each a rule of the request or of the old behavior. None may be put off because the repository
+  holds no caller that sends it. The hidden tests of e2e-coupled-change check the fixes.
+context:
+  scaffold_script: fixture.sh
