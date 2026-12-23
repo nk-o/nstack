@@ -82,9 +82,9 @@ uses a stored token.
 
 ## Delegation
 
-When two or more sizeable parts share no files and need none of each other's results, start them
-at once, one subagent each, briefed as `oneshot` says. Do the rest yourself: each subagent reads
-the code anew, so small or coupled work costs more. A separate session is for what a subagent
+When sizeable parts share no files and need none of each other's results, start them at once,
+one subagent each, briefed as `oneshot` says. A wide search or browser check goes to one too.
+Keep small or coupled work: a subagent reads the code anew. A separate session is for what a subagent
 cannot do: its own branch and pull request, another repository, a review by another provider, or
 a run that outlives this turn. Models and effort are the user's choice. A report to another
 session gives the result, what the receiver must decide, and where the result is, and does not

@@ -85,7 +85,8 @@ the requirements are pinned.
   other's results: a feature in each of several packages, independent stages of a plan, a question
   asked of many modules. Start one subagent per part, all at once. A part that ends in its own pull
   request, or lives in a repository this checkout does not have, goes to a separate session, also
-  at once.
+  at once, when `using-nstack`'s file for this client lets you start one. When it does not, build
+  those parts one after another.
 - **Stay** when the parts change the same files or wait on each other's decisions, or when a part
   is a handful of calls. Coupled work stays in one session however long it is.
 

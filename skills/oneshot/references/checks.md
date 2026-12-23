@@ -57,7 +57,9 @@ It returns `Approve` or `Not approve`, each case with its capture, and runs `des
 the captures and step 4 of `design-context` on every reworked element. It does not see your
 conclusions. This is the `design-review` run that `frontend-design` and `refine` ask for, so do
 not run another. After your fixes, the same subagent looks only at the failed cases and at what
-the fixes touch, at most twice. Its last After captures go in the result beside the Befores.
+the fixes touch, at most twice. When a fix from the review in step 5 later changes what a screen
+shows, it looks at that part once more. Its last After captures go in the result beside the
+Befores.
 
 The author's own screenshots do not replace it: the author checks what they expect to see.
 
