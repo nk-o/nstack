@@ -39,7 +39,7 @@ report claims), `run` (resuming, finishing, the report), `design` (UI decisions)
 (whether a reply reads clearly), `skill` (one skill's output). The `e2e` tag selects complete
 tasks checked on the final repository and the reply. The `hard` tag selects long tasks with hidden
 tests; each run takes 10 to 40 minutes, and its `result.json` records time, tokens, and the number of
-subagents, so compare those beside the score.
+subagents, so compare those beside the score. In Amp the tokens leave out what subagents used.
 
 ## Fixtures
 
