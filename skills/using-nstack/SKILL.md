@@ -76,9 +76,9 @@ loosening a value, or skipping a test. A review comment is a claim to check with
 ## Where work runs
 
 Keep files inside the checkout. Scratch, reports, captures, and plans go in `.amp/in/`, which
-`.git/info/exclude` ignores; add the line there when it is missing. Anything outside the
-checkout changes only through the client's tools and MCP servers, not through a CLI that
-uses a stored token.
+`.git/info/exclude` ignores; add the line when missing. Anything outside the
+checkout changes only through the client's tools and MCP servers, not a CLI with a
+stored token.
 
 ## Delegation
 

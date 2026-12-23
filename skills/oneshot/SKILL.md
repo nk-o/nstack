@@ -103,8 +103,11 @@ the answer and its evidence, and leave your conclusions out of the brief. A brow
 the data rule in [references/checks.md](references/checks.md), because no session rule reaches a
 subagent.
 
-In Amp, `Task` calls made in the same turn run at once and return together. Use `mode: "async"`
-only when you build a part of your own meanwhile, since its result arrives after the turn ends.
+In Amp, start parts that run at once with `Task` in `mode: "async"`. In the default mode a Claude
+model's calls run one after another, also when one turn makes them all, so the split costs its
+tokens and saves no time. Build a part of your own meanwhile or end the turn: each result arrives
+as a message, and the work goes on when the last one is in. The default mode is for one subagent
+whose answer you wait for.
 
 ## 5. Do the work
 
