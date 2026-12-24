@@ -100,9 +100,10 @@ and a list of version numbers tells a reader nothing. An entry holds, in this or
 1. **A lead** of one or two sentences: what the release is about, then what a user must do
    after updating when there is anything (check a renamed setting, replace a removed feature),
    then a link to the article on updating.
-2. **An image** of the change a user will see first, when one exists. It is welcome, not
-   required, and a release of fixes alone has none. A phone screenshot shows narrow, several
-   looks side by side.
+2. **One image** of the change a user will see first, when one exists. It is welcome, not
+   required, and a release of fixes alone has none. Only a release with several weighty visible
+   changes, such as a major version, takes one or two more, each after the lines it shows. A
+   phone screenshot shows narrow, several looks side by side.
 3. **Every main change**, so a reader of the feed sees it without a click.
 4. **The rest**, below the fold where the platform has one (Poise's `<More />`). Leave the fold
    out when every change is main.
