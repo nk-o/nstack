@@ -85,7 +85,9 @@ copy `skills/*` into the client's skills folder, such as `~/.agents/skills/` or
 
 A team adds its own rules and skills to an Amp workspace with
 `node amp/publish.mjs publish --overlay <dir>`, where the folder holds `AGENTS.md` and
-`skills/`. They come after nstack's and cannot replace a skill of the same name.
+`skills/`. They come after nstack's and cannot replace a skill of the same name. It can also hold
+`orb-resume.sh`, the source of the workspace's Orb Resume Script, which `check --resume-script
+<file>` compares with a file holding the current Amp setting.
 
 ## Skills
 

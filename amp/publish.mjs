@@ -9,14 +9,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = `Usage: node amp/publish.mjs check [--offline] [--guidance <file>] [--overlay <dir>]
+const USAGE = `Usage: node amp/publish.mjs check [--offline] [--guidance <file>] [--resume-script <file>] [--overlay <dir>]
        node amp/publish.mjs publish [--push] [--overlay <dir>]
        node amp/publish.mjs guidance [--overlay <dir>]
 
 check    Refuses a skill Amp would skip or that reaches outside the checkout, and guidance over
          Amp's limit. Without --offline it also compares the hosted workspace skills with the
          sources and reports skills the personal repository shadows. --guidance compares a file
-         holding the current workspace Global AGENTS.md with the composed text.
+         holding the current workspace Global AGENTS.md with the composed text, --resume-script
+         one holding the current Orb Resume Script with the overlay's orb-resume.sh.
 publish  Clones the hosted workspace repository into .amp-skills/workspace, replaces the skills
          nstack (or oner before it) published there, commits, and pushes with --push. Skills added in Amp
          settings are kept. Writes the composed guidance to .amp-skills/workspace-guidance.md.
@@ -24,7 +25,8 @@ guidance Prints the workspace Global AGENTS.md: using-nstack's rules, its Amp to
          the overlay's AGENTS.md.
 
 The overlay is --overlay <dir> or NSTACK_OVERLAY. Amp has no command that writes Global AGENTS.md:
-an agent sets it with manage_amp, settings update, key workspace_global_agent_guidance.`;
+an agent sets it with manage_amp, settings update, key workspace_global_agent_guidance, and an
+overlay's orb-resume.sh with key workspace_orb_resume_script. settings get returns both.`;
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = '.nstack-managed.json';
@@ -87,6 +89,12 @@ export function guidance() {
   const amp = readFileSync(join(using, 'references', 'amp.md'), 'utf8').replace(/^# .*\n/, '## Tools in Amp\n');
   const overlays = LAYERS.slice(1).map((l) => join(l, 'AGENTS.md')).filter(existsSync).map((p) => readFileSync(p, 'utf8').trim());
   return [rules.trim(), amp.trim(), ...overlays].join('\n\n') + '\n';
+}
+
+// The overlay's source of the workspace's Orb Resume Script, or null when it has none.
+function resumeScript() {
+  const file = overlay && join(overlay, 'orb-resume.sh');
+  return file && existsSync(file) ? readFileSync(file, 'utf8') : null;
 }
 
 export function check() {
@@ -205,9 +213,10 @@ function publish(push) {
   const text = guidance();
   const guidanceFile = join(repo, '.amp-skills', 'workspace-guidance.md');
   writeFileSync(guidanceFile, text);
-  const guidanceNote = `The workspace Global AGENTS.md (${text.length} characters) is in ${relative(repo, guidanceFile)}. `
+  const settingsNote = `The workspace Global AGENTS.md (${text.length} characters) is in ${relative(repo, guidanceFile)}. `
     + 'Amp has no command that writes it: ask an Amp thread to set workspace_global_agent_guidance from that file with manage_amp, '
-    + 'or paste it in Workspace Settings > Instructions.';
+    + 'or paste it in Workspace Settings > Instructions.'
+    + (resumeScript() === null ? '' : `\nSet workspace_orb_resume_script from ${join(overlay, 'orb-resume.sh')} the same way when \`check --resume-script\` says it differs.`);
   const manifestPath = join(target, MANIFEST);
   const before = publishedIn(target);
   const names = skills.map((s) => s.name).sort();
@@ -223,10 +232,10 @@ function publish(push) {
     git(target, 'commit', '-q', '-m', `chore: sync ${names.length} skills from nstack ${head}`);
   }
   const tracked = spawnSync('git', ['-C', target, 'rev-parse', '--verify', '-q', '@{upstream}']).status === 0;
-  if (tracked && !git(target, 'rev-list', '@{upstream}..HEAD')) return `Workspace skills already current (${names.length} skills).\n${guidanceNote}`;
-  if (!push) return `Committed in ${target}; run again with --push to publish.\n${guidanceNote}`;
+  if (tracked && !git(target, 'rev-list', '@{upstream}..HEAD')) return `Workspace skills already current (${names.length} skills).\n${settingsNote}`;
+  if (!push) return `Committed in ${target}; run again with --push to publish.\n${settingsNote}`;
   git(target, 'push', '--quiet', '-u', 'origin', 'HEAD');
-  return `Published ${names.length} workspace skills; new threads load them, open ones after Reload Configuration.\n${guidanceNote}`;
+  return `Published ${names.length} workspace skills; new threads load them, open ones after Reload Configuration.\n${settingsNote}`;
 }
 
 const [command, ...rest] = process.argv.slice(2);
@@ -239,11 +248,21 @@ try {
       const current = readFileSync(rest[at + 1], 'utf8').trim();
       if (current !== guidance().trim()) problems.push('workspace guidance: the Amp setting differs from the composed rules; publish it again');
     }
+    const resume = resumeScript();
+    const resumeAt = rest.indexOf('--resume-script');
+    if (resumeAt !== -1) {
+      const current = readFileSync(rest[resumeAt + 1], 'utf8').trim();
+      if (current !== (resume ?? '').trim()) problems.push('workspace Orb Resume Script: the Amp setting differs from the overlay\'s orb-resume.sh; keep the right one in both');
+    }
     if (problems.length) {
       console.error(problems.join('\n'));
       process.exit(1);
     }
-    const scope = rest.includes('--offline') ? 'within Amp\'s limits' : at === -1 ? 'match Amp; guidance not compared (pass --guidance)' : 'match Amp';
+    const skipped = [
+      at === -1 && 'guidance not compared (pass --guidance)',
+      resume !== null && resumeAt === -1 && 'Orb Resume Script not compared (pass --resume-script)',
+    ].filter(Boolean);
+    const scope = rest.includes('--offline') ? 'within Amp\'s limits' : ['match Amp', ...skipped].join('; ');
     console.log(`${skills.length} skills, ${(bytes / 1024).toFixed(0)} KiB, guidance ${guidanceLength} characters, ${scope}`);
   } else if (command === 'guidance') {
     process.stdout.write(guidance());

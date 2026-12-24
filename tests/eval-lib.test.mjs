@@ -106,6 +106,29 @@ test('the skill set passes the publish check', () => {
   assert.equal(r.status, 0, r.stderr);
 });
 
+// Amp has no command that reads the setting, so this check is all that shows an edit made only there.
+test('the publish check reports an Orb Resume Script that differs from the overlay', () => {
+  const overlay = mkdtempSync(join(tmpdir(), 'nstack-overlay-'));
+  const setting = join(overlay, 'setting.sh');
+  const check = (current) => {
+    writeFileSync(setting, current);
+    return spawnSync(process.execPath, ['amp/publish.mjs', 'check', '--offline', '--overlay', overlay, '--resume-script', setting], { encoding: 'utf8' });
+  };
+  try {
+    writeFileSync(join(overlay, 'orb-resume.sh'), 'echo one\n');
+    // Amp drops the final newline when it saves the setting.
+    assert.equal(check('echo one').status, 0);
+    const edited = check('echo two');
+    assert.equal(edited.status, 1);
+    assert.match(edited.stderr, /Orb Resume Script/);
+    assert.equal(check('').status, 1);
+    rmSync(join(overlay, 'orb-resume.sh'));
+    assert.equal(check('echo one').status, 1);
+  } finally {
+    rmSync(overlay, { recursive: true, force: true });
+  }
+});
+
 const root = new URL('..', import.meta.url).pathname;
 
 // Every client follows the Agent Skills spec: a client skips a skill whose name does not match
