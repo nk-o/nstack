@@ -95,5 +95,5 @@ allowed.
 Fix the failures in one batch and confirm once. Do not start a second pass in another
 direction unless the user asks for it.
 
-Report the direction, the causes found, the before and after captures, the proposals that
-wait for a decision, and what remains unverified.
+Report the direction, the causes found, a link to the running app or else the before and after
+captures, the proposals that wait for a decision, and what remains unverified.

@@ -10,8 +10,8 @@
    flow with states. A surface that does not exist yet takes its boundary from the data it
    will show: the longest value a field admits, zero items, many items.
 3. **Pin.** The existing callers, screens, and stored shapes the feature reaches, captured on
-   the base. For a screen a user already sees, the Before screenshot at the widths you will
-   check.
+   the base. For an existing screen whose look the feature changes, the Before screenshot at
+   the widths you will check.
 4. **Design the screen.** When the feature adds or reshapes a screen, load `design-context`
    and `frontend-design`, find the duplicates of each reworked element, and reuse the
    product's components and tokens.

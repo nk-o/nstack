@@ -1,9 +1,9 @@
 ---
 name: pr
 description: >-
-  Writes a pull request title and body for a human reader, with screenshots or recordings when a
-  user can see the change. Use when creating a pull request, when asked to write or rewrite a PR
-  title or description, and before running `gh pr create`.
+  Writes a pull request title and body for a human reader, with a screenshot only where one helps.
+  Use when creating a pull request, when asked to write or rewrite a PR title or
+  description, and before running `gh pr create`.
 allowed-tools: Bash(git log *) Bash(git diff *) Bash(gh pr view *)
 ---
 
@@ -48,8 +48,8 @@ a revert fully undoes says nothing about rollback.
 Then apply one test to everything else: **can the reviewer get this from the diff?**
 
 Keep what they cannot: the cause, why this approach over the obvious alternative, what it
-costs, the limits of the fix, scope you cut on purpose, how to check it, a screenshot or a
-recording of a change a user can see, risk from a migration or a flag or a rollback, a link to the task.
+costs, the limits of the fix, scope you cut on purpose, how to check it, a screenshot
+where it helps, risk from a migration or a flag or a rollback, a link to the task.
 
 When the work is for an issue in GitHub, Linear, or another external tracker, the body ends with
 the closing keyword that tracker reads, such as `Closes #17`, or with a plain reference when the
@@ -99,25 +99,25 @@ sequenceDiagram
     Database-->>Client: realtime patch
 ```
 
-**Screenshots and recordings.** When a user can see the change, show it rather than describe
-it. Something new, such as a new screen, panel, or control, gets one screenshot of it. Something
-that changed, such as a fix or a reworked screen, gets Before and After: two stills taken at the
-same viewport, with the same data, in the same state, cropped to the part that changed, in a
-two-column table. A recording is for motion, timing, or a flow of more than one step: one
-scenario, under about 30 seconds, each video alone on its own line. A change nobody can see gets
-no media, because a screenshot of a diff or a passing test says less than the sentence about
-it. Its evidence is a command and its output, cut to the lines that carry the signal, in one
-fenced block: for a fix, the command that showed the defect with its failing output before and
-its passing output after, and for new behavior, the command that exercises it. A suite going
-green is not that evidence.
+**Evidence.** The evidence of a change is a command and its output, cut to the lines that carry the
+signal, in one fenced block: for a fix, the command that showed the defect with its failing output
+before and its passing output after, and for new behavior, the command that exercises it. A suite
+going green is not that evidence. For a change on a screen, say in a sentence where to open it and
+what to look at.
+
+**Screenshots.** Most pull requests have none. Add one only when it helps: the reader would not
+understand the visual change from the sentence, such as a reworked layout or a drawing defect. Take
+it from the captures the work already has, and take none for the pull request alone. When the
+difference is the point, show Before and After: two stills at the same viewport, with the same data,
+in the same state, cropped to the part that changed, in a two-column table. A recording goes in only
+when the user asks for one: one scenario, under about 30 seconds.
 
 | Before | After |
 | --- | --- |
 | ![The section title waits alone for its paragraph](./before.png) | ![The title arrives together with its paragraph](./after.png) |
 
-Put the body file, every image it shows, and every recording in one folder, taking them from
-the captures the change already has, such as a run's `media/`. The body names each image by
-its local path written as `./before.png`, and its alt text says what the frame shows. A
+With media, put the body file, every image it shows, and every recording in one folder. The body
+names each image by its local path written as `./before.png`, and its alt text says what the frame shows. A
 recording stays out of the body, because GitHub plays a video only from a bare URL alone on
 its line.
 

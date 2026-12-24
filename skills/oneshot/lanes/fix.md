@@ -1,8 +1,8 @@
 # Fix
 
 1. **Reproduce.** Run `diagnose` through its Probe step. Its loop is the reproduction: one
-   command, already run, that is red on this bug. When a user can see the bug, also save a
-   screenshot or recording of it as the Before. A bug with no loop cannot be proven fixed:
+   command, already run, that is red on this bug. When the bug is in how a screen looks, also
+   save a screenshot of it as the Before. A bug with no loop cannot be proven fixed:
    stop, say what you tried, and ask for what would reproduce it.
 2. **Name the mechanism.** The one hypothesis that survived the probes, with the `file:line`
    and the probe output that show it, before planning any fix.
