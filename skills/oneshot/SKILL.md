@@ -123,9 +123,9 @@ default mode is for one subagent whose answer you wait for.
 ## 5. Do the work
 
 Follow the workflow file. Make the smallest change that delivers every requirement. For UI,
-load `design-context` and `frontend-design` before the first UI edit, and save a screenshot of
-each screen you will change before editing it, at the width and with the data you will check
-later: that is the Before.
+load `design-context` and `frontend-design` before the first UI edit. When the change alters how an
+existing screen looks, save a screenshot of that screen before editing it, at the width and with the
+data you will check later: that is the Before. A new screen, or a change nobody sees, has none.
 
 ## 6. Prove and review
 
@@ -150,7 +150,7 @@ in the session.
 ## Report
 
 Write the result per **Talking** in `using-nstack`: the state first (merged, released, or what
-waits on the user), how to see the result (a portal, the Before and After screenshots for UI, a
-recording), one line on the review (who reviewed, findings, how many confirmed and fixed, or
-that it did not run), decisions the user may overturn, and anything not verified. The sign-off
+waits on the user), how to see the result (for UI a link to the running app, and one or two
+screenshots when there is no link or the state is hard to reach in it), one line on the review (who
+reviewed, findings, how many confirmed and fixed, or that it did not run), decisions the user may overturn, and anything not verified. The sign-off
 table goes in the plan, or in the reply only when a requirement is `not met`.

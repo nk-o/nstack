@@ -35,9 +35,9 @@ judged against the brief, and its line says so.
 A full screen at 1x hides the defects users point at: a doubled divider, a hover fill with the
 wrong radius, an avatar 3px off its line. So also crop one of each component kind the change
 touches, such as a list row, a row on hover, a panel header, a card, a menu, a field, and a
-badge, at device scale factor 2, and open each crop at full size beside the same kind on the
-reference. Then run the geometry script per **Composition** in
-[interface checks](references/interface-checks.md#composition).
+badge, at device scale factor 2, and look at each crop at full size beside the same kind on the
+reference; crops that fit on one sheet without scaling down go on one. Then run the geometry script
+per **Composition** in [interface checks](references/interface-checks.md#composition).
 
 For a reader other than the author, run a subagent and give it only the captures,
 measurements, reference and task. A look already done on the same captures and reference is reused. The reader is

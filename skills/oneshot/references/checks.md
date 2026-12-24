@@ -33,7 +33,8 @@ from before this request is not this. Then:
 - Re-run the must-not-change table on the new head and show base against new, one row per
   input. Every difference is either a requirement or a regression to fix.
 - Run the worst cases picked before the code (`break-it`), and the `model-check` properties
-  for states, timers, retries, or two writers.
+  for states, timers, retries, or two writers. When step 4 runs, the cases on a screen are
+  rendered and judged there, so do not capture them here too.
 - A wire format, a stored column another service reads, or a pinned library's internals:
   `blast-radius` on that path.
 - A migration or stored shape: [production.md](production.md).
@@ -45,7 +46,8 @@ When the diff touches anything a screen renders (markup, styles, copy, a compone
 screen shows), a subagent that did not write the change checks it. Skipping needs the
 list of changed files that shows no screen changed; "I checked it myself" is not a skip. Brief
 it with: the requirements, the worst cases, how to start the app, the widths (desktop and
-phone, plus any the user named), the Before captures, every page that renders the changed
+phone, plus any the user named), the Before captures if there are any, the base commit to open
+beside the change where an existing screen must stay as it was, every page that renders the changed
 component, and this data rule:
 
 > On a page that lists customers, orders, or other people's records, read only what the check
@@ -53,13 +55,19 @@ component, and this data rule:
 > boolean when the check only asks whether a field is filled. Treat accessible names, titles,
 > and other row attributes as personal data.
 
-It returns `Approve` or `Not approve`, each case with its capture, and runs `design-review` on
-the captures and step 4 of `design-context` on every reworked element. It does not see your
-conclusions. This is the `design-review` run that `frontend-design` and `refine` ask for, so do
+It covers every case and state the diff reaches and judges each against step 4 of `break-it`'s
+[UI reference](../../break-it/references/ui.md). What the page can tell, such as sizes, text, links,
+and focus, it reads from the page. At each width, and again with each dialog or menu open, it
+measures that the page, the open layer, and every control fit the viewport, and that everything
+reachable at the wider width is still reachable. Pictures are for how things look: the viewport as a
+user sees it, with up to four phone captures at 1x side by side on one sheet, so one look covers them.
+
+It returns `Approve` or `Not approve`, each case with its capture or its measured value, and runs
+`design-review` on the captures and step 4 of `design-context` on every reworked element. It does
+not see your conclusions. This is the `design-review` run that `frontend-design` and `refine` ask for, so do
 not run another. After your fixes, the same subagent looks only at the failed cases and at what
 the fixes touch, at most twice. When a fix from the review in step 5 later changes what a screen
-shows, it looks at that part once more. Its last After captures go in the result beside the
-Befores.
+shows, it looks at that part once more.
 
 The author's own screenshots do not replace it: the author checks what they expect to see.
 
@@ -92,4 +100,4 @@ Revert each one, or give its reason as a `decided:` line. A duplicate `design-co
 in belongs to the change.
 
 When the independent screen check still says `Not approve`, the work is not done: report the
-failing cases with their captures and what the user must accept or decide.
+failing cases with their captures or measured values and what the user must accept or decide.

@@ -59,7 +59,8 @@ failure outside the code under test, through browser offline or throttling or th
 own request mocking. Never edit the component's markup or CSS to produce a break. That tests
 the edit, not the component.
 
-Screenshot each case at each width that matters. Without browser tooling, reason from the
+Screenshot each case at each width that matters, with up to four phone screenshots at 1x side
+by side on one sheet, so one look covers them. Without browser tooling, reason from the
 CSS and mark which findings were seen and which were inferred.
 
 ## 4. Look for breaks

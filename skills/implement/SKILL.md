@@ -49,7 +49,6 @@ decisions, and what the stages share. This session ticks the boxes when the resu
 ## Finish
 
 Run the full checks once: `oneshot`'s checks are that run, so do not add another. Then walk every
-acceptance criterion in the running product, with
-screenshots for the visual ones and the base commit captured beside them when a user already
-sees that screen. An unverified criterion is reported as unverified. The reply names the spec
-folder, each deviation the user might overturn, and what waits on them.
+acceptance criterion in the running product, with a screenshot for the visual ones, beside the
+Before where `oneshot` asks for one. An unverified criterion is reported as unverified. The reply
+names the spec folder, each deviation the user might overturn, and what waits on them.
