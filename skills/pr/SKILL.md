@@ -136,8 +136,8 @@ folder, an upload failed, or the body on GitHub still points at a local path. Fi
 names and run it again, which is safe. Run it after every body change on a pull request that
 shows captures too. Outside an Amp orb, this step is the only one that puts media in, whichever
 tool opened the pull request. Images are png, jpg, gif, webp, or svg, up to 10 MB. Video is mp4, mov, or webm.
-When the script says this `gh` has no `--attach`, the pull request stays without media: say
-where the files are.
+When the script says this `gh` has no `--attach`, the pull request stays without media: take the
+image lines out of the body, update it with `gh pr edit`, and say where the files are.
 
 In an Amp orb, `gh` signs in with Amp's GitHub App token, and GitHub refuses media uploads from
 that kind of token whatever the repository permission: a known GitHub limit, not a permission to

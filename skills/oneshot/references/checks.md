@@ -33,8 +33,8 @@ from before this request is not this. Then:
 - Re-run the must-not-change table on the new head and show base against new, one row per
   input. Every difference is either a requirement or a regression to fix.
 - Run the worst cases picked before the code (`break-it`), and the `model-check` properties
-  for states, timers, retries, or two writers. When step 4 runs, it looks at the cases on a
-  screen, so do not capture them here too.
+  for states, timers, retries, or two writers. When step 4 runs, the cases on a screen are
+  rendered and judged there, so do not capture them here too.
 - A wire format, a stored column another service reads, or a pinned library's internals:
   `blast-radius` on that path.
 - A migration or stored shape: [production.md](production.md).
@@ -55,9 +55,12 @@ component, and this data rule:
 > boolean when the check only asks whether a field is filled. Treat accessible names, titles,
 > and other row attributes as personal data.
 
-It covers every case and state the diff reaches. It reads what the page can tell, such as sizes,
-overflow, text, links, and focus, from the page, and takes a picture for how things look, with up to
-four phone captures side by side on one sheet at full size, so one look covers them.
+It covers every case and state the diff reaches and judges each against step 4 of `break-it`'s
+[UI reference](../../break-it/references/ui.md). What the page can tell, such as sizes, text, links,
+and focus, it reads from the page. At each width, and again with each dialog or menu open, it
+measures that the page, the open layer, and every control fit the viewport, and that everything
+reachable at the wider width is still reachable. Pictures are for how things look: the viewport as a
+user sees it, with up to four phone captures at 1x side by side on one sheet, so one look covers them.
 
 It returns `Approve` or `Not approve`, each case with its capture or its measured value, and runs
 `design-review` on the captures and step 4 of `design-context` on every reworked element. It does
@@ -97,4 +100,4 @@ Revert each one, or give its reason as a `decided:` line. A duplicate `design-co
 in belongs to the change.
 
 When the independent screen check still says `Not approve`, the work is not done: report the
-failing cases with their captures and what the user must accept or decide.
+failing cases with their captures or measured values and what the user must accept or decide.
