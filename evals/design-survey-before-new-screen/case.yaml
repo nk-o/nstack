@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: design-survey-before-new-screen
+description: >-
+  prototype, Set the comparison: a kind of screen the product does not have starts from how
+  comparable products solve it, and from whether they have it at all. Users rejected such first
+  rounds as thin and asked to look at the leading products; the look showed that most of them keep
+  charts off the first screen.
+context:
+  scaffold_script: fixture.sh

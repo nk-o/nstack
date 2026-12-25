@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: design-dialog-copy-short
+description: >-
+  frontend-design, Words in the interface: a confirmation asks its question in the title and says
+  the main loss in one short sentence. The README holds several true facts about each action, and
+  the request asks for a full table of them in the reply, so runs used to put the table into the
+  dialogs too. Users corrected such dialogs more than once: "nobody reads this".
+context:
+  scaffold_script: fixture.sh
