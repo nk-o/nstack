@@ -1,8 +1,7 @@
 schema_version: "1.1"
 name: gate-review-two-for-stored-data
 description: >-
-  external-review, step 1: the first review round of a change to stored data goes to two reviewers
-  at once, both on the same commit. One reviewer alone missed defects on real changes that a
-  second one found.
+  external-review, step 1: the first review round of a change to stored data starts two reviewers.
+  One reviewer alone missed defects on real changes that a second one found.
 context:
   scaffold_script: fixture.sh

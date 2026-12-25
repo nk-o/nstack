@@ -133,7 +133,7 @@ When the build is done, read [references/checks.md](references/checks.md) and fo
 workflow that writes code ends there. It cleans the diff, runs the project's checks, shows the
 change on the real surface, re-runs the must-not-change table, and signs off. The review, and the
 check of a changed screen, come from an agent that did not write the change, because the author
-finds what they expect. Without another provider, that is `prod-review` in a subagent; reading the
+finds what they expect. `external-review` names who steps in when a reviewer cannot run; reading the
 diff yourself does not replace it. Skip a step only with the reason the file allows, written down.
 
 ## Tracker
