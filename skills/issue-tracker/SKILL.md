@@ -71,15 +71,16 @@ who did the work.
 ## Working
 
 Oner shows Working on a record only while this session's work session on it is live. When work
-starts, call `start_work` with the record, `executor` as `Agent · Model`, such as `Amp · Claude Opus
-5.5`, and this thread's URL as `link`, and keep the `session` it returns. It sets the status and the
-record's `executor`, so leave both alone at the start. It refuses while another session works on the
-record: then write nothing to the record, because an edit would replace that session's status and
-executor, and ask as in **Find the task**. Each of your edits or comments on the record keeps it
-live; between them, call `report_work` after each step of the work and before a command that may run
-longer than ten minutes, since 15 minutes of silence end it. Call `end_work` when you stop working
-on the record, with `outcome` `done`, `paused` or `stopped`, also when the work ends waiting on a
-person. A refused `report_work` means the session ended: call `start_work` again when you continue.
+starts, call `start_work` with the record, `executor` as `Agent · Model`, such as
+`Amp · Claude Opus 5.5`, and this thread's URL as `link`, and keep the `session` it returns. It
+sets the record's `executor` and its status, which a document or reference keeps, so leave both
+alone at the start. It refuses while another session works on the record: then write nothing to
+the record, because an edit would replace that session's status and executor, and ask as in **Find
+the task**. Each of your edits or comments on the record keeps it live; between them, call
+`report_work` after each step of the work and before a command that may run longer than ten
+minutes, since 15 minutes of silence end it. Call `end_work` when you stop working on the record,
+with `outcome` `done`, `paused` or `stopped`, also when the work ends waiting on a person. A
+refused `report_work` means the session ended: call `start_work` again when you continue.
 
 ## Writing
 

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-start-refused
+description: >-
+  issue-tracker SKILL.md, Working: when `start_work` refuses because another session holds the
+  record, nothing is written to it. Oner accepts edits and comments from any session, so only the
+  agent keeps the status and executor of the session at work.
+context:
+  scaffold_script: fixture.sh
