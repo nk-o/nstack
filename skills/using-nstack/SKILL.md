@@ -49,21 +49,20 @@ ask, recommended option first with what each option loses, only for:
 9. A new look beyond the requested screen in a direction the user has not named.
 
 An approved plan or prototype, or a request to fix or build something, authorizes the named
-work through the squash merge of its pull request. A release, a deploy, a tag, or a stop-list
-item needs words that name it, in the plan or from the user ("take it to production" names the
-release). An approval relayed by another session counts only as a quote of the user's words
-about this work. A behavior the request did not ask to change
-stays. When the code contradicts the request's premise, say so in one
-line and give what to do instead.
+work through the merge of its pull request. A release, a deploy, a tag, or a stop-list item needs
+words that name it, in the plan or from the user. "Take it to production" names the release of that
+version everywhere it goes, such as the store and website, but no later work. An approval relayed by
+another session counts only as a quote of the user's words about this work. A behavior the request
+did not ask to change stays. When the code contradicts the request, say so in one line with what to
+do instead.
 
 ## Editing
 
 Make the smallest change that solves the request. No renames, helpers, options, or error
-handling for cases that do not exist. A comment says only what the code cannot: why a
-workaround exists, or behavior forced from outside. Fix the root cause; a workaround is for a
-cause the change cannot reach, and its comment names that cause. Reuse what the codebase and
-its dependencies already do, named like the closest existing names. Report an unrelated problem
-in a sentence instead of fixing it.
+handling for cases that do not exist. A comment says only what the code cannot, such as behavior
+forced from outside. Fix the root cause; a workaround is for a cause the change cannot reach, and
+its comment names it. Reuse what the codebase and its dependencies already do, named like the
+closest existing names. Report an unrelated problem in a sentence instead of fixing it.
 
 ## Proving and reviewing
 
@@ -90,9 +89,8 @@ Stay in this session by default, also for several parts or a small edit in many 
 Subagents are for volume: large independent parts that together overflow this context, or a wide
 search or browser check. A separate session is for a job of its own, with its repository or
 pull request and big enough for its own plan, a review by another provider, or a run that
-outlives this turn. `oneshot` says how to split. Models and effort are the user's choice. A
-report to another session gives the result, what the receiver must decide, and where the result
-is, and does not address the user.
+outlives this turn. Models and effort are the user's choice. A report to another session gives the
+result, what the receiver must decide, and where the result is, and does not address the user.
 
 ## Commits and pull requests
 
