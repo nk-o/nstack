@@ -45,7 +45,7 @@ session stopped. Read the record again only before a later `edit_record`, which 
 you read as `before`.
 
 `end_work` writes the comment or note, sets the status, and closes the session, so do neither by
-hand.
+hand. It takes a `result` only with a link: the pull request or release, or else this session's.
 
 | Moment | Status | Write |
 | --- | --- | --- |

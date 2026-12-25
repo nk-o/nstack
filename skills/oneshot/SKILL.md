@@ -141,10 +141,10 @@ diff yourself does not replace it. Skip a step only with the reason the file all
 When the work belongs to an Oner task, follow `issue-tracker` at these points and no others:
 at the start, `start_work`, and once it takes the record, an agent note with the goal and done
 criteria (while it refuses, make none of these writes); after step 2, an agent note with the plan
-and the decisions; when blocked, `end_work` with the question; at the end, an agent note with the
-sign-off table, then `end_work` with the confirmed result and links to this session and the pull
-request: `done` after the merge when it finishes the record, `paused` when stages are left, and
-In review set first while the pull request waits for someone else to merge it. Technical detail
+and the decisions; at the end, an agent note with the sign-off table, then one `end_work`: with the
+question when blocked, otherwise with the confirmed result and links to this session and the pull
+request, `done` after the merge when it finishes the record, `paused` when stages are left. While
+the pull request waits for someone else to merge it, set In review first. Technical detail
 (commands, diffs, logs) stays in the session.
 
 ## Report
