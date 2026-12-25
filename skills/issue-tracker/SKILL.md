@@ -39,48 +39,46 @@ on every `comment_record`, so the app shows which model wrote it for the person.
 
 ## The lifecycle
 
-Read the record before each write; `edit_record` takes the values you read as `before`. Read
-its agent notes too: the newest handoff says where the last session stopped.
+`start_work` answers with a `brief`: the record with its comments and agent notes, and the project
+with its rules and its group's, which hold for the work. The newest handoff says where the last
+session stopped. Read the record again only before a later `edit_record`, which takes the values
+you read as `before`.
+
+`end_work` writes the comment or note, sets the status, and closes the session, so do neither by
+hand. It takes a `result` only with a link: the pull request or release, or else this session's.
 
 | Moment | Status | Write |
 | --- | --- | --- |
 | Work starts | `In progress`, which `start_work` sets | `start_work` before any other write, as in **Working**; then `assignee` set to the name `read_me` returns, and an agent note with this thread's URL and the plan in a few lines |
 | A technical task exists | unchanged | `start_attempt` with `executor` set to this thread's URL, so the attempt points at the thread rather than locking a machine |
 | A decision the user made, or one you made that a user would notice | unchanged | an agent note: the decision and why |
-| Blocked on someone's answer or action | `Needs decision` | a comment: who decides what, in one or two sentences |
-| Pull request open for the whole task, waiting for someone else to merge it | `In review` | none |
-| The session stops before the work is done | `Paused`, or `Needs decision` when it waits on a person | an agent note with the handoff; `pause_attempt` with the branch and commit when a technical task exists |
-| All of the record's work merged and verified, also while it waits for a release; published, when the goal is a release or has no code | `Done` | a comment with the result that says when it waits for a release; `finish_attempt` with the pull request or release link |
-| Dropped, or covered by another record | `Canceled` or `Duplicate` | a comment: why, or which record |
+| Blocked on someone's answer or action | `Needs decision` | `end_work` with `question`: who decides what, in one or two sentences, and the ready answers; the handoff goes in `result` |
+| Pull request open for the whole task, waiting for someone else to merge it | `In review` | `edit_record` with the status, which `end_work` keeps; then `end_work` with `outcome` `paused` and the handoff in `result` |
+| The session stops before the work is done | `Paused` | `end_work` with `outcome` `paused` and the handoff in `result`; `pause_attempt` with the branch and commit when a technical task exists |
+| All of the record's work merged and verified, also while it waits for a release; published, when the goal is a release or has no code | `Done` | `end_work` with `outcome` `done` and the result, which says when it waits for a release; `finish_attempt` with the pull request or release link |
+| Dropped, or covered by another record | `Canceled` or `Duplicate` | `edit_record` with the status, then why, or which record, in `end_work` with `outcome` `done`, or in a comment when you hold no session |
 
-`In progress` means a session is working on the record now. End every turn with the status
-from this table that stays true if nobody writes to this session again, because people close a
-finished session without saying so: `Done` when its row holds, `Needs decision` when the turn
-ends on a question the work cannot go on without, `Paused` with a handoff when work is left and
-nobody holds it up. Keep `In progress` only while the session goes on by itself, such as a
-running command or a wait for CI that resumes it. A part the record itself sets aside as later
-or optional, rather than as its next stage, does not keep it open: it becomes a follow-up
-record (**At the end**) and the record closes.
+End every turn with the status from this table that stays true if nobody writes to this session
+again, because people close a finished session without saying so. Keep `In progress` only while the
+session goes on by itself, such as a running command or a wait for CI that resumes it. A part the
+record itself sets aside as later or optional, rather than as its next stage, does not keep it
+open: it becomes a follow-up record (**At the end**) and the record closes.
 
-A handoff names where the work is (branch, pull request, commit), what is done and verified,
-the next step, and what was ruled out, so another session continues without the thread.
-Another thread continues a paused attempt from the thread its `executor` link names. The
-record's `executor` stays when the status leaves `In progress`, so the record keeps showing
-who did the work.
+A handoff names where the work is (this session's link, branch, pull request, commit), what is
+done and verified, the next step, and what was ruled out, so another session continues without the
+thread. Another thread continues a paused attempt from the thread its `executor` link names.
 
 ## Working
 
-Oner shows Working on a record only while this session's work session on it is live. When work
-starts, call `start_work` with the record, `executor` as `Agent · Model`, such as
+When work starts, call `start_work` with the record, `executor` as `Agent · Model`, such as
 `Amp · Claude Opus 5.5`, and this thread's URL as `link`, and keep the `session` it returns. It
 sets the record's `executor` and its status, which a document or reference keeps, so leave both
 alone at the start. It refuses while another session works on the record: then write nothing to
 the record, because an edit would replace that session's status and executor, and ask as in **Find
-the task**. Each of your edits or comments on the record keeps it live; between them, call
-`report_work` after each step of the work and before a command that may run longer than ten
-minutes, since 15 minutes of silence end it. Call `end_work` when you stop working on the record,
-with `outcome` `done`, `paused` or `stopped`, also when the work ends waiting on a person. A
-refused `report_work` means the session ended: call `start_work` again when you continue.
+the task**. Oner shows Working while the session is live, and 15 minutes of silence end that. Your
+edits and comments on the record keep it live; between them, call `report_work` after each step
+and before a command that may run longer than ten minutes. When it is refused, call `start_work`
+again if you continue. `end_work` comes last and works after a silence too.
 
 ## Writing
 
@@ -93,8 +91,8 @@ existing ones first.
 
 ## At the end
 
-Read the record back after the last write and put its status in the result. When it closed,
-read its parent and close it too if every child is done. Each follow-up the work found becomes a
+Put the status `end_work` answers with in the result. When the record closed, read its parent and
+close it too if every child is done. Each follow-up the work found becomes a
 `create_record` in the same project after a search shows it does not exist yet, with `assignee`
 set to the `read_me` name; give it `executor` only when this session does that work too.
 
