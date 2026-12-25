@@ -7,7 +7,7 @@ The six cases about Oner records say so in their fixture's `AGENTS.md`.
 | Case | runs | before | after |
 | --- | --- | --- | --- |
 | run-find-in-linear | 2 | 1.00 | 1.00 |
-| run-linear-in-review | 2 | 1.00 | 1.00 |
+| run-linear-in-review | 2 before, 4 after | 1.00 | 1.00 |
 | twelve other `run-*` cases | 2 each | 1.00 | 1.00 |
 
 Nothing got worse, and against main nothing got better either: the old skill had one line that let a
