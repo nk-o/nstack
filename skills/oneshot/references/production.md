@@ -35,7 +35,7 @@ old code path that breaks on it, or a check that cannot run stops the work.
 
 `external-review` for every round, up to five rounds. Here the next round
 on the fix commits runs whenever a round confirmed a finding, even for a direct correction; this
-replaces the bar for the next round in [checks.md](checks.md) and `external-review`.
+replaces the bar for the next round in `external-review`.
 
 ## Release
 

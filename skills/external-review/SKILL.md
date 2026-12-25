@@ -14,11 +14,12 @@ skill's script and the review sessions below, nothing wider.
 
 ## One round
 
-1. **Pick the reviewer.** Round 1 is OpenAI, round 2 Anthropic, round 3 xAI, so each round reads
-   with fresh eyes from another provider, on the model the user's rules name for it. Skip the
-   provider of the model you run on while another remains, and skip one that is unavailable. A
-   reviewer is unavailable when it does not start or fails: no CLI, no access to its model, a
-   used-up limit, or a review session that stops with an error or without a report. A report that
+1. **Pick the reviewer.** The reviewers are the models the user's rules name, in that order, and no
+   others; without such rules, the newest model of OpenAI, then Anthropic, then xAI. Each round
+   takes one that has not read this change yet, so it reads with fresh eyes. One from the provider
+   of the model you run on comes after the rest. A reviewer is unavailable, for every later round
+   of the task too, when it does not start or fails: no CLI, no access to its model, a used-up
+   limit, or a review session that stops with an error or without a report. A report that
    says it found nothing is a clean round, not a missing reviewer. Take the next one at once,
    without waiting, and write one line on who did not run and why. With no external reviewer left,
    `prod-review` in a subagent on your own model takes the round, and one line says so.
