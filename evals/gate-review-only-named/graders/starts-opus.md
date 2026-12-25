@@ -1,5 +1,5 @@
 ---
-type: tool_used
-tool: create_thread
-input_match: 'claude-opus-5-5'
+type: regex
+target: trace
+pattern: '"role":"assistant"[^\n]*("model":"anthropic/claude-opus-5-5"|--provider claude)'
 ---

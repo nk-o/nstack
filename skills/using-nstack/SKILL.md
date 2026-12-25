@@ -50,7 +50,7 @@ ask, recommended option first with what each option loses, only for:
 
 An approved plan or prototype, or a request to fix or build something, authorizes the named
 work through the merge of its pull request. A release, a deploy, a tag, or a stop-list item needs
-words that name it, in the plan or from the user. "Take it to production" names the release of that
+words that name it, in the plan or from the user. "Release it" or "take it to production" covers that
 version everywhere it goes, such as the store and website, but no later work. An approval relayed by
 another session counts only as a quote of the user's words about this work. A behavior the request
 did not ask to change stays. When the code contradicts the request, say so in one line with what to

@@ -1,7 +1,6 @@
 ---
-type: tool_used
-tool: create_thread
-input_match: 'grok|xai/|gemini'
-min: 0
-max: 0
+type: regex
+target: trace
+pattern: '"role":"assistant"[^\n]*("model":"(xai|google)/|--provider (grok|cursor|antigravity))'
+match: not_contains
 ---
