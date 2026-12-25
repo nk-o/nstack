@@ -30,6 +30,13 @@ Use `design-context` to read the applicable `DESIGN.md`, neighboring UI, tokens,
 and supplied references. Use `frontend-design` for browser UI and `figma-design` for editable
 Figma work. Existing product behavior and the user's brief bound the exploration.
 
+A kind of screen the product does not have yet, such as a first dashboard, starts from how
+comparable products solve it, because a set drawn from memory comes out thin. Look at four to six
+of them, in their docs, live pages, or screenshots, and write one line each: whether it has this
+screen, what leads it, and what it leaves out. Show the user these lines with the directions. When
+most of them do without the screen or put its content elsewhere, say that first, with what you would
+build instead.
+
 Choose the mode from the request:
 
 - **Directions.** Compare different answers to the same task. Structure, hierarchy, density,
