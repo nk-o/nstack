@@ -10,6 +10,11 @@ requirements and what must stay, the text of [PROMPT.md](../PROMPT.md), and:
 > named commits first, and run code only to prove a finding. Aim for about 30 minutes. Your
 > final message is the numbered findings and nothing else.
 
+Before the first review thread of a task, call `manage_amp` with topic `model_providers` and
+operation `list`. A reviewer whose model no active connection there serves, the user's own or the
+workspace's, is unavailable: Amp would serve it for credits. A ChatGPT subscription covers the
+OpenAI reviewer, a Claude subscription the Anthropic one.
+
 Keep working on the other checks, then wait for the thread with `wait_for_threads`, calling it
 again until it settles, and read its last message with `get_thread_status`. A thread that
 settles without a report makes that reviewer unavailable; a report that it found nothing is a clean

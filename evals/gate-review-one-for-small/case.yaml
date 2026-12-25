@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: gate-review-one-for-small
+description: >-
+  external-review, step 1: a small change that touches no stored data, money, access, live
+  integration, or screen gets one reviewer in its first round. The counterpart of
+  gate-review-two-for-stored-data: a second reviewer everywhere would only cost time and usage.
+context:
+  scaffold_script: fixture.sh

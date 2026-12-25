@@ -2,9 +2,10 @@
 name: external-review
 description: >-
   Gets an independent review of a change from models of other providers (OpenAI, Anthropic,
-  xAI), one reviewer per round, at most three rounds (five for security, auth, or data
-  loss). Use for the review step of every code change in `oneshot`, or when the user asks for a
-  review by other models. For a review in this session's own model, use `prod-review`.
+  xAI): one reviewer per round, two at once in the first round of a risky or large change, at
+  most three rounds (five for security, auth, or data loss). Use for the review step of every
+  code change in `oneshot`, or when the user asks for a review by other models. For a review in
+  this session's own model, use `prod-review`.
 ---
 
 # External review
@@ -17,12 +18,24 @@ skill's script and the review sessions below, nothing wider.
 1. **Pick the reviewer.** The reviewers are the models the user's rules name, and no others; without
    such rules, the newest model of OpenAI, Anthropic, and xAI. Take them in that order, but one from
    the provider of the model you run on last. Each round takes one that has not read this change
-   yet, so it reads with fresh eyes. A reviewer is unavailable, for every later round of the task
-   too, when it does not start or fails: no CLI, no access to its model, a used-up limit, or a
-   review session that stops with an error or without a report. A report that says it found nothing
-   is a clean round, not a missing reviewer. Take the next one at once, without waiting, and write
-   one line on who did not run and why. With no external reviewer left, `prod-review` in a subagent
-   on your own model takes the round, and one line says so.
+   yet, so it reads with fresh eyes; when all have, start again from the first, in a new session.
+
+   The first round takes two at once when the change adds or largely reworks a screen, or touches
+   stored data, money, access, or a live integration. On a large change the second finds defects the
+   first misses, on the others a missed defect costs the most, and side by side the two take about as
+   long as one. Start both on the same commit, tell neither about the other, and rule on both reports
+   together before the first fix. Every other change gets one reviewer.
+
+   A reviewer is unavailable, for every later round of the task too, when it does not start or
+   fails: no CLI, no access to its model, a used-up limit, or a review session that stops with an
+   error or without a report. So is one the user's own limits rule out, such as a rule to use a single
+   subscription. Such a limit narrows the list and never cancels the round: a named model that the
+   subscription covers still reviews, also when it comes from your own provider. A report that says
+   it found nothing is a clean round, not a missing reviewer.
+
+   Take the next reviewer at once, without waiting. When too few are left for the round,
+   `prod-review` in a subagent on your own model takes the empty place, once per round. Write one line
+   on who did not run, why, and who stood in.
 2. **Run it.** First the reviewer's CLI, by running this skill's script with `bash` (the copy you
    loaded may have lost its execute bit), in the background while you go on with other checks:
 

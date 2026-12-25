@@ -87,10 +87,12 @@ The author's own screenshots do not replace either check: the author checks what
 
 ## 5. Review
 
-Every code change gets `external-review`: one round by another provider on the whole change,
-briefed with the diff, the requirements, and the must-not-change table, without your
-conclusions. That skill says who reviews, who steps in when a reviewer cannot, how to rule on the
-findings, and when another round runs. When none does, write `round two: skip, <why>`.
+Every code change gets `external-review`: one round on the whole change by the reviewer that skill
+picks, or by two at once when it asks for two, briefed with the diff, the requirements, and the
+must-not-change table, without your conclusions. The skill also says who steps in when a reviewer
+cannot run or the user has only one provider, how to rule on the findings, and when another round
+runs. The first round always runs, and the merge waits for it. When no other round does, write
+`round two: skip, <why>`.
 
 After the fixes and before another round, re-run steps 2 and 3 on what they touch, and retake any
 capture they change.
