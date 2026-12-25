@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-question-has-answers
+description: >-
+  issue-tracker SKILL.md, Two kinds of comment: a comment that asks a person to choose passes
+  the answers as `question`. The skill used to ask in a plain comment, which Oner shows without
+  answer buttons and `report_work` does not return an answer to.
+context:
+  scaffold_script: fixture.sh

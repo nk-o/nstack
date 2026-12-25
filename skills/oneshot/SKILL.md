@@ -139,7 +139,7 @@ diff yourself does not replace it. Skip a step only with the reason the file all
 ## Tracker
 
 When the work belongs to an Oner task, follow `issue-tracker` at these points and no others:
-at the start, status In progress and an agent note with the goal and done criteria; after step
+at the start, `start_work` and an agent note with the goal and done criteria; after step
 2, an agent note with the plan and the decisions; when blocked, a comment with the question; at
 the end, a comment with the confirmed result and links to this session and the pull request, an
 agent note with the sign-off table, and the status `issue-tracker` sets for that moment: Done

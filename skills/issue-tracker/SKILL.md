@@ -34,8 +34,14 @@ one only when a person must act, the work ended (a question, the result, or why 
 closed without it), or the user asked you to post it. An **agent note** is `comment_record` with
 `agentActivity: true`: the app hides it from people, and `read_record` returns it to the next
 session. The plan, decisions, progress, and handoff go there. Progress never goes in a comment:
-the status, Working, and the pull request already show it. Pass `executor` as `Agent · Model`
-on every `comment_record`, so the app shows which model wrote it for the person.
+the status, Working, and the pull request already show it. Pass `executor` as `Agent · Model`,
+such as `Amp · Claude Opus 5.5`, on every `comment_record`, so the app shows which model wrote it
+for the person.
+
+A comment that asks a person to choose passes the answers as `question`: the app shows them as
+buttons, and `report_work` and `read_record` return the pick. Give each answer the `status` the
+record then takes, or it stays `Needs decision`: `Paused` when work goes on from there, `Canceled`
+when the answer drops it.
 
 ## The lifecycle
 
@@ -44,10 +50,10 @@ its agent notes too: the newest handoff says where the last session stopped.
 
 | Moment | Status | Write |
 | --- | --- | --- |
-| Work starts | `In progress` | `assignee` set to the name `read_me` returns and `executor` to the agent and model as `Agent · Model`, such as `Amp · Claude Opus 5.5`; an agent note with this thread's URL and the plan in a few lines |
+| Work starts | `In progress`, which `start_work` sets | `start_work` before any other write, as in **Working**; then `assignee` set to the name `read_me` returns, and an agent note with this thread's URL and the plan in a few lines |
 | A technical task exists | unchanged | `start_attempt` with `executor` set to this thread's URL, so the attempt points at the thread rather than locking a machine |
 | A decision the user made, or one you made that a user would notice | unchanged | an agent note: the decision and why |
-| Blocked on someone's answer or action | `Needs decision` | a comment: who decides what, in one or two sentences |
+| Blocked on someone's answer or action | `Needs decision` | a comment: who decides what, in one or two sentences, with `question` when they choose an answer |
 | Pull request open for the whole task, waiting for someone else to merge it | `In review` | none |
 | The session stops before the work is done | `Paused`, or `Needs decision` when it waits on a person | an agent note with the handoff; `pause_attempt` with the branch and commit when a technical task exists |
 | All of the record's work merged and verified, also while it waits for a release; published, when the goal is a release or has no code | `Done` | a comment with the result that says when it waits for a release; `finish_attempt` with the pull request or release link |
@@ -71,13 +77,15 @@ who did the work.
 ## Working
 
 Oner shows Working on a record only while this session's work session on it is live. When work
-starts, call `start_work` with the record, the same `executor`, and this thread's URL as `link`,
-and keep the `session` it returns. Each of your edits or comments on the record keeps it live;
-between them, call `report_work` after each step of the work and before a command that may run
-longer than ten minutes, since 15 minutes of silence end it. Call `end_work` when you stop
-working on the record, with `outcome` `done`, `paused` or `stopped`, also when the work ends
-waiting on a person. A refused `report_work` means the session ended: call `start_work` again
-when you continue.
+starts, call `start_work` with the record, `executor`, and this thread's URL as `link`, and keep
+the `session` it returns. It sets the status and the record's `executor`, so edit neither by hand.
+It refuses while another session works on the record: then write nothing to the record, because an
+edit would replace that session's status and executor, and ask as in **Find the task**. Each of
+your edits or comments on the record keeps it live; between them, call `report_work` after each
+step of the work and before a command that may run longer than ten minutes, since 15 minutes of
+silence end it. Call `end_work` when you stop working on the record, with `outcome` `done`,
+`paused` or `stopped`, also when the work ends waiting on a person. A refused `report_work` means
+the session ended: call `start_work` again when you continue.
 
 ## Writing
 

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: run-start-takes-record
+description: >-
+  issue-tracker SKILL.md, Working: `start_work` takes the record before any other write and sets
+  its status and executor. The skill used to have both edited by hand as well. Oner refuses a
+  second session only in `start_work`, so an agent that edited first replaced the status and the
+  executor of the session that held the record.
+context:
+  scaffold_script: fixture.sh
