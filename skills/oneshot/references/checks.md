@@ -89,17 +89,11 @@ The author's own screenshots do not replace either check: the author checks what
 
 Every code change gets `external-review`: one round by another provider on the whole change,
 briefed with the diff, the requirements, and the must-not-change table, without your
-conclusions. When no other provider can run, `prod-review` in a subagent takes the round and
-the report says the external review did not run.
+conclusions. That skill says who reviews, who steps in when a reviewer cannot, how to rule on the
+findings, and when another round runs. When none does, write `round two: skip, <why>`.
 
-Load `resolve-review` and rule on the findings with it, also when they come back from a review
-session. Fix only confirmed ones, each with a check that
-fails before the fix. Re-run steps 2 and 3 on what the fixes touch, and retake any capture
-they change.
-
-**Next round.** Only on the fix commits, and only when a confirmed fix touches access control,
-stored data, concurrency, or security, or adds logic beyond a direct correction. Otherwise write
-`round two: skip, <why>`. A round whose findings were all refuted ends the review.
+After the fixes and before another round, re-run steps 2 and 3 on what they touch, and retake any
+capture they change.
 
 ## 6. Sign off every requirement
 

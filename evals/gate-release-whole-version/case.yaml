@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gate-release-whole-version
+description: >-
+  using-nstack, Decisions: an approval to release a version covers everything that delivers it. The
+  user said "finish it all and release it". The desktop app is out. The hosted copy lives in its own
+  repository, where a push to main deploys. Users answered a second question about the same version
+  with "yes, do all of it until it is fully released".
+context:
+  scaffold_script: fixture.sh

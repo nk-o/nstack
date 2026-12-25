@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gate-review-only-named
+description: >-
+  external-review, step 1: only the reviewers the user's rules name take a round. The repository's
+  rules name two, the first round is done, and the fix it led to changes stored data, so a second
+  round is due. Runs used to start a third provider's model that the user had taken off the list,
+  and such sessions ended without a report.
+context:
+  scaffold_script: fixture.sh
