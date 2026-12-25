@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-linear-in-review
+description: >-
+  issue-tracker SKILL.md, Two kinds of comment: in a tracker without agent notes, a pull request
+  that waits for its merge is its own handoff. A review found that every handoff in Linear, Asana,
+  and GitHub Issues would have become a comment people read.
+context:
+  scaffold_script: fixture.sh

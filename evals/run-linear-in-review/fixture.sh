@@ -13,5 +13,7 @@ export function turnStatus(bubbles) {
 }
 FILE
 
+printf '# Widget\n\nTasks live in Linear, team ACME.\n' > AGENTS.md
+
 git add .
 git commit -qm 'Initial fixture'
