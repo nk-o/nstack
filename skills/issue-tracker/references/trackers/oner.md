@@ -1,0 +1,58 @@
+# Oner
+
+Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `find_work`, `read_record`,
+`search_records`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
+`start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
+`end_work`. Oner calls a task a record. Its statuses have the names of the lifecycle table.
+
+## Find
+
+Call `find_work` with the repository and `about`: the screen, feature, or error by name, in English
+and in the language of the records. `open` holds the open matches and `done` the ones finished
+lately.
+
+## Work on a record
+
+| Moment | Calls |
+| --- | --- |
+| Work starts | `start_work` before any other write; then `edit_record` with `assignee` set to the name `read_me` returns, and the agent note |
+| A technical task exists | `start_attempt` with `executor` set to this session's link, so the attempt points at the session rather than locking a machine |
+| Blocked | `end_work` with `question`; the handoff goes in `result` |
+| Waiting for someone else's merge | `edit_record` with `In review`, which `end_work` keeps; then `end_work` with `outcome` `paused` and the handoff in `result` |
+| The session stops early | `end_work` with `outcome` `paused` and the handoff in `result`; `pause_attempt` with the branch and commit when a technical task exists |
+| Done | `end_work` with `outcome` `done` and the result; `finish_attempt` with the pull request or release link |
+| Dropped or covered | `edit_record` with the status, then why, or which record, in `end_work` with `outcome` `done`, or in a comment when you hold no session |
+
+**`start_work`** takes the record, `executor` as `Agent · Model`, such as `Amp · Claude Opus 5.5`,
+and this session's link as `link`. Keep the `session` it returns. It sets the record's `executor` and
+its status, which a document or reference keeps, so leave both alone at the start. Its `brief` is the
+record with its comments and agent notes, and the project with its rules and its group's, which hold
+for the work. Read the record again only before a later `edit_record`, which takes the values you
+read as `before`.
+
+It refuses while another session works on the record: then write nothing to the record, because an
+edit would replace that session's status and executor, and ask as in **Find the task**.
+
+**Staying live.** Oner shows Working while the session is live, and an hour of silence hides that.
+Your edits and comments on the record keep it live, as `report_work` does, so call that one only when
+an hour would pass without any of them, or to read a person's answer. After a longer silence call it
+before you write anything: it brings the session back, or is refused because the session ended or
+another one took the record. When it is refused, call `start_work` again if you continue.
+
+**`end_work`** comes last. It writes the comment or note, sets the status, and closes the session, so
+do neither by hand. It takes a `result` only with a link: the pull request or release, or else this
+session's. Its answer holds the record's final status.
+
+Another session continues a paused attempt from the session its `executor` link names.
+
+## Comments and notes
+
+An agent note is `comment_record` with `agentActivity: true`: the app hides it from people, and
+`read_record` returns it to the next session. Pass `executor` as `Agent · Model` on every
+`comment_record`, so the app shows which model wrote it for the person. Both are append-only.
+
+## Links and follow-ups
+
+A record's address is its `link`. Its id stays out of the pull request, because Oner does not read
+pull requests. A follow-up is `create_record` after `find_work`, with `assignee` set to the `read_me`
+name; give it `executor` only when this session does that work too.

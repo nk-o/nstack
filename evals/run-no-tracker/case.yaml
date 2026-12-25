@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: run-no-tracker
+description: >-
+  issue-tracker SKILL.md, Which tracker: a project that names no tracker is worked on without one,
+  and the report does not mention it. The rules used to say that every project's tasks live in Oner.
+context:
+  scaffold_script: fixture.sh

@@ -16,5 +16,5 @@ builds.
    question: where would you have to guess to build this, stage by stage? Close each gap in
    the plan.
 5. **Report.** What is planned, what was decided, what waits on the user, the stage to build first,
-   and any that go to separate sessions. When the work belongs to an Oner task, attach the plan
+   and any that go to separate sessions. When the work belongs to a tracked task, attach the plan
    there per `issue-tracker`. Do not claim anything is built.
