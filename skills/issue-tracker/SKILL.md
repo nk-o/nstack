@@ -23,11 +23,10 @@ the one a search shows is this work, and follow-ups this work creates. Touch no 
 
 ## Find the task
 
-Take the record the user named, or whose id is in the branch or pull request. Otherwise call
-`find_work` once before the first edit, with the repository and `about`: the screen, feature, or
-error by name, in English and in the language of the records. Call it again only when the work turns
-to another subject. Its matches only share words with yours, so judge by title and `about`, and open
-a record only when those leave it unclear.
+Take the record the user named. Otherwise call `find_work` once before the first edit, with the
+repository and `about`: the screen, feature, or error by name, in English and in the language of the
+records. Call it again only when the work turns to another subject. Its matches only share words with
+yours, so judge by title and `about`, and open a record only when those leave it unclear.
 
 - **The same work is open**: take it, also when the user did not mention it, and name it in the
   reply. When the request covers only a part, take it and leave the rest in the handoff.
@@ -86,10 +85,11 @@ sets the record's `executor` and its status, which a document or reference keeps
 alone at the start. It refuses while another session works on the record: then write nothing to
 the record, because an edit would replace that session's status and executor, and ask as in **Find
 the task**. Oner shows Working while the session is live, and an hour of silence hides that. Your
-edits and comments on the record keep it live, so call `report_work` only when an hour passes
-without one, or to read a person's answer; it also brings a silent session back. When it is refused,
-another session took the record: call `start_work` again if you continue. `end_work` comes last and
-works after a silence too.
+edits and comments on the record keep it live, as `report_work` does, so call that one only when an
+hour would pass without any of them, or to read a person's answer. After a longer silence call it
+before you write anything: it brings the session back, or is refused because the session ended or
+another one took the record. When it is refused, call `start_work` again if you continue. `end_work`
+comes last.
 
 ## Writing
 
