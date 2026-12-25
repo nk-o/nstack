@@ -38,7 +38,7 @@ Tick a box once its evidence exists.
 - [ ] Clean the diff
 - [ ] Green
 - [ ] Shown on the real surface, must-not-change re-run
-- [ ] Independent screen check (or: skip, files that show no screen changed)
+- [ ] Independent screen check, two for a new or largely reworked screen (or: skip, files that show no screen changed)
 - [ ] Review (round two: run or skip with why)
 - [ ] Sign-off table complete
 
