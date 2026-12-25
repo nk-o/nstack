@@ -69,7 +69,19 @@ not run another. After your fixes, the same subagent looks only at the failed ca
 the fixes touch, at most twice. When a fix from the review in step 5 later changes what a screen
 shows, it looks at that part once more.
 
-The author's own screenshots do not replace it: the author checks what they expect to see.
+**A new or largely reworked screen gets a second check.** That is a new page, panel, or dialog, or a
+change to how several controls or pages look or work. A fix to one control, its text, or its style is
+checked once. Start another subagent beside the first with the same brief, but without the worst cases
+and the Before captures, and do not tell either about the other. The second one uses the result the
+way its user would and chooses its own cases, data, and widths: an undo, a refused save, a second
+click, the keyboard, a slow answer, a thumb on a phone, real names, and whatever beside the change
+could be disturbed. It takes no screenshots, opens no images, and runs no `design-review`: it reads
+sizes, positions, colors, and what covers what from the page. It returns `Approve` or `Not approve`,
+and for each defect the steps, what happens, what should happen, and whether the version before does
+the same. The two find mostly different defects, so rule on both lists before you fix, and each
+subagent then rechecks its own failed cases within the same limit.
+
+The author's own screenshots do not replace either check: the author checks what they expect to see.
 
 ## 5. Review
 
@@ -99,5 +111,5 @@ line explains, such as a layout that spread to another page or an effect redone 
 Revert each one, or give its reason as a `decided:` line. A duplicate `design-context` brought
 in belongs to the change.
 
-When the independent screen check still says `Not approve`, the work is not done: report the
+When an independent screen check still says `Not approve`, the work is not done: report the
 failing cases with their captures or measured values and what the user must accept or decide.

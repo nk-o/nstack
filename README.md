@@ -58,7 +58,8 @@ Ask for a change in plain words. The `oneshot` skill takes it from there:
    cases, `frontend-design` for a screen.
 4. **Proves it on the real product.** The project's checks, the change shown where a user
    touches it, a measurement before and after for speed, a scratch run for a migration, and a
-   separate subagent that did not write the change for any screen it touches.
+   separate subagent that did not write the change for any screen it touches, two for a new or
+   largely reworked one.
 5. **Signs off every requirement** against evidence from the final commit, after an
    independent review, and only then reports.
 
