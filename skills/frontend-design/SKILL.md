@@ -129,7 +129,8 @@ when the record shows it elsewhere too.
 A confirmation asks its question in the title and names the main loss in one short sentence:
 "Revoke this key?", then "Scripts that use it stop at once." People decide on the loss and skip the
 rest, so what stays as it is, how to get it back, and edge cases go into the help article. Add a
-second sentence only for a loss that cannot be undone or that shows up where the user would not look.
+second sentence only for a loss that cannot be undone or that shows up where the user would not look,
+and stay within 20 words in all.
 
 Use plain verbs, concise copy, and the product's voice. Preserve factual copy when changing
 visual treatment. Long text and translations are inputs, not reasons to shorten the content
