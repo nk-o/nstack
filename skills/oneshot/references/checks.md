@@ -70,16 +70,18 @@ the fixes touch, at most twice. When a fix from the review in step 5 later chang
 shows, it looks at that part once more.
 
 **A new or largely reworked screen gets a second check.** That is a new page, panel, or dialog, or a
-change to how several controls or pages look or work. A fix to one control, its text, or its style is
-checked once. Start another subagent beside the first with the same brief, but without the worst cases
-and the Before captures, and do not tell either about the other. The second one uses the result the
-way its user would and chooses its own cases, data, and widths: an undo, a refused save, a second
-click, the keyboard, a slow answer, a thumb on a phone, real names, and whatever beside the change
-could be disturbed. It takes no screenshots, opens no images, and runs no `design-review`: it reads
-sizes, positions, colors, and what covers what from the page. It returns `Approve` or `Not approve`,
-and for each defect the steps, what happens, what should happen, and whether the version before does
-the same. The two find mostly different defects, so rule on both lists before you fix, and each
-subagent then rechecks its own failed cases within the same limit.
+rework of a whole page or of several controls. An edit to one control, its text, or its style is
+checked once, also when many pages use it. Give a second subagent the same brief without the worst
+cases and the Before captures, and do not tell either about the other. Run the two at once only when
+each has its own copy of the app and its data; otherwise run them one after the other from the same
+starting data. The second one uses the result the way its user would and chooses its own cases, data,
+and widths: an undo, a refused save, a second click, the keyboard, a slow answer, a thumb on a phone,
+real names, and whatever beside the change could be disturbed. It takes no screenshots, opens no
+images, and runs no `design-review`: it reads sizes, positions, colors, and what covers what from the
+page. It returns `Approve` or `Not approve`, and for each defect the steps, what happens with the
+value it read, what should happen, and whether the version before does the same. The two find mostly
+different defects, so rule on both lists before you fix. Each subagent then rechecks its own failed
+cases and what the fixes touch, within the same limit.
 
 The author's own screenshots do not replace either check: the author checks what they expect to see.
 
