@@ -4,13 +4,14 @@ description: >-
   Keeps Oner tasks current through the Oner MCP tools: finds the task a piece of work
   belongs to, takes it, keeps the plan, decisions, and handoff in agent notes the next session
   reads, and tells people only a question or the result, with links to the session (such as the
-  Amp thread) and pull request. Use when work starts on a task or record (such as ONER-30), at a
+  Amp thread) and pull request. Use before the first edit of work a person asked for, when work
+  starts on a task or record (such as ONER-30), at a
   blocker or change of plans, at the end of the work, and when asked to audit what is done.
 ---
 
 # Issue tracker (Oner)
 
-Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `read_record`,
+Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `find_work`, `read_record`,
 `search_records`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
 `start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
 `end_work`. When the user or the project
@@ -22,10 +23,19 @@ the one a search shows is this work, and follow-ups this work creates. Touch no 
 
 ## Find the task
 
-Take the record the user named. Otherwise `search_records` in the project with two or three
-words from the request and read each close match. Done when you can name the record, or say
-none matched. When a match is already in progress in another thread or pull request, ask
-whether to wait, join, or go on separately.
+Take the record the user named, or whose id is in the branch or pull request. Otherwise call
+`find_work` once before the first edit, with the repository and `about`: the screen, feature, or
+error by name, in English and in the language of the records. Call it again only when the work turns
+to another subject. Its matches only share words with yours, so judge by title and `about`, and open
+a record only when those leave it unclear.
+
+- **The same work is open**: take it, also when the user did not mention it, and name it in the
+  reply. When the request covers only a part, take it and leave the rest in the handoff.
+- **It is under `done`**: read it before building, because the request may be a regression, a
+  missed case, or already there.
+- **Another session works on it**: ask whether to wait, join, or go on separately.
+- **None is the same work**: go on without a record, and say nothing about it. Create one only when
+  the user asks, or when the work needs several pull requests or sessions.
 
 ## Two kinds of comment
 
@@ -75,10 +85,11 @@ When work starts, call `start_work` with the record, `executor` as `Agent · Mod
 sets the record's `executor` and its status, which a document or reference keeps, so leave both
 alone at the start. It refuses while another session works on the record: then write nothing to
 the record, because an edit would replace that session's status and executor, and ask as in **Find
-the task**. Oner shows Working while the session is live, and 15 minutes of silence end that. Your
-edits and comments on the record keep it live; between them, call `report_work` after each step
-and before a command that may run longer than ten minutes. When it is refused, call `start_work`
-again if you continue. `end_work` comes last and works after a silence too.
+the task**. Oner shows Working while the session is live, and an hour of silence hides that. Your
+edits and comments on the record keep it live, so call `report_work` only when an hour passes
+without one, or to read a person's answer; it also brings a silent session back. When it is refused,
+another session took the record: call `start_work` again if you continue. `end_work` comes last and
+works after a silence too.
 
 ## Writing
 
@@ -93,7 +104,7 @@ existing ones first.
 
 Put the status `end_work` answers with in the result. When the record closed, read its parent and
 close it too if every child is done. Each follow-up the work found becomes a
-`create_record` in the same project after a search shows it does not exist yet, with `assignee`
+`create_record` in the same project after `find_work` shows it does not exist yet, with `assignee`
 set to the `read_me` name; give it `executor` only when this session does that work too.
 
 When the user asks to go through the tracker and close what is done, follow

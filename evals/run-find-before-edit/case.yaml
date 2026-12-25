@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-find-before-edit
+description: >-
+  issue-tracker SKILL.md, Find the task: a request in a chat that names no record still gets its
+  record looked up before the first edit. Users found work finished in a thread whose record stayed
+  open in the tracker, because nobody had looked for it.
+context:
+  scaffold_script: fixture.sh

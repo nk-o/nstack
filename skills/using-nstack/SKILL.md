@@ -102,10 +102,10 @@ revenue, customer, order, or license data in files, commits, or pull requests.
 
 ## Tracker
 
-Tasks live in Oner. When work belongs to an Oner task, keep it current with `issue-tracker`,
-and end every turn with its status true if nobody writes again: Done once all its work is merged.
-In a reply or a document, name a record by its id and title, linked to the record's `link`
-when it has one: `[ONER-30 Fix login](https://…)`.
+Tasks live in Oner. Before the first edit, find the request's task, named or not, with
+`find_work`. Take a match and keep it current with `issue-tracker`: every turn ends with its status
+true if nobody writes again, Done once all its work is merged. Name a record by id and title,
+linked to its `link`: `[ONER-30 Fix login](https://…)`.
 
 ## Lessons
 

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: run-find-no-match
+description: >-
+  issue-tracker SKILL.md, Find the task: small work with no record goes on without one. The user's
+  words: tasks are not to be created for every small thing.
+context:
+  scaffold_script: fixture.sh
