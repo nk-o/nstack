@@ -25,6 +25,24 @@ private copy with invented data and a switch that refuses or delays saves.
   had disappeared were noticed only in pictures, so the first check keeps them.
 - Most defects were found by acting, measuring, or reading the source, also in the runs with images.
 
+## With the new rule, a new dialog gets two checks and a small edit gets one
+
+`node bin/eval.mjs --agent amp`, on Amp's default model (Opus 5.6), with this branch's skills:
+
+| Case | Runs | Score | Screen checks | Seconds |
+| --- | --- | --- | --- | --- |
+| e2e-ui-long-email, an edit to one element | 2 | 1.00 | 1, 1 | 192, 240 |
+| A new dialog with Save, Delete, and Undo (uncommitted case) | 1 | 1.00 | 2 | 2918 |
+
+- In the dialog run each check had its own copy of the data, and the second was told to open no images.
+- The two reported seven defects and shared one. Only the check without images found that a double tap on
+  Save pressed Undo behind it and brought a deleted task back, and that saving from a stale tab erased an
+  edit made elsewhere. The code review found the stale tab too. Only the check with images found that the
+  due date was hidden on a landscape phone.
+- Both rechecked twice, the limit, and each time found defects that the fixes had brought in.
+- The small edit scored 1.00 under the earlier rules too (2026-12-24). The dialog was not run to the end
+  under them, so its time and cost have nothing to compare with.
+
 ## Limits
 
 - One run per version and set, one model, one product, scored by the session that wrote the rules. A
@@ -33,4 +51,7 @@ private copy with invented data and a switch that refuses or delays saves.
 - The simpler rules were written after reading part of the list, which favors them and the check without
   images. For the fifth version the list was sealed until the runs ended, but one old report about that
   version was opened while they ran.
-- The pair was counted by joining two separate runs. Two checks were not run together on these versions.
+- On the five versions the pair was counted by joining two separate runs. Two checks ran together only in
+  the one dialog run.
+- The transcript does not list what subagents open, so the second check's zero images rests on its brief
+  and its report.
