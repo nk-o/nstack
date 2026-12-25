@@ -25,5 +25,6 @@ and let the question or the handoff say why. The default names for the rest are 
 
 With Linear's GitHub integration, an issue id in the branch name or the pull request title, or
 `Fixes ACME-30` in the body, links the two. By default the open pull request then moves the issue to
-In Progress and the merge moves it to Done. Write `Part of ACME-30` when the merge does not finish the
-issue. After the merge read the issue, and set the status only when the integration did not.
+In Progress and the merge moves it to Done. When the merge does not finish the issue, keep its id out
+of the branch name and the title, and write `Part of ACME-30` in the body. After the merge read the
+issue, and set the status only when the integration did not.

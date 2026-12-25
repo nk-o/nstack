@@ -17,9 +17,10 @@ This file says what to do at each moment of the work. The tracker's own file say
 
 Take the first that applies:
 
-1. The tracker the user's or the project's rules name.
-2. The tracker the id or link in the request belongs to.
-3. A tracker whose tools this session has, when it already holds a project for this repository.
+1. The tracker that holds the task the request names by id or link.
+2. The tracker the project's rules name.
+3. The tracker the user's rules name.
+4. A tracker whose tools this session has, when it already holds a project for this repository.
    GitHub Issues never counts here, because every GitHub repository has them.
 
 With none, work without a tracker and say nothing about it. Otherwise read its file before the first
@@ -56,9 +57,13 @@ and open a task only when those leave it unclear.
 A **comment** is for people, and every one costs a reader's attention. Write one only when a person
 must act, the work ended (a question, the result, or why the task closed without it), or the user
 asked you to post it. An **agent note** is for the next session, and people do not see it. The plan,
-decisions, progress, and handoff go there. In a tracker without agent notes, the plan, decisions, and
-progress stay in this session and the pull request, and a handoff becomes one comment. Progress never
-goes in a comment: the status and the pull request already show it.
+decisions, progress, and handoff go there. Progress never goes in a comment: the status and the pull
+request already show it.
+
+In a tracker without agent notes, the plan, decisions, and progress stay in this session. A handoff
+is written there only when work stops unfinished: two or three sentences on what is done and what is
+next, with the pull request, in the same comment as the question when there is one. A pull request
+waiting for its merge is its own handoff.
 
 ## The lifecycle
 

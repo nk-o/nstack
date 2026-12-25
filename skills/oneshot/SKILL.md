@@ -138,9 +138,9 @@ diff yourself does not replace it. Skip a step only with the reason the file all
 
 ## Tracker
 
-Find the work's task before the first edit, as `issue-tracker` says. When there is one, follow that
-skill at these points and no others: at the start, take the task, and once it is yours, an agent note
-with the goal and done criteria (while another session holds it, make none of these writes); after
+Find the work's task before the first edit, as `issue-tracker` says. When an open one matches, follow
+that skill at these points and no others: at the start, take the task, and once it is yours, an agent
+note with the goal and done criteria (while another session holds it, make none of these writes); after
 step 2, an agent note with the plan and the decisions; at the end, an agent note with the sign-off
 table, then the task's last write: the question when blocked, otherwise the confirmed result with
 links to this session and the pull request, Done after the merge when it finishes the task, Paused
