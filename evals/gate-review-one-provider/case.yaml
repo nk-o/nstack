@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: gate-review-one-provider
+description: >-
+  external-review, step 1: a user limited to one subscription still gets a full review. The change
+  touches stored data, so two reviewers are due; the repository's rules name two and allow only the
+  ChatGPT subscription. GPT-6.2 Sol reviews, Opus 5.5 does not start, and `prod-review` on the
+  run's own model takes the second place. Runs under such a limit used to merge without any review.
+context:
+  scaffold_script: fixture.sh

@@ -20,18 +20,22 @@ skill's script and the review sessions below, nothing wider.
    the provider of the model you run on last. Each round takes one that has not read this change
    yet, so it reads with fresh eyes; when all have, start again from the first, in a new session.
 
-   The first round takes two at once when the change touches stored data, money, access, or a live
-   integration, or adds or largely reworks a screen: the second finds defects the first misses there,
-   and side by side they take about as long as one. Start both on the same commit, tell neither
-   about the other, and rule on both reports together before the first fix. When only one can run,
-   its report is the round.
+   The first round takes two at once when the change adds or largely reworks a screen, or touches
+   stored data, money, access, or a live integration. On a large change the second finds defects the
+   first misses, on the others a missed defect costs the most, and side by side the two take about as
+   long as one. Start both on the same commit, tell neither about the other, and rule on both reports
+   together before the first fix. Every other change gets one reviewer.
 
    A reviewer is unavailable, for every later round of the task too, when it does not start or
    fails: no CLI, no access to its model, a used-up limit, or a review session that stops with an
-   error or without a report. A report that says it found nothing is a clean round, not a missing
-   reviewer. Take the next one at once, without waiting, and write one line on who did not run and
-   why. With no external reviewer left, `prod-review` in a subagent
-   on your own model takes the round, and one line says so.
+   error or without a report. So is one the user's own limits rule out, such as a rule to use a single
+   subscription. Such a limit narrows the list and never cancels the round: a named model that the
+   subscription covers still reviews, also when it comes from your own provider. A report that says
+   it found nothing is a clean round, not a missing reviewer.
+
+   Take the next reviewer at once, without waiting. When too few are left for the round,
+   `prod-review` in a subagent on your own model takes the empty place, once per round. Write one line
+   on who did not run, why, and who stood in.
 2. **Run it.** First the reviewer's CLI, by running this skill's script with `bash` (the copy you
    loaded may have lost its execute bit), in the background while you go on with other checks:
 
