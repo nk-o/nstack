@@ -127,11 +127,13 @@ next one.
 **Docs and writing.** `docs` writes and maintains help articles. `humanizer` edits long-form copy
 so it reads like a person wrote it.
 
-**Trackers.** `issue-tracker` keeps an Oner task current.
+**Trackers.** `issue-tracker` finds the task a request belongs to and keeps it current in the tracker
+your project uses. It has a file each for Oner, Linear, Asana, and GitHub Issues, and settles any other
+from its tools. Name yours in `AGENTS.md`, such as "Tasks live in Linear, team ACME".
 
 ## How quality is measured
 
-A change to a skill is measured, not assumed. `evals/` holds 43 cases: a small synthetic
+A change to a skill is measured, not assumed. `evals/` holds 72 cases: a small synthetic
 repository, a request a user would type, and graders that check what the agent did, such as
 whether the fix kept another caller working or whether the report claimed a check it never ran.
 The runner gives each run a fresh home with only the skills under test, runs Claude Code, Amp,

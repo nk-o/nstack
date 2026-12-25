@@ -51,10 +51,10 @@ Keep what they cannot: the cause, why this approach over the obvious alternative
 costs, the limits of the fix, scope you cut on purpose, how to check it, a screenshot
 where it helps, risk from a migration or a flag or a rollback, a link to the task.
 
-When the work is for an issue in GitHub, Linear, or another external tracker, the body ends with
-the closing keyword that tracker reads, such as `Closes #17`, or with a plain reference when the
-merge does not finish the issue.
-An Oner task's id stays out of it. A pull request to a branch other than the default one
+When the work is for a task in a tracker that reads pull requests, such as GitHub Issues or Linear,
+the body ends with the closing keyword that tracker reads, such as `Closes #17`, or with a plain
+reference when the merge does not finish the task. The id of a task in a tracker that does not read
+them stays out of it. A pull request to a branch other than the default one
 closes nothing on GitHub.
 
 Cut what they can: which files changed, which functions were added, signatures, prop lists,

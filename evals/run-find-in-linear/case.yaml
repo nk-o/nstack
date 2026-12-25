@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: run-find-in-linear
+description: >-
+  issue-tracker SKILL.md, Which tracker: the project's rules name the tracker, and the agent uses
+  that one. The skill and the rules used to name Oner for every project; the user's words: people
+  use Linear, Asana, and other trackers.
+context:
+  scaffold_script: fixture.sh
