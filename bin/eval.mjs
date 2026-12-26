@@ -252,14 +252,17 @@ async function findThreads(query, env) {
 
 async function archiveThreads(label, env) {
   const seen = new Set();
+  let failure;
   for (;;) {
     const open = (await findThreads(`label:${label} archived:false`, env)).filter(({ id }) => !seen.has(id));
-    if (!open.length) return seen.size;
+    if (!open.length) break;
     for (const { id } of open) {
-      await ampThreads(env, 'archive', id);
       seen.add(id);
+      await ampThreads(env, 'archive', id).catch((error) => { failure = error; });
     }
   }
+  if (failure) throw failure;
+  return seen.size;
 }
 
 // The runs nest under one thread of their own, not under the thread that started the eval: Amp tells
@@ -273,8 +276,9 @@ async function openContainer(env) {
 
 async function cleanUp(env) {
   const [latest] = await findThreads(`label:${LABEL}`, env);
-  if (latest && Date.now() - Date.parse(latest.updatedAt) < 60 * 60 * 1000) {
-    throw new Error('archived nothing: an eval thread changed in the last hour, so an eval may still be running');
+  // Longer than the longest case may run, so a running eval always has a newer thread.
+  if (latest && Date.now() - Date.parse(latest.updatedAt) < 2 * 60 * 60 * 1000) {
+    throw new Error('archived nothing: an eval thread changed in the last two hours, so an eval may still be running');
   }
   console.log(`eval: archived ${await archiveThreads(LABEL, env)} threads`);
 }
@@ -473,8 +477,7 @@ try {
 } finally {
   if (usesAmp) {
     await archiveThreads(ownLabel, agentEnv(mkdtempSync(join(scratch, 'threads-')))).catch((error) => {
-      console.error(`eval: ${error.message}\neval: some threads may still be open; run node bin/eval.mjs --clean-up in an hour`);
-      process.exitCode ||= 1;
+      console.error(`eval: ${error.message}\neval: some threads may still be open; run node bin/eval.mjs --clean-up in two hours`);
     });
   }
   if (stopped) process.exitCode = 128 + constants.signals[stopped];

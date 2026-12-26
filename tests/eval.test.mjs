@@ -21,7 +21,10 @@ if (args[0] === 'threads' && args[1] === 'search') {
   console.log(JSON.stringify(load().filter((t) => (!want.label || t.labels.includes(want.label))
     && (!want.archived || String(t.archived) === want.archived))));
 } else if (args[0] === 'threads' && args[1] === 'archive') {
-  save({ ...load().find((t) => t.id === args[2]), archived: true });
+  const thread = load().find((t) => t.id === args[2]);
+  // The first request for a thread that refuses once fails, as a dropped connection would.
+  save({ ...thread, archived: !thread.refuseOnce, refuseOnce: false });
+  if (thread.refuseOnce) process.exit(1);
 } else if (args[0] === '--execute') {
   const id = (n) => 'T-' + process.pid + '-' + n;
   const updatedAt = new Date().toISOString();
@@ -135,9 +138,13 @@ test('--clean-up archives what a killed eval left, but nothing while an eval may
   const fresh = await place.start('--clean-up').done;
   assert.match(fresh.output, /archived nothing/);
   assert.equal(place.threads().filter((thread) => thread.archived).length, 0);
+  const [refusing] = place.threads();
   for (const thread of place.threads()) {
-    writeFileSync(join(place.state, `${thread.id}.json`), JSON.stringify({ ...thread, updatedAt: '2020-01-01T00:00:00.000Z' }));
+    writeFileSync(join(place.state, `${thread.id}.json`), JSON.stringify({ ...thread, updatedAt: '2020-01-01T00:00:00.000Z', refuseOnce: thread.id === refusing.id }));
   }
+  const partial = await place.start('--clean-up').done;
+  assert.equal(partial.code, 1, partial.output);
+  assert.deepEqual(place.threads().filter((thread) => !thread.archived).map((thread) => thread.id), [refusing.id]);
   const old = await place.start('--clean-up').done;
   assert.equal(old.code, 0, old.output);
   assert.deepEqual(place.threads().filter((thread) => !thread.archived), []);
