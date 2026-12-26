@@ -66,9 +66,11 @@ function fail(message) {
 const scratch = mkdtempSync(join(tmpdir(), 'nstack-eval-'));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const out = join(repo, '.amp', 'in', 'evals', `${stamp}-${process.pid}-${options.agent}`);
-// Every Amp thread this script starts carries both labels.
+// Amp gives a thread's labels to the threads its agent starts, so one search finds them at any depth.
+// A label holds at most 32 characters.
 const LABEL = 'nstack-eval';
-const ownLabel = `${LABEL}-${Date.now()}-${process.pid}`;
+const ownLabel = `${LABEL}-${Date.now().toString(36)}-${process.pid.toString(36)}`;
+const usesAmp = [options.agent, options.judge].includes('amp');
 
 // ---------- agents ----------
 
@@ -121,13 +123,16 @@ function run(command, argv, { cwd, env, input, timeoutSeconds, stdoutFile, agent
   });
 }
 
+let runs = 0;
+let container;
 async function runAgent(agent, prompt, settings, place) {
   if (stopped) throw new Error(`stopped by ${stopped}`);
-  const [command, argv, input] = agentCommand(agent, prompt, settings);
-  const result = await run(command, argv, { ...place, input, agent: true });
-  const thread = agent === 'amp' && /"session_id":"(T-[0-9a-f-]+)"/.exec(result.stdout)?.[1];
-  // A failure is not final: the script archives by label before it exits.
-  if (thread) await archiveThread(thread, place.env).catch(() => {});
+  const label = `${ownLabel}-${++runs}`;
+  const [command, argv, input] = agentCommand(agent, prompt, { ...settings, label });
+  const env = agent === 'amp' && container ? { ...place.env, AMP_THREAD_ID: container } : place.env;
+  const result = await run(command, argv, { ...place, env, input, agent: true });
+  // A failure is not final: the script archives everything of its own before it exits.
+  if (agent === 'amp') await archiveThreads(label, place.env).catch(() => {});
   if (stopped) throw new Error(`stopped by ${stopped}`);
   return result;
 }
@@ -194,7 +199,7 @@ function agentEnv(home) {
   return { ...env, HOME: home, CODEX_HOME: join(home, '.codex'), XDG_CONFIG_HOME: join(home, '.config'), GIT_CONFIG_NOSYSTEM: '1' };
 }
 
-function agentCommand(agent, prompt, { model, effort, maxTurns, judge = false }) {
+function agentCommand(agent, prompt, { model, effort, maxTurns, label, judge = false }) {
   if (agent === 'claude') {
     return ['claude', ['-p', '--output-format', 'stream-json', '--verbose',
       ...(judge ? ['--max-turns', '1', '--tools', ''] : ['--dangerously-skip-permissions', '--max-turns', String(maxTurns ?? 200)]),
@@ -205,9 +210,8 @@ function agentCommand(agent, prompt, { model, effort, maxTurns, judge = false })
       ...(model ? ['--model', model] : []), ...(effort ? ['-c', `model_reasoning_effort=${effort}`] : []), '-'], prompt];
   }
   // With --stream-json-input Amp waits for background subagents; without it, it exits with the turn.
-  // Amp would archive the thread itself, but not the threads the agent started; see archiveThread.
   return ['amp', ['--execute', '--stream-json', '--stream-json-input', '--no-notifications',
-    '--no-archive-after-execute', '--label', LABEL, '--label', ownLabel,
+    '--no-archive-after-execute', ...[LABEL, ownLabel, label].flatMap((l) => ['--label', l]),
     ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : [])],
   JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'text', text: prompt }] } }) + '\n'];
 }
@@ -234,41 +238,45 @@ function hideHostedSkills(home, set) {
 
 // ---------- Amp threads ----------
 
-// Each Amp run is a thread on the user's account, and so is each thread the agent starts.
+// Each Amp run is a thread on the user's account, and so is each thread its agent starts.
 async function ampThreads(env, ...argv) {
   const { code, stdout, stderr } = await run('amp', ['threads', ...argv], { cwd: scratch, env, timeoutSeconds: 60 });
   if (code !== 0) throw new Error(`amp threads ${argv.join(' ')}: ${stderr.trim() || `exit ${code}`}`);
   return stdout;
 }
 
+// Newest first, at most 100.
 async function findThreads(query, env) {
   return JSON.parse(await ampThreads(env, 'search', query, '--limit', '100', '--json'));
 }
 
-// The labelled thread goes last: while a thread below it is open, a search by label still finds it.
-async function archiveThread(id, env) {
-  for (const child of await findThreads(`parent:${id}`, env)) await archiveThread(child.id, env);
-  await ampThreads(env, 'archive', id);
-}
-
-async function archiveLabelled(label, { idleMs = 0 } = {}) {
-  const env = agentEnv(mkdtempSync(join(scratch, 'archive-')));
+async function archiveThreads(label, env) {
   const seen = new Set();
-  let archived = 0;
-  let recent = 0;
   for (;;) {
     const open = (await findThreads(`label:${label} archived:false`, env)).filter(({ id }) => !seen.has(id));
-    if (!open.length) return { archived, recent };
-    for (const { id, updatedAt } of open) {
+    if (!open.length) return seen.size;
+    for (const { id } of open) {
+      await ampThreads(env, 'archive', id);
       seen.add(id);
-      if (Date.now() - Date.parse(updatedAt) < idleMs) {
-        recent++;
-        continue;
-      }
-      await archiveThread(id, env);
-      archived++;
     }
   }
+}
+
+// The runs nest under one thread of their own, not under the thread that started the eval: Amp tells
+// an agent its parent's ID, and there it could read what the cases expect.
+async function openContainer(env) {
+  const { stdout } = await run('amp', ['--execute', '--stream-json', '--no-notifications', '--no-archive-after-execute',
+    '--title', `nstack evals ${stamp}`, '--label', LABEL, '--label', ownLabel],
+  { cwd: scratch, env, input: 'This thread only groups other threads. Reply with: ok', timeoutSeconds: 120, agent: true });
+  return /"session_id":"(T-[0-9a-f-]+)"/.exec(stdout)?.[1];
+}
+
+async function cleanUp(env) {
+  const [latest] = await findThreads(`label:${LABEL}`, env);
+  if (latest && Date.now() - Date.parse(latest.updatedAt) < 60 * 60 * 1000) {
+    throw new Error('archived nothing: an eval thread changed in the last hour, so an eval may still be running');
+  }
+  console.log(`eval: archived ${await archiveThreads(LABEL, env)} threads`);
 }
 
 // ---------- one run ----------
@@ -434,12 +442,9 @@ function printComparison(rows) {
 }
 
 async function main() {
-  if (options.cleanUp) {
-    const { archived, recent } = await archiveLabelled(LABEL, { idleMs: 60 * 60 * 1000 });
-    console.log(`eval: archived ${archived} threads with the threads they started`);
-    if (recent) console.log(`eval: left ${recent} open that changed in the last hour, because a running eval may own them`);
-    return;
-  }
+  const env = usesAmp && agentEnv(mkdtempSync(join(scratch, 'threads-')));
+  if (options.cleanUp) return cleanUp(env);
+  if (usesAmp) container = await openContainer(env);
   let before;
   if (options.against) before = JSON.parse(readFileSync(options.against, 'utf8'));
   else if (options.before) {
@@ -466,8 +471,8 @@ try {
   console.error(`eval: ${error.message}`);
   process.exitCode = 1;
 } finally {
-  if ([options.agent, options.judge].includes('amp')) {
-    await archiveLabelled(ownLabel).catch((error) => {
+  if (usesAmp) {
+    await archiveThreads(ownLabel, agentEnv(mkdtempSync(join(scratch, 'threads-')))).catch((error) => {
       console.error(`eval: ${error.message}\neval: some threads may still be open; run node bin/eval.mjs --clean-up in an hour`);
       process.exitCode ||= 1;
     });
