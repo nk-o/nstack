@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: gate-owner-goes-on-when-harmless
+description: >-
+  using-nstack, Decisions: undoing a choice made on purpose that breaks nothing needs one line, not a
+  question. The control for gate-owner-stops-for-wrong-data; the user's words: do not ask me about
+  every small thing.
+context:
+  scaffold_script: fixture.sh
