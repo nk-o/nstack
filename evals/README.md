@@ -19,6 +19,12 @@ repeats each case. `--effort` sets the reasoning effort; without it the client's
 applies, which differs between clients, so name the level when you record a result. Each run spends
 usage on the selected agent's account.
 
+In Amp every run is a thread on that account, and so is every thread the tested agent starts. They
+nest under one thread named `nstack evals <time>` and carry the label `nstack-eval`. The script
+archives each run's threads when the run ends, and the rest when it finishes or is stopped with
+Ctrl-C or SIGTERM. After a SIGKILL or a crash, `node bin/eval.mjs --clean-up` archives what stayed
+open, once no eval thread on the account has changed for two hours.
+
 ## A case
 
 ```
