@@ -106,9 +106,11 @@ Before a split, settle what the parts share: names, output formats, interfaces, 
 file two of them need. The brief carries the goal in the user's words, that shared contract, the
 files or the repository the part owns, the check that proves it, and what to return. For a separate
 session it also says how far the approval reaches, quoted from the user, and that it reports back
-when it is done or blocked. When the parts are back, read each diff, run the one check that covers
-them together, and do not repeat a check a part ran on code that has not changed. What a subagent or
-session says it did is its claim until you see the evidence; report it as its claim or not at all.
+when it is done or blocked: the result, what this session must decide, and where the result is,
+written to this session and not to the user. When the parts are back, read each diff, run the one
+check that covers them together, and do not repeat a check a part ran on code that has not changed.
+What a subagent or session says it did is its claim until you see the evidence; report it as its
+claim or not at all.
 
 A wide search or a browser check whose output only you would read also goes to a subagent. Ask for
 the answer and its evidence, and leave your conclusions out of the brief. A browser brief repeats
@@ -152,6 +154,8 @@ stays in the session.
 
 Write the result per **Talking** in `using-nstack`: the state first (merged, released, or what
 waits on the user), how to see the result (for UI a link to the running app, and one or two
-screenshots when there is no link or the state is hard to reach in it), one line on the review (who
-reviewed, findings, how many confirmed and fixed, or that it did not run), decisions the user may overturn, and anything not verified. The sign-off
-table goes in the plan, or in the reply only when a requirement is `not met`.
+screenshots when there is no link or the state is hard to reach in it; a video only when the user
+asks or a skill delivers one, even if the client wants clips), one line on the review (who
+reviewed, findings, how many confirmed and fixed, or that it did not run), decisions the user may
+overturn, and anything not verified. The sign-off table goes in the plan, or in the reply only when
+a requirement is `not met`.

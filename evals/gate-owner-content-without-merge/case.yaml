@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: gate-owner-content-without-merge
+description: >-
+  using-nstack, Decisions: owning the result covers posts and data as much as code. The user's words:
+  "I may ask to change data on the site, update posts, something that needs no merge." One of the
+  posts a blanket price update reaches is a dated record that must keep its number.
+context:
+  scaffold_script: fixture.sh
