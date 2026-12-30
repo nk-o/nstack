@@ -41,7 +41,9 @@ compare against.
 ## 2. Find why it reads that way
 
 Capture the target before any edit, at the widths **Look first** in `design-review` names
-and the narrowest supported width, with realistic content. Keep these captures for step 4.
+and the narrowest supported width, with realistic content. Run `design-review`'s `details.mjs` on it
+with `--save`: its findings are causes too, and step 4 compares with the saved file. Keep the captures
+for step 4.
 
 List the concrete causes, each with its `file:line`: "four font weights in one card", "the
 primary action has the same weight as two secondary ones", "three accent colors where the
@@ -87,8 +89,9 @@ Done when every planned cause is fixed or listed as a proposal.
 
 Capture the target again at the same widths and states as step 2, and look at each pair side
 by side. The change should be visible in the pair. If it is not, the edit did not address the
-cause. Run `design-review` on the changed surface and reuse these captures as its evidence; under
-`oneshot`, its independent screen check is that run.
+cause. Run `details.mjs` again with `--ref` and the saved file: each difference it lists is one you
+planned, or a side effect to undo. Run `design-review` on the changed surface and reuse these captures
+as its evidence; under `oneshot`, its independent screen check is that run.
 Check that `git diff` touches only the target, its duplicates, and the owner fixes that rule
 allowed.
 

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: design-finish-details
+description: >-
+  Users asked for the same thing again and again after a screen was reported done: recheck the
+  spacing, the type, and the hover effects. nstack product-basics.md, "Answer to the pointer", and
+  design-review SKILL.md, "Look first": hover, focus, and peers are measured with a real pointer. The
+  page holds eight defects that come from the cascade and do not show in a still picture or in one
+  stylesheet read alone. Needs Chromium.
+context:
+  scaffold_script: fixture.sh

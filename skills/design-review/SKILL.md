@@ -32,12 +32,28 @@ an external screen the user or `design-context` named, else, for a change that k
 screen's design, its own capture from before the change. A screen with none of these is
 judged against the brief, and its line says so.
 
-A full screen at 1x hides the defects users point at: a doubled divider, a hover fill with the
-wrong radius, an avatar 3px off its line. So also crop one of each component kind the change
-touches, such as a list row, a row on hover, a panel header, a card, a menu, a field, and a
-badge, at device scale factor 2, and look at each crop at full size beside the same kind on the
-reference; crops that fit on one sheet without scaling down go on one. Then run the geometry script
-per **Composition** in [interface checks](references/interface-checks.md#composition).
+A full screen at 1x hides the defects users point at: a control that ignores the pointer, a hover
+fill taller on the last row, a card where only the title is a link, dark text on a photo, text 2px
+off its column. Run [details.mjs](scripts/details.mjs) on every changed screen, and again with the
+dark theme when the product has one:
+
+```
+node <this skill's directory>/scripts/details.mjs <url> --root <selector> --sheet <file.png> [--ref <url or saved file>]
+```
+
+It moves a real pointer over the controls and lists what is missing, uneven, or unreadable, and
+saves a sheet with every kind of control at rest and hovered at 2x. Do not test hover by hand in a
+headless browser without checking `matchMedia('(hover: hover)')` first: most, `agent-browser` among
+them, report no mouse. Rules inside `@media (hover: hover)`, where Tailwind 4 puts every `hover:` class,
+then never apply, and the page looks as if it had no hover. `--cdp <port>` reads the open tab of a
+running browser, for a page behind a sign-in or with a menu open. `--ref` compares every text and
+control with another page: the original when the task copies or ports a design, else the screen
+before the change, saved then with `--save`. Without a reference the script compares only peers on
+the page, so name that in the line.
+
+Rule on every line it prints: a defect to fix, or intended, with the reason. A defect that was there
+before and lies outside the request is reported, not fixed. Then look at the sheet at full size beside the same kinds
+on the reference, and crop the kinds it cannot show, such as a panel header, a field, and a badge.
 
 For a reader other than the author, run a subagent and give it only the captures,
 measurements, reference and task. A look already done on the same captures and reference is reused. The reader is
