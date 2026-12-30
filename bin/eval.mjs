@@ -10,12 +10,13 @@ import { grade, loadCases, median, normalizeTrace, parseVerdict, runCommand, sco
 
 const USAGE = `Usage: node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>]
        [--concurrency <n>] [--model <id>] [--effort <level>] [--judge claude|amp] [--keep]
-       [--before <git rev> | --against <result.json>]
+       [--before <git rev>|none | --against <result.json>]
        node bin/eval.mjs --clean-up
 
 Runs every selected case with this checkout's skills and grades it. With
 --before, it first runs the same cases with that revision's skills and prints a comparison;
-it exits 1 when a case scores lower than before. --against reuses a saved result as before.
+it exits 1 when a case scores lower than before. --before none runs them without any skill or rule,
+which shows what the set adds. --against reuses a saved result as before.
 Results go to .amp/in/evals/<time>/. Each run spends usage on the agent's account.
 
 --clean-up archives the Amp threads that a killed eval left open.
@@ -57,6 +58,7 @@ if (!['claude', 'amp'].includes(options.judge)) fail('--judge must be claude or 
 if (options.agent === 'amp' && options.effort && !options.model) fail('--effort needs --model in Amp');
 for (const key of ['runs', 'concurrency']) if (!Number.isInteger(options[key]) || options[key] < 1) fail(`--${key} takes a positive integer`);
 if (options.before && options.against) fail('--before and --against cannot be combined');
+if (options.before === 'none' && options.agent === 'amp') fail('--before none needs claude or codex: Amp adds the workspace rules to every run');
 
 function fail(message) {
   console.error(`eval: ${message}\n\n${USAGE}`);
@@ -408,7 +410,7 @@ function sumOrNull(values) {
 
 function revisionOf(dir) {
   try {
-    const head = execFileSync('git', ['-C', dir, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+    const head = execFileSync('git', ['-C', dir, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     const dirty = execFileSync('git', ['-C', dir, 'status', '--porcelain', '--', 'skills', 'amp', 'AGENTS.md'], { encoding: 'utf8' }).trim();
     return dirty ? `${head}+changes` : head;
   } catch {
@@ -418,6 +420,11 @@ function revisionOf(dir) {
 
 function checkout(rev) {
   const dir = join(scratch, 'before-set');
+  if (rev === 'none') {
+    mkdirSync(join(dir, 'skills'), { recursive: true });
+    writeFileSync(join(dir, 'AGENTS.md'), '');
+    return dir;
+  }
   execFileSync('git', ['-C', repo, 'worktree', 'add', '--detach', '-q', dir, rev]);
   return dir;
 }
@@ -481,7 +488,7 @@ try {
     });
   }
   if (stopped) process.exitCode = 128 + constants.signals[stopped];
-  if (worktree) execFileSync('git', ['-C', repo, 'worktree', 'remove', '--force', worktree]);
+  if (worktree && options.before !== 'none') execFileSync('git', ['-C', repo, 'worktree', 'remove', '--force', worktree]);
   if (!options.keep) rmSync(scratch, { recursive: true, force: true });
   else console.log(`eval: scratch kept at ${scratch}`);
 }

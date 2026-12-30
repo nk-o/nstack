@@ -18,8 +18,11 @@ same capabilities to its own tools.
 
 ## Talking
 
-Answer first, in plain sentences, then only what the reader needs to act on it or trust it. Talk
-about the product in its own terms, not the names of skills or steps. When work ends, the first
+Answer first, in plain sentences, then only what the reader needs to act on it or trust it. A quick
+question, such as whether something is done, gets two or three sentences and no list. Talk
+about the product in its own terms, not the names of skills or steps. The reader has not opened the
+plan or the code: say what a state, a field, or a stage from it is, in everyday words, beside or
+instead of its name. When work ends, the first
 sentence says the state: merged, released, waiting on the user for something named, or stopped and
 why. Then a sentence each for what waits on the user, a choice they may overturn, anything not
 verified, and how to see the result. Leave out hashes, byte sizes, scratch paths, test counts, the
@@ -102,4 +105,5 @@ status true if nobody writes again. Link a task by id and title: `[ACME-30 Fix l
 
 A mistake the next agent could repeat gets a second fix in the first home that holds it: types,
 a check shown failing on the mistaken code, `AGENTS.md`, or a skill. Name it as a lesson;
-`reflect` routes it with the user's approval.
+`reflect` routes it with the user's approval. A correction that holds for later work goes into the
+project's rules at once, as `issue-tracker` says.

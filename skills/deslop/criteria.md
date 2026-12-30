@@ -10,8 +10,8 @@ Goes: a line that says what the next line does, a section banner, commented-out 
 restated name, history ("added for #123", "previously this used X"), a TODO with no
 issue, a defense of this repository's own design.
 
-Stays: the keep list in **Editing** in `using-nstack`, and nothing else. Any comment a runtime,
-compiler, bundler, or checker reads is on it: a WordPress `Template Name:` header, a
+Stays: a comment that says what the code cannot, such as why an outside system forces a surprising
+choice, and any comment a runtime, compiler, bundler, or checker reads: a WordPress `Template Name:` header, a
 `webpackChunkName` or `#__PURE__` annotation, a shebang, JSDoc or PHPDoc types a checker reads.
 
 A comment that states a constraint of this repository's own code, such as "do not remove",
@@ -45,7 +45,8 @@ Goes:
   helper. Move it to the project's shared test helpers, or create that file where the project
   keeps them.
 
-Stays: the protection named in the permanent-test rule in **Proving and reviewing** in `using-nstack`.
+Stays: a test that fails when behavior a user or caller relies on breaks in a plausible way, and that
+no type, lint rule, or other test would catch. The same rule decides which new tests a change keeps.
 
 Proof for a test that claims to guard behavior: first confirm the candidate and the relevant
 remaining checks pass on the unmodified scratch copy. For each distinct input class and

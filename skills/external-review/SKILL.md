@@ -73,9 +73,12 @@ skill's script and the review sessions below, nothing wider.
 ## When to stop
 
 - A round with no confirmed finding ends the review.
-- Run the next round, on the fix commits alone (`--base` set to the commit before the fixes)
-  with the next reviewer, only when the fixes touch access control, stored data, concurrency, or
-  security, or add logic beyond a direct correction.
+- Run the next round with the next reviewer only when the fixes touch access control, stored data,
+  concurrency, or security, or add logic beyond a direct correction. Round 2 keeps the same base. Its
+  intent names each fix with its file, because the script's copy holds no separate commits, and says
+  to read the fixes first, for what they break, then the whole change as if nobody had reviewed it:
+  that finds serious defects round 1 missed, which a review of the fixes alone cannot see. A later round reads the new fix commits alone, with `--base`
+  set to the commit before them.
 - Stop after round 3, or round 5 when the change touches security, access control, or stored
   data that can be lost. Report what is still open.
 - When fixes start growing the diff beyond the task, stop and ask the user.

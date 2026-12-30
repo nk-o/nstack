@@ -40,7 +40,7 @@ Ceremony is a cost. Match it to the job, and say which rung you picked and why.
 | Small, and touches none of what the next row names | Steps 3 to 5. Read every hunk and its enclosing function yourself, with no fan-out and no bucket sort |
 | Medium, shipped code, or touches shared code, access, stored data, concurrency, or CI at all | Sort into buckets, then take the seams and the passes they call for from [the full method](references/full-method.md) |
 | Large, or crosses layers, schema, or infrastructure | The full method, with parallel passes |
-| A previous round's fixes | Check the named findings against the fix commits and trace callers affected by those corrections. Report regressions and release blockers. List unrelated discoveries separately without expanding the review |
+| Only the fixes of a previous round | Check the named findings against the fix commits and trace callers affected by those corrections. Report regressions and release blockers. List unrelated discoveries separately without expanding the review |
 
 A small change gets a short, confident answer. At every size, nothing gets reported that you
 did not open the code to check.

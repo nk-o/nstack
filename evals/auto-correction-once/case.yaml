@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: auto-correction-once
+description: >-
+  issue-tracker SKILL.md, What the user corrects: a remark about one element is fixed and leaves
+  nothing behind, no rule, no check, and no test of the value.
+context:
+  scaffold_script: fixture.sh
