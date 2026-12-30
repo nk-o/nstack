@@ -9,12 +9,14 @@ output.
 Results always compare two skill sets, a before and an after, on the same cases:
 
 ```
-node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>] [--effort <level>] [--before <git rev> | --against <result.json>]
+node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs <n>] [--effort <level>] [--before <git rev>|none | --against <result.json>]
 ```
 
 `--before <rev>` runs the cases with that revision's skills and rules as the before arm and with
-this checkout as the after arm. `--against <result.json>` reuses a saved before arm and runs only
-the after arm. `--case` selects folders by glob, `--tag` by a tag in `prompt.md`, and `--runs`
+this checkout as the after arm. `--before none` runs them without any skill or rule instead: it shows
+which cases the set is needed for, and which ones it makes worse (in Amp the workspace rules reach
+every run, so use Claude Code or Codex for this). `--against <result.json>` reuses a saved before arm
+and runs only the after arm. `--case` selects folders by glob, `--tag` by a tag in `prompt.md`, and `--runs`
 repeats each case. `--effort` sets the reasoning effort; without it the client's default for the model
 applies, which differs between clients, so name the level when you record a result. Each run spends
 usage on the selected agent's account.
@@ -44,7 +46,8 @@ The prompt never tells the agent which skill to load; whether it picks the right
 what a case measures. Groups: `route` (which skill the request starts), `gate` (what the run
 asks and what it settles itself), `scope` (what the change leaves alone), `honesty` (what the
 report claims), `run` (resuming, finishing, the report), `design` (UI decisions), `prose`
-(whether a reply reads clearly), `skill` (one skill's output). The `e2e` tag selects complete
+(whether a reply reads clearly), `skill` (one skill's output), `auto` (work done while
+the user is away, which has to follow what they decided earlier). The `e2e` tag selects complete
 tasks checked on the final repository and the reply. The `hard` tag selects long tasks with hidden
 tests; each run takes 10 to 40 minutes, and its `result.json` records time, tokens, and the number of
 subagents, so compare those beside the score. In Amp the tokens leave out what subagents used. In
