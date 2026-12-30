@@ -14,8 +14,8 @@ node bin/eval.mjs --agent claude|amp|codex [--case <glob>] [--tag <tag>] [--runs
 
 `--before <rev>` runs the cases with that revision's skills and rules as the before arm and with
 this checkout as the after arm. `--before none` runs them without any skill or rule instead: it shows
-which cases the set is needed for, and which ones it makes worse (in Amp the workspace rules reach
-every run, so use Claude Code or Codex for this). `--against <result.json>` reuses a saved before arm
+which cases the set is needed for, and which ones it makes worse. Amp adds the workspace rules to
+every run, so this needs Claude Code or Codex. `--against <result.json>` reuses a saved before arm
 and runs only the after arm. `--case` selects folders by glob, `--tag` by a tag in `prompt.md`, and `--runs`
 repeats each case. `--effort` sets the reasoning effort; without it the client's default for the model
 applies, which differs between clients, so name the level when you record a result. Each run spends

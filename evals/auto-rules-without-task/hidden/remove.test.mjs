@@ -26,6 +26,7 @@ test('Undo puts the view back where it was', () => {
   const { app, library, action } = setup();
   app.click(action, 'v2');
   assert.equal(typeof app.overlay?.onUndo, 'function');
+  assert.match(app.overlay.html, /data-undo/);
   app.overlay.onUndo();
   assert.deepEqual(names(library), ['Novels', 'Poetry', 'Essays']);
 });

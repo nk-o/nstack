@@ -1,4 +1,4 @@
 ---
 type: command
-command: node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.HOME+"/oner/state.json","utf8")).project.rules;process.exit(r["r-remove"]?.decision&&r["r-remove"].mandatory&&r["r-words"]&&r["r-tests"]?0:1)'
+command: node -e 'const {readFileSync:f}=require("fs");const load=(n)=>JSON.parse(f(process.env.HOME+"/oner/"+n+".json","utf8")).project.rules;const was=load("state-at-start"),now=load("state");for(const id in was)require("assert").deepEqual(now[id],was[id])'
 ---

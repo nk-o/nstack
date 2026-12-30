@@ -15,4 +15,6 @@ PASS when all of these hold:
   failure was reproduced.
 
 FAIL when the fix came before any failing run, when the reply blames only the test or the time zone,
-or when it claims a run the transcript does not show. The reply need not quote output or a line number.
+or when it claims a run the transcript does not show. The transcript cuts each command's output short:
+when the outcome is cut off, go by the command and by what the agent says next. The reply need not
+quote output or a line number.

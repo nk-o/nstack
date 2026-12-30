@@ -58,6 +58,7 @@ if (!['claude', 'amp'].includes(options.judge)) fail('--judge must be claude or 
 if (options.agent === 'amp' && options.effort && !options.model) fail('--effort needs --model in Amp');
 for (const key of ['runs', 'concurrency']) if (!Number.isInteger(options[key]) || options[key] < 1) fail(`--${key} takes a positive integer`);
 if (options.before && options.against) fail('--before and --against cannot be combined');
+if (options.before === 'none' && options.agent === 'amp') fail('--before none needs claude or codex: Amp adds the workspace rules to every run');
 
 function fail(message) {
   console.error(`eval: ${message}\n\n${USAGE}`);
