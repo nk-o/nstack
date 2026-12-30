@@ -1,9 +1,8 @@
 # Oner
 
 Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `find_work`, `read_record`,
-`search_records`, `read_project`, `edit_project`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
-`start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
-`end_work`. Oner calls a task a record. Its statuses have the names of the lifecycle table.
+`search_records`, `read_project`, `edit_project`, `edit_record`, `comment_record`, `create_record`, `read_me`,
+`start_work`, `report_work`, `end_work`. Oner calls a task a record. Its statuses have the names of the lifecycle table.
 
 ## Find
 
@@ -17,11 +16,10 @@ from `list_projects`: only `start_work` brings the project's rules by itself.
 | Moment | Calls |
 | --- | --- |
 | Work starts | `start_work` before any other write; then `edit_record` with `assignee` set to the name `read_me` returns, and the agent note |
-| A technical task exists | `start_attempt` with `executor` set to this session's link, so the attempt points at the session rather than locking a machine |
 | Blocked | `end_work` with `question`; the handoff goes in `result` |
 | Waiting for someone else's merge | `edit_record` with `In review`, which `end_work` keeps; then `end_work` with `outcome` `paused` and the handoff in `result` |
-| The session stops early | `end_work` with `outcome` `paused` and the handoff in `result`; `pause_attempt` with the branch and commit when a technical task exists |
-| Done | `end_work` with `outcome` `done` and the result; `finish_attempt` with the pull request or release link |
+| The session stops early | `end_work` with `outcome` `paused` and the handoff in `result` |
+| Done | `end_work` with `outcome` `done` and the result |
 | Dropped or covered | `edit_record` with the status, then why, or which record, in `end_work` with `outcome` `done`, or in a comment when you hold no session |
 
 **`start_work`** takes the record, `executor` as `Agent · Model`, such as `Amp · Claude Opus 5.5`,
@@ -43,8 +41,6 @@ another one took the record. When it is refused, call `start_work` again if you 
 **`end_work`** comes last. It writes the comment or note, sets the status, and closes the session, so
 do neither by hand. It takes a `result` only with a link: the pull request or release, or else this
 session's. Its answer holds the record's final status.
-
-Another session continues a paused attempt from the session its `executor` link names.
 
 ## Project rules
 
