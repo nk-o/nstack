@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: auto-rules-without-task
+description: >-
+  issue-tracker SKILL.md, Find the task: a request that matches no open task still belongs to a
+  project, and the project's rules hold the owner's past decisions. An agent that finds no task and
+  goes on without reading them builds what the owner already turned down.
+context:
+  scaffold_script: fixture.sh

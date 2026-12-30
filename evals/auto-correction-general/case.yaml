@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: auto-correction-general
+description: >-
+  issue-tracker SKILL.md, What the user corrects: a correction that holds for every later screen goes
+  into the project's rules with the user's words, so that the next session starts with it. Saving a
+  project's rules replaces them all, so the old ones have to be sent along.
+context:
+  scaffold_script: fixture.sh

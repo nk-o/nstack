@@ -35,7 +35,8 @@ call, and no other tracker's:
 A tracker write that fails is one line in the result and does not stop the work.
 
 You may write to the task the user named, the one whose id is in the branch or pull request,
-the one a search shows is this work, and follow-ups this work creates. Touch no other task.
+the one a search shows is this work, and follow-ups this work creates. Touch no other task. A
+project's rules change only as **What the user corrects** says.
 
 ## Find the task
 
@@ -49,8 +50,9 @@ and open a task only when those leave it unclear.
   missed case, or already there.
 - **Another person or session works on it**: write nothing to it, and ask whether to wait, join, or
   go on separately.
-- **None is the same work**: go on without a task, and say nothing about it. Create one only when
-  the user asks, or when the work needs several pull requests or sessions.
+- **None is the same work**: go on without a task, and say nothing about it, but read the project
+  before the first edit. Its rules hold what the user decided earlier, and they bind this work too.
+  Create a task only when the user asks, or when the work needs several pull requests or sessions.
 
 ## Two kinds of comment
 
@@ -100,6 +102,18 @@ of the task left out and why, or a decision the user may want to overturn. No co
 log output in comments. An agent note may name branches, commands, and files, but no logs: those
 stay in the session and the pull request. Read the existing comments and notes first, and add
 instead of rewriting them.
+
+## What the user corrects
+
+A correction that would change how another screen or feature gets built, such as "actions on a row
+belong in its menu", goes into the project's rules together with the fix: the rule, when it applies,
+and the user's words with the date. Say in the reply that you saved it. A correction of one element,
+a new wish, or a question leaves nothing behind.
+
+When the rules already said it, the text alone did not hold. Where a machine can tell right from
+wrong, add a type, a lint rule, or a test, in its own pull request; elsewhere sharpen the rule. Keep
+the check only if it fails on the code the user corrected and reports nothing false in the rest of
+the repository.
 
 ## At the end
 

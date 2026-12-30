@@ -1,7 +1,7 @@
 # Oner
 
 Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `find_work`, `read_record`,
-`search_records`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
+`search_records`, `read_project`, `edit_project`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
 `start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
 `end_work`. Oner calls a task a record. Its statuses have the names of the lifecycle table.
 
@@ -9,7 +9,8 @@ Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for
 
 Call `find_work` with the repository and `about`: the screen, feature, or error by name, in English
 and in the language of the records. `open` holds the open matches and `done` the ones finished
-lately.
+lately. When you take none of them, call `read_project` with the project's id from the same answer, or
+from `list_projects`: only `start_work` brings the project's rules by itself.
 
 ## Work on a record
 
@@ -44,6 +45,12 @@ do neither by hand. It takes a `result` only with a link: the pull request or re
 session's. Its answer holds the record's final status.
 
 Another session continues a paused attempt from the session its `executor` link names.
+
+## Project rules
+
+A rule has `text`, `when` it applies, and `decision`, which holds the user's words and the date.
+`edit_project` replaces all the rules of a project at once, so read the project right before and send
+every rule it returned, unchanged, with the new one.
 
 ## Comments and notes
 
