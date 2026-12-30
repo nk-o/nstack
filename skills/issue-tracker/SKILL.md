@@ -107,7 +107,8 @@ instead of rewriting them.
 
 A correction that would change how another screen or feature gets built, such as "actions on a row
 belong in its menu", goes into the project's rules together with the fix: the rule, when it applies,
-and the user's words with the date. Say in the reply that you saved it. A correction of one element,
+and the user's words with the date. Where the tracker keeps no rules for a project, the rule goes
+into the repository's `AGENTS.md`, without the user's words. Say in the reply that you saved it. A correction of one element,
 a new wish, or a question leaves nothing behind.
 
 When the rules already said it, the text alone did not hold. Where a machine can tell right from

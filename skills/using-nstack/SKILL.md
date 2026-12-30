@@ -105,5 +105,5 @@ status true if nobody writes again. Link a task by id and title: `[ACME-30 Fix l
 
 A mistake the next agent could repeat gets a second fix in the first home that holds it: types,
 a check shown failing on the mistaken code, `AGENTS.md`, or a skill. Name it as a lesson;
-`reflect` routes it with the user's approval. What the user corrects goes into the project's rules
-at once, as `issue-tracker` says.
+`reflect` routes it with the user's approval. A correction that holds for later work goes into the
+project's rules at once, as `issue-tracker` says.

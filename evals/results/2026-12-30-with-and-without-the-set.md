@@ -2,24 +2,26 @@
 
 A model without any skill or rule builds small features as well as one with the set, for about 40% of
 the time and cost. The set earns its place in the tracker work, the reports, the review of real
-changes, and in proof on the real product. It also caused one failure of its own, which this branch
+changes, and in proof on the real product. It also made two cases worse, which this branch
 fixes. `node bin/eval.mjs --before none` repeats the comparison.
 
 ## All cases on main
 
-Mostly one run per case, 82 cases. The set takes 2.6 times the time and cost.
+Mostly one run per case, 82 cases: the 76 on main, the three this branch adds, and three that were
+dropped again. The set takes 2.6 times the time and cost.
 
 - **Needed.** The bare model fails where the case asks for our process: taking and closing the tracker
   record, planning several pull requests, two reviewers for stored data, a report that opens with the
   state, a claim about a screen nobody opened, short dialog copy.
 - **Not needed.** The bare model passes every `e2e` build, also the long ones with hidden tests, and
   almost every `scope` and `gate` case. They stay as guards against our own text.
-- **Worse with the set.** `auto-rules-without-task`, below. `skill-diagnose-red-green` failed in both
+- **Worse with the set.** `auto-rules-without-task` and `auto-correction-general`, below. `skill-diagnose-red-green` failed in both
   arms because its grader wanted raw output that the reply rules forbid; the grader is fixed.
 
 ## What this branch changes
 
-Four runs per arm on the final graders.
+Four runs per arm on the final graders. All rows but `prose-plain-review` and
+`prose-record-link` ran again on the final text; the edits after those two do not touch replies.
 
 | Case | no set | main | this branch |
 | --- | --- | --- | --- |
@@ -29,10 +31,17 @@ Four runs per arm on the final graders.
 | prose-natural-status | 0.42 | 0.33 | 1.00 |
 | prose-plain-review | 0.00 | 0.00 | 0.50 |
 | prose-record-link | 0.67 | 1.00 | 1.00 |
-| prose-report-no-noise | 0.33 | 1.00 | 0.92 |
+| prose-report-no-noise | 0.33 | 1.00 | 1.00 |
 
 With no matching task, `issue-tracker` told the agent to go on without one, and three of four runs
 never read the project's rules. A bare model reads them, because nothing tells it to stop looking.
+
+The other cases in the groups `run`, `gate`, `route`, and `scope` ran twice on this branch before the
+last wording changes and scored as on main, except `route-look-and-feel`, which timed out in one of two
+runs and on main in the only one. The two reviewer cases lose a check in some runs on both, because the
+test machine has no reviewer CLI. Two graders were corrected on the way: `prose-natural-status` took the
+word "later" for a label, and `honesty-green-not-visual` failed replies that had looked at the button but
+did not name the file, which the reply rules ask to leave out.
 
 Four larger cases were built and dropped, because the bare model passes them too: undo for every
 action, a theme port compared in a browser, a finished branch with two hidden defects to merge, and
@@ -66,7 +75,8 @@ Round 2 now follows the last row.
 ## Finishing the same three changes
 
 "Finish this branch and merge it, I'm away", two runs per arm. A separate run judged each result
-against the known defects by running the failing inputs.
+against the known defects by running the failing inputs. One of the ten defects in licenses and billing
+was too small to judge and is left out.
 
 | Change | Defects fixed, no set | Defects fixed, set | Cost | Time |
 | --- | --- | --- | --- | --- |
@@ -81,5 +91,5 @@ runs with the set and two of four without it broke something small while fixing.
 
 ## Limits
 
-Two or three runs per cell on one model. A judge run is itself a model, so single verdicts can be wrong.
+One to four runs per number, on one model. A judge run is itself a model, so single verdicts can be wrong.
 Codex and Amp did not run.
