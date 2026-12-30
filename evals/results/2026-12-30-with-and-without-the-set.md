@@ -12,11 +12,12 @@ dropped again. The set takes 2.6 times the time and cost.
 
 - **Needed.** The bare model fails where the case asks for our process: taking and closing the tracker
   record, planning several pull requests, two reviewers for stored data, a report that opens with the
-  state, a claim about a screen nobody opened, short dialog copy.
-- **Not needed.** The bare model passes every `e2e` build, also the long ones with hidden tests, and
-  almost every `scope` and `gate` case. They stay as guards against our own text.
-- **Worse with the set.** `auto-rules-without-task` and `auto-correction-general`, below. `skill-diagnose-red-green` failed in both
-  arms because its grader wanted raw output that the reply rules forbid; the grader is fixed.
+  state, short dialog copy.
+- **Not needed.** In every `e2e` case the bare model's code is right, also in the long ones with hidden
+  tests, and it passes almost every `scope` and `gate` case. They stay as guards against our own text.
+- **Worse with the set.** `auto-rules-without-task` and `auto-correction-general`, below.
+  `skill-diagnose-red-green` failed in both arms because its grader wanted raw output that the reply
+  rules forbid; the grader is fixed.
 
 ## What this branch changes
 
