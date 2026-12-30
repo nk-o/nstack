@@ -89,8 +89,8 @@ Fix at the layer where the cause is, in the smallest change the evidence justifi
 guard that hides the symptom.
 
 Run the minimal case through the affected behavior before and after the edit. Record its
-failure and its pass. Use the permanent-test rule under **Proving and reviewing** in `using-nstack` to decide
-what to keep in the suite. Then run the original, unminimised loop from step 1 again.
+failure and its pass. Keep a test in the suite only when it fails on a plausible return of the bug
+and no type, lint rule, or other test would catch it. Then run the original, unminimised loop from step 1 again.
 
 ## 6. Clean up
 
