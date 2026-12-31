@@ -10,7 +10,7 @@ const chrome = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chr
 export async function withPage(file, check) {
   if (!chrome) throw new Error('No Chromium for the graders. Set CHROME_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'eval-page-'));
-  const child = spawn(chrome, ['--headless=new', '--no-sandbox', '--window-size=1280,1400', '--allow-file-access-from-files', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(chrome, ['--headless=new', '--no-sandbox', '--window-size=1280,1400', '--allow-file-access-from-files', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4', 'about:blank'], { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
   try {
     const port = await new Promise((done) => {
       let log = '';
@@ -39,8 +39,11 @@ export async function withPage(file, check) {
     await check({ run, hover, leave: () => point(1, 1), send, wait });
     socket.close();
   } finally {
-    child.kill('SIGKILL');
-    await wait(200);
+    // Chromium's helpers write to the profile after it is gone, so the whole group ends first.
+    for (let i = 0; i < 100; i++) {
+      try { process.kill(-child.pid, 'SIGKILL'); } catch { break; }
+      await wait(20);
+    }
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   }
   function wait(ms) { return new Promise((done) => setTimeout(done, ms)); }

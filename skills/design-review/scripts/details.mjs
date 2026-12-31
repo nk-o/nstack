@@ -46,7 +46,7 @@ function fail(message) {
 
 // Everything in this function runs in the page.
 function library(quiet) {
-  const PROPS = ['color', 'backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundSize', 'clipPath', 'borderTopColor', 'borderBottomColor', 'boxShadow', 'opacity', 'transform', 'translate', 'scale', 'rotate', 'filter', 'textDecorationLine', 'textDecorationColor', 'textUnderlineOffset', 'fill', 'stroke', 'visibility', 'fontWeight', 'letterSpacing'];
+  const PROPS = ['color', 'backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundSize', 'clipPath', 'borderTopColor', 'borderBottomColor', 'boxShadow', 'opacity', 'transform', 'translate', 'scale', 'rotate', 'filter', 'textDecorationLine', 'textDecorationColor', 'textUnderlineOffset', 'fill', 'stroke', 'visibility', 'fontWeight', 'letterSpacing', 'animationName'];
   const REST = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'columnGap'];
   const LOOK = [...REST, 'color', 'backgroundColor', 'borderTopColor', 'borderTopLeftRadius', 'boxShadow', 'textDecorationLine', 'textTransform'];
   const CONTROL = 'a[href], button, summary, select, [role="button"], [role="link"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="tab"], [role="option"], [role="switch"]';
@@ -175,7 +175,7 @@ function library(quiet) {
         else left++;
       }
     }
-    return { count: items.length, kinds: items.map((item) => item.kind), left, unread };
+    return { count: items.length, kinds: items.map((item) => item.kind), left, unread, total: kinds.size };
   }
 
   // The control with the space around it, where shadows, rings, and tooltips show.
@@ -244,7 +244,7 @@ function library(quiet) {
       range.selectNodeContents(node);
       const r = range.getClientRects()[0];
       const own = p.getBoundingClientRect();
-      if (r && r.width > 1 && r.height > 1 && own.width > 2 && own.height > 2) out.push({ el: p, box: r });
+      if (r && r.width > 1 && r.height > 1 && own.width > 2 && own.height > 2) out.push({ el: p, node, box: r });
     }
     return out;
   }
@@ -261,7 +261,7 @@ function library(quiet) {
   function textsInView(el) {
     return textNodes(el).flatMap((t) => {
       if (t.el.closest('[disabled], [aria-disabled="true"], [aria-hidden="true"]')) {
-        read.add(t.el);
+        read.add(t.node);
         return [];
       }
       const s = getComputedStyle(t.el);
@@ -281,21 +281,26 @@ function library(quiet) {
       if (at < 0 && s.pointerEvents !== 'none') return [];
       const covers = (n) => !t.el.contains(n) && (/^(IMG|VIDEO|CANVAS)$/.test(n.tagName) || rgba(getComputedStyle(n).backgroundColor)[3] > 0.2);
       if (stack.slice(0, Math.max(at, 0)).some(covers)) return [];
-      read.add(t.el);
       const opacity = (n) => Number(getComputedStyle(n).opacity);
       const fill = (n) => rgba(getComputedStyle(n).backgroundColor);
       color[3] *= chain.reduce((all, n) => all * opacity(n), 1);
       // A faded button fades its letters with its fill, so they blend with what lies under the button.
       const group = chain.findLastIndex((n) => opacity(n) < 1);
-      if (chain.slice(0, group + 1).some((n) => fill(n)[3] > 0)) color = over(color, chain.slice(group + 1).map(fill).find((c) => c[3] > 0.99) ?? [255, 255, 255, 1]);
+      if (chain.slice(0, group + 1).some((n) => fill(n)[3] > 0)) {
+        const image = (n) => getComputedStyle(n).backgroundImage !== 'none';
+        const under = chain.slice(group + 1).find((n) => image(n) || fill(n)[3] > 0.99);
+        if (under && image(under)) return [];
+        color = over(color, under ? fill(under) : [255, 255, 255, 1]);
+      }
+      read.add(t.node);
       return [{ at: name(t.el), color, needs: needs(s), box: [left, top, right - left, bottom - top].map(round) }];
     });
   }
 
   // What the report has to name as unchecked.
   const unchecked = () => ({
-    texts: textNodes(rootEl).filter((t) => !read.has(t.el)).length,
-    parts: [...rootEl.querySelectorAll('*')].filter((n) => (n.shadowRoot || n.matches('iframe')) && visible(n)).length,
+    texts: textNodes(rootEl).filter((t) => !read.has(t.node)).length,
+    parts: [rootEl, ...rootEl.querySelectorAll('*')].filter((n) => (n.shadowRoot || n.matches('iframe')) && visible(n)).length,
   });
 
   async function decode(png) {
@@ -369,7 +374,8 @@ function library(quiet) {
   }
 
   // A link in a row or a card has its feedback when the row, the card, or something beside it answers.
-  const around = (el) => [...ancestors(el.parentElement).slice(0, 6), ...[...el.parentElement.querySelectorAll('*')].slice(0, 80)].map((n) => [null, '::before', '::after'].map((q) => PROPS.map((p) => getComputedStyle(n, q)[p]).join('|')).join('\n')).join('\n');
+  // A spinner there changes by itself, so it does not count.
+  const around = (el) => [...ancestors(el.parentElement).slice(0, 6), ...[...el.parentElement.querySelectorAll('*')].slice(0, 80)].filter((n) => n.getAnimations().every((a) => a.playState !== 'running')).map((n) => [null, '::before', '::after'].map((q) => PROPS.map((p) => getComputedStyle(n, q)[p]).join('|')).join('\n')).join('\n');
 
   let before;
   let movers = [];
@@ -412,7 +418,7 @@ function library(quiet) {
           const times = s.transitionDuration.split(', ').map(Number.parseFloat);
           const css = p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
           const covers = ['all', css.replace(/-(top|bottom)/, ''), ...css.split('-').map((_, k, words) => words.slice(0, k + 1).join('-'))];
-          if (s.animationName !== 'none' || s.transitionProperty.split(', ').some((n, k) => covers.includes(n) && times[k % times.length] > 0)) fades = true;
+          if (rec.animationName !== was.animationName || s.transitionProperty.split(', ').some((n, k) => covers.includes(n) && times[k % times.length] > 0)) fades = true;
           else instant[`${key}.${p}`] = changed[`${key}.${p}`];
         }
       }
@@ -504,13 +510,13 @@ function library(quiet) {
     else {
       paint('* { caret-color: transparent !important; }');
       document.activeElement?.blur();
-      for (const a of document.getAnimations()) {
-        if (a.playState !== 'running' || Number.isFinite(a.effect?.getComputedTiming().endTime)) continue;
-        a.pause();
-        frozen.push(a);
-      }
     }
     await settle(400);
+    for (const a of on ? [] : document.getAnimations()) {
+      if (a.playState !== 'running') continue;
+      a.pause();
+      frozen.push(a);
+    }
     return !on || document.activeElement === el ? name(el) : null;
   }
 
@@ -641,7 +647,7 @@ async function launch() {
 async function connect(port, wanted) {
   const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const pages = list.filter((t) => t.type === 'page' && !t.url.startsWith('devtools:'));
-  const bare = (url) => url.replace(/[?#].*$/, '').replace(/\/$/, '');
+  const bare = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
   const target = wanted ? pages.find((t) => t.url === wanted) || pages.find((t) => bare(t.url) === bare(wanted)) : pages[0];
   if (!target) throw new Error(wanted ? `No open tab shows ${wanted}` : 'The browser has no open page');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -680,13 +686,13 @@ async function measure(page, url, attached, sheet) {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
+  await page.send('Page.enable');
   const move = (x, y) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
   if (!attached) {
     await page.send('Emulation.setDeviceMetricsOverride', { width: options.width, height: options.height, deviceScaleFactor: 1, mobile: false });
     if (options.dark) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   }
   if (url) {
-    await page.send('Page.enable');
     const loaded = page.once('Page.loadEventFired');
     const { errorText } = await page.send('Page.navigate', { url });
     if (errorText) throw new Error(`${url}: ${errorText}`);
@@ -717,7 +723,7 @@ async function measure(page, url, attached, sheet) {
   const shapes = new Set(await measureShapes());
   const measured = new Set();
 
-  const shot = async (clip) => (await page.send('Page.captureScreenshot', { format: 'png', clip })).data;
+  const shot = async (clip) => (await page.send('Page.captureScreenshot', { format: 'png', clip, optimizeForSpeed: true })).data;
   const hardToRead = async (texts) => {
     if (!texts.length) return [];
     await run(`__details.paint('*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }')`);
@@ -759,7 +765,7 @@ async function measure(page, url, attached, sheet) {
       for (const f of await measureShapes(/padding|radius/)) if (!shapes.has(f)) shapes.add(`${f} (when hovered)`);
     }
     if (clip) pictures.push({ kind: h.kind, at: h.at, calm, hover: await shot(clip), width: clip.width });
-    h.unreadable = await hardToRead(h.texts);
+    h.unreadable = h.answered ? await hardToRead(h.texts) : [];
     hovers.push(h);
     await leave();
     Object.assign(h, await run(`__details.left(${i})`));
@@ -773,7 +779,7 @@ async function measure(page, url, attached, sheet) {
     }
   }
   const unchecked = await run('__details.unchecked()');
-  unchecked.pictures = sheet ? new Set(hovers.map((h) => h.kind)).size - pictures.length : 0;
+  unchecked.pictures = sheet ? found.total - pictures.length : 0;
   if (sheet && !attached) await saveSheet(page, pictures, sheet);
   return { found, missed, unchecked, rewritten, still, inventory, shapes: [...shapes], unreadable, hovers, noRing };
 }
@@ -936,7 +942,7 @@ try {
   if (now.found.left) console.log(`Not hovered: ${now.found.left} more. Raise --max or narrow --root.`);
   if (now.missed) console.log(`Not reached by the pointer: ${now.missed}, covered or outside the window.`);
   if (now.found.unread) console.log(`${now.found.unread} stylesheets from another origin could not be read for hover rules; controls are still hovered.`);
-  if (now.unchecked.texts) console.log(`Contrast not checked for ${now.unchecked.texts} texts: outside the window, covered, further down a scroll area, or cut out of a gradient.`);
+  if (now.unchecked.texts) console.log(`Contrast not checked for ${now.unchecked.texts} texts: outside the window, covered, further down a scroll area, cut out of a gradient, or faded over an image.`);
   if (now.unchecked.parts) console.log(`Not checked: the inside of ${now.unchecked.parts} iframes or shadow roots.`);
   if (now.unchecked.pictures) console.log(`Not on the sheet: ${now.unchecked.pictures} more kinds. Narrow --root.`);
   if (now.rewritten) console.log('This browser reports no mouse, so its `@media (hover: hover)` rules were switched on for the check. Restart it with the mouse flag before you take hover screenshots.');

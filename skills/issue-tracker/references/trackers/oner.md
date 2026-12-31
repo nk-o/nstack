@@ -55,8 +55,9 @@ A rule has `text`, `when` it applies, and `decision`, which holds the user's wor
 `edit_rule` adds, changes, or removes one rule and leaves the others alone. It takes the project's
 `id` and the whole `rule`, because a field you leave out is dropped; `null` removes it. To change or
 remove one, add its key as `name` and the rule as you read it as `before`. A `conflict` means someone
-changed it meanwhile: read `details.current` and decide whether your edit still holds. A group's
-rules change only through `edit_group`, by the workspace's owner.
+changed it meanwhile: read `details.current` and decide whether your edit still holds. Pass a UUID as
+`operation`, and after a call whose answer never came send the same call with the same UUID: it applies
+once. A group's rules change only through `edit_group`, by the workspace's owner.
 
 A server without `edit_rule` has only `edit_project`, which replaces all the rules at once: read the
 project right before and send every rule it returned, unchanged, with the new one.

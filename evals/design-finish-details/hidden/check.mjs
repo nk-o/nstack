@@ -36,8 +36,14 @@ const checks = {
     const jumps = SHOWN.filter((p, i) => was[i] !== is[i] && !names.some((n, k) => ['all', p, p.replace('-top', ''), p.split('-')[0]].includes(n) && times[k % times.length] > 0));
     assert.deepEqual(jumps, []);
   },
-  async 'card-opens'({ run }) {
-    const opens = await run(() => [...document.querySelectorAll('.card')].map((c) => { const r = c.getBoundingClientRect(); return document.elementFromPoint(r.right - 20, r.bottom - 10)?.closest('a[href]')?.hash; }));
+  async 'card-opens'({ run, send, wait }) {
+    const opens = [];
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = await run((k) => { location.hash = ''; const c = document.querySelectorAll('.card')[k]; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.right - 20, r.bottom - 10]; }, i);
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      await wait(200);
+      opens.push(await run(() => location.hash));
+    }
     assert.deepEqual(opens, ['#design', '#cities', '#sea']);
   },
   async 'cover-readable'(page) {
