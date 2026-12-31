@@ -17,11 +17,11 @@ const USAGE = `node details.mjs <url> [options]
   --save <file>       save the measurements, for a later --ref
   --ref <url|file>    list differences from this page or saved file, matched by text
   --sheet <png>       save one picture with every kind of control at rest and hovered, at 2x
-  --private           print no text from the page, for pages with people's records
-  --cdp <port|ws-url> use the open tab of a running browser (signed in, menu open); <url> is optional
-  --max <n>           controls to hover, default 80`;
+  --private           print no text, id, or class from the page, for pages with people's records
+  --cdp <port|ws-url> use the open tab of a running browser (signed in, menu open); <url> picks the tab
+  --max <n>           controls to hover, default 40`;
 
-const options = { width: 1280, height: 900, max: 80 };
+const options = { width: 1280, height: 900, max: 40 };
 const args = process.argv.slice(2);
 while (args.length) {
   const arg = args.shift();
@@ -47,7 +47,6 @@ function fail(message) {
 // Everything in this function runs in the page.
 function library(quiet) {
   const PROPS = ['color', 'backgroundColor', 'backgroundImage', 'backgroundPosition', 'backgroundSize', 'clipPath', 'borderTopColor', 'borderBottomColor', 'boxShadow', 'opacity', 'transform', 'translate', 'scale', 'rotate', 'filter', 'textDecorationLine', 'textDecorationColor', 'textUnderlineOffset', 'fill', 'stroke', 'visibility', 'fontWeight', 'letterSpacing'];
-  const FOCUS = ['boxShadow', 'borderTopColor', 'backgroundColor', 'backgroundImage', 'color', 'textDecorationLine'];
   const REST = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'columnGap'];
   const LOOK = [...REST, 'color', 'backgroundColor', 'borderTopColor', 'borderTopLeftRadius', 'boxShadow', 'textDecorationLine', 'textTransform'];
   const CONTROL = 'a[href], button, summary, select, [role="button"], [role="link"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="tab"], [role="option"], [role="switch"]';
@@ -64,8 +63,13 @@ function library(quiet) {
   }
 
   function name(el) {
+    // An id or a class can name a customer too.
+    if (quiet) {
+      const r = el.getBoundingClientRect();
+      return `${el.tagName.toLowerCase()} at ${Math.round(r.left + scrollX)}, ${Math.round(r.top + scrollY)}`;
+    }
     const cls = [...el.classList].slice(0, 2).join('.');
-    const label = quiet ? '' : [...text(el)].slice(0, 30).join('');
+    const label = [...text(el)].slice(0, 30).join('');
     return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : cls ? `.${cls}` : ''}${label ? ` "${label}"` : ''}`;
   }
 
@@ -142,14 +146,16 @@ function library(quiet) {
     rootEl = rootSelector ? document.querySelector(rootSelector) : document.body;
     if (!rootEl) return { error: `nothing matches ${rootSelector}` };
     const { owners, unread } = hoverOwners();
-    const found = new Set(rootEl.querySelectorAll(`${CONTROL}, ${FIELD}`));
+    const inside = (selector) => [...(rootEl.matches(selector) ? [rootEl] : []), ...rootEl.querySelectorAll(selector)];
+    const found = new Set(inside(`${CONTROL}, ${FIELD}`));
     for (const owner of owners) {
       try {
-        for (const el of rootEl.querySelectorAll(owner)) found.add(el);
+        for (const el of inside(owner)) found.add(el);
       } catch {}
     }
     const kinds = new Map();
-    for (const el of found) {
+    const inOrder = [...found].sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+    for (const el of inOrder) {
       if (!visible(el) || el === document.body || el.closest('[disabled], [aria-disabled="true"], [inert]')) continue;
       const cls = [...el.classList].filter((c) => !/(^|[-_])(active|selected|current|open|first|last|hover|focus)$/i.test(c)).sort().join('.');
       const own = `${el.tagName.toLowerCase()}${el.getAttribute('role') ? `[${el.getAttribute('role')}]` : ''}${cls ? `.${cls}` : ''}`;
@@ -159,15 +165,12 @@ function library(quiet) {
       kinds.get(key).push(el);
     }
     let left = 0;
-    const picked = [...kinds].map(([kind, els]) => {
-      const order = [0, els.length - 1, 1, els.length >> 1];
-      return { kind, els: [...new Set(order)].filter((i) => i >= 0 && i < els.length).map((i) => els[i]), all: els.length };
-    });
     // Every kind gets its first and last member before any kind gets a third.
-    for (let turn = 0; turn < 4; turn++) {
+    const picked = [...kinds].map(([kind, els]) => ({ kind, all: els.length, els: [...new Set([els[0], els.at(-1), els[1], els[els.length >> 1], ...els])].filter(Boolean) }));
+    for (let turn = 0; picked.some(({ els }) => els[turn]); turn++) {
       for (const { kind, els, all } of picked) {
         if (!els[turn]) continue;
-        if (items.length < max) items.push({ kind, el: els[turn], all });
+        if (items.length < max) items.push({ kind, el: els[turn], all, place: inOrder.indexOf(els[turn]) });
         else left++;
       }
     }
@@ -245,23 +248,6 @@ function library(quiet) {
     return out;
   }
 
-  // What is painted behind a text: a solid color, or null when an image or gradient is there.
-  function backdrop(el, box) {
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    const stack = document.elementsFromPoint(x, y);
-    const from = stack.indexOf(el);
-    const layers = [];
-    for (const node of from >= 0 ? stack.slice(from) : [el, ...stack]) {
-      const s = getComputedStyle(node);
-      if (node !== el && /^(IMG|VIDEO|CANVAS|PICTURE)$/.test(node.tagName)) return null;
-      if (s.backgroundImage !== 'none') return null;
-      const c = rgba(s.backgroundColor);
-      if (c[3] > 0) layers.push(c);
-      if (c[3] >= 0.999) break;
-    }
-    return layers.reverse().reduce((under, top) => over(top, under), matchMedia('(prefers-color-scheme: dark)').matches && getComputedStyle(document.documentElement).colorScheme.includes('dark') ? [18, 18, 18, 1] : [255, 255, 255, 1]);
-  }
   const ancestors = (el) => {
     const out = [];
     for (let n = el; n; n = n.parentElement) out.push(n);
@@ -269,34 +255,43 @@ function library(quiet) {
   };
   const needs = (s) => (px(s.fontSize) >= 24 || (px(s.fontSize) >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5);
 
-  function contrast(el) {
-    const bad = [];
-    const onImage = [];
-    for (const t of textNodes(el).slice(0, 400)) {
+  // The texts a person can see in the window now, with the color their letters are painted in.
+  function textsInView(el) {
+    return textNodes(el).flatMap((t) => {
       const s = getComputedStyle(t.el);
-      if (t.el.closest('[disabled], [aria-disabled="true"], [aria-hidden="true"]') || rgba(s.webkitTextFillColor)[3] < 0.1) continue;
-      const inView = t.box.top >= 0 && t.box.bottom <= innerHeight && t.box.left >= 0 && t.box.right <= innerWidth;
-      const hit = inView && document.elementFromPoint(t.box.left + t.box.width / 2, t.box.top + t.box.height / 2);
-      if (!hit || !(hit.contains(t.el) || t.el.contains(hit))) continue;
-      const behind = backdrop(t.el, t.box);
-      if (!behind) {
-        onImage.push({ at: name(t.el), color: rgba(s.color), needs: needs(s), box: boxOfRect(t.box) });
-        continue;
-      }
-      const r = ratio(over(rgba(s.color), behind), behind);
-      if (r < needs(s) - 0.05) bad.push({ at: name(t.el), ratio: round(r), needs: needs(s) });
-    }
-    return { bad, onImage };
+      const { left, top, right, bottom, width, height } = t.box;
+      const color = rgba(s.webkitTextFillColor);
+      if (color[3] < 0.1 || t.el.closest('[disabled], [aria-disabled="true"], [aria-hidden="true"]')) return [];
+      if (top < 0 || left < 0 || bottom > innerHeight || right > innerWidth) return [];
+      const stack = document.elementsFromPoint(left + width / 2, top + height / 2);
+      const at = stack.indexOf(t.el);
+      if (at < 0 && s.pointerEvents !== 'none') return [];
+      const covers = (n) => !t.el.contains(n) && (/^(IMG|VIDEO|CANVAS)$/.test(n.tagName) || rgba(getComputedStyle(n).backgroundColor)[3] > 0.2);
+      if (stack.slice(0, Math.max(at, 0)).some(covers)) return [];
+      color[3] *= ancestors(t.el).reduce((all, n) => all * Number(getComputedStyle(n).opacity), 1);
+      return [{ at: name(t.el), color, needs: needs(s), box: [left, top, width, height].map(round) }];
+    });
   }
-  const boxOfRect = (r) => [r.left, r.top, r.width, r.height].map(round);
 
-  // The share of a text's box where the text cannot be read, from a picture taken without the text.
-  async function imageContrast(png, texts) {
+  async function decode(png) {
     const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-    const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+    const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d', { willReadFrequently: true });
     c.drawImage(bitmap, 0, 0);
-    const k = bitmap.width / innerWidth;
+    return c;
+  }
+
+  // Chromium repaints rounded corners a shade off, so only a difference a person can see counts.
+  async function looksSame(...pngs) {
+    const [a, b] = (await Promise.all(pngs.map(decode))).map((c) => c.getImageData(0, 0, c.canvas.width, c.canvas.height).data);
+    return a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 8);
+  }
+
+  // Compares each text with a picture of the window taken without the letters, so an image, a
+  // gradient, and a faded layer all count as they are painted.
+  async function hardToRead(png, texts) {
+    const c = await decode(png);
+    const k = c.canvas.width / innerWidth;
     return texts.flatMap((t) => {
       const [x, y, w, h] = t.box.map((v) => Math.round(v * k));
       const { data } = c.getImageData(x, y, Math.max(w, 1), Math.max(h, 1));
@@ -307,19 +302,18 @@ function library(quiet) {
         const behind = [data[i], data[i + 1], data[i + 2], 1];
         const r = ratio(over(t.color, behind), behind);
         sum += r;
-        if (r < t.needs) low++;
+        if (r < t.needs - 0.05) low++;
       }
       return low / total > 0.3 ? [{ at: t.at, share: Math.round((low / total) * 100), ratio: round(sum / total), needs: t.needs }] : [];
     });
   }
 
-  let hidden;
-  function hideText(on) {
-    if (on) {
-      hidden = document.createElement('style');
-      hidden.textContent = '*, *::before, *::after { color: transparent !important; text-shadow: none !important; transition: none !important; }';
-      document.head.append(hidden);
-    } else hidden?.remove();
+  let painted;
+  function paint(css) {
+    painted?.remove();
+    painted = document.createElement('style');
+    painted.textContent = css;
+    if (css) document.head.append(painted);
   }
 
   function aim(i, scroll) {
@@ -355,16 +349,17 @@ function library(quiet) {
     await settle(600);
     const { el } = items[i];
     const all = [...document.body.querySelectorAll('*')].slice(0, 4000).filter(visible);
-    before = { look: look(el, PROPS), around: around(el), boxes: new Map(all.map((n) => [n, boxOf(n)])) };
+    before = { look: look(el, PROPS), around: around(el), own: boxOf(el), boxes: new Map(all.map((n) => [n, boxOf(n)])) };
   }
 
   async function hovered(i) {
     await settle(600);
-    const { el, kind, all } = items[i];
+    const { el, kind, all, place } = items[i];
     const now = look(el, PROPS);
     const nodes = [el, ...el.querySelectorAll('*')].slice(0, 80);
     const changed = {};
-    let instant = null;
+    const instant = {};
+    let fades = false;
     for (const [key, rec] of Object.entries(now)) {
       const was = before.look[key];
       if (!was) {
@@ -374,19 +369,23 @@ function library(quiet) {
       if (rec.shown === false && was.shown === false) continue;
       for (const p of Object.keys(rec)) {
         if (rec[p] === was[p]) continue;
-        // currentColor drags these along with the text color.
-        if (p === 'borderBottomColor' && px(getComputedStyle(nodes[Number.parseInt(key, 10)]).borderBottomWidth) === 0) continue;
+        const node = nodes[Number.parseInt(key, 10)];
+        const pseudo = key.includes('::') ? key.slice(key.indexOf('::')) : null;
+        const s = getComputedStyle(node, pseudo);
+        // A border without a width shows no color, and currentColor drags these along with the text.
+        if (/^border/.test(p) && px(s[p.replace('Color', 'Width')]) === 0) continue;
         if (/^(border|textDecorationColor|stroke|fill)/.test(p) && was.color === was[p] && rec.color === rec[p]) continue;
-        changed[`${key}.${p}`] = `${was[p]} → ${rec[p]}`;
-        // A color inherited from the control fades with the control.
-        if (key !== '0' && p === 'color' && changed['0.color']) continue;
+        const [from, to] = /color$|^fill$|^stroke$/i.test(p) ? [hex(was[p]), hex(rec[p])] : [was[p], rec[p]];
+        if (from === to) continue;
+        changed[`${key}.${p}`] = `${from} → ${to}`;
+        // An inherited color fades with the element it comes from.
+        if (p === 'color' && (pseudo ? now[key.replace(pseudo, '')].color : key !== '0' && getComputedStyle(node.parentElement).color) === rec[p]) continue;
         if (/color|opacity|transform|scale|translate|shadow/i.test(p)) {
-          const s = getComputedStyle(nodes[Number.parseInt(key, 10)], key.includes('::') ? key.slice(key.indexOf('::')) : null);
-          const names = s.transitionProperty.split(', ');
           const times = s.transitionDuration.split(', ').map(Number.parseFloat);
           const css = p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-          const fades = names.some((n, k) => (n === 'all' || n === css) && times[k % times.length] > 0);
-          instant = instant === true || instant === null ? !fades : instant;
+          const covers = ['all', css, css.replace(/-(top|bottom)/, ''), css.split('-')[0]];
+          if (s.transitionProperty.split(', ').some((n, k) => covers.includes(n) && times[k % times.length] > 0)) fades = true;
+          else instant[`${key}.${p}`] = changed[`${key}.${p}`];
         }
       }
     }
@@ -397,6 +396,10 @@ function library(quiet) {
       if (Math.abs(is[0] - was[0]) > 0.5 || Math.abs(is[1] - was[1]) > 0.5) moved.push({ node, text: `${name(node)} by ${round(is[0] - was[0])}, ${round(is[1] - was[1])}px` });
     }
     movers = moved;
+    // A lift of a few pixels is a style; more than that runs away from the pointer.
+    const middle = ([x, y, w, h]) => [x + w / 2, y + h / 2];
+    const [was, is] = [middle(before.own), middle(boxOf(el))];
+    const jump = round(Math.hypot(is[0] - was[0], is[1] - was[1]));
     const revealed = nodes.filter((n, k) => n.matches(CONTROL) && now[k]?.shown && before.look[k]?.shown === false).length;
     const s = getComputedStyle(el);
     const box = el.getBoundingClientRect();
@@ -414,6 +417,7 @@ function library(quiet) {
     return {
       kind,
       all,
+      place,
       at: name(el),
       text: text(el).toLowerCase(),
       control: el.matches(CONTROL),
@@ -423,10 +427,12 @@ function library(quiet) {
       changed,
       answered: Object.keys(changed).length > 0 || around(el) !== before.around,
       instant,
+      fades,
+      jump,
       revealed,
       sides,
       style,
-      contrast: contrast(el),
+      texts: textsInView(el),
       partial: partialLink(el),
     };
   }
@@ -461,25 +467,17 @@ function library(quiet) {
     return hits && dead / hits > 0.2 ? Math.round((dead / hits) * 100) : null;
   }
 
-  async function focusRing(i) {
-    const el = items[i].el;
+  // Focuses the control, or with `on` false takes the focus away. The caret alone is not a ring.
+  async function focus(i, on) {
+    const { el } = items[i];
     if (!el.matches(`${CONTROL}, ${FIELD}`) || el.tabIndex < 0) return null;
-    const pick = () => {
-      const near = [el, el.parentElement, ...el.querySelectorAll('*')].slice(0, 20);
-      return near.flatMap((n) => [null, '::before', '::after'].map((q) => {
-        const s = getComputedStyle(n, q);
-        const ring = s.outlineStyle === 'none' || px(s.outlineWidth) === 0 ? '' : s.outline;
-        return [ring, ...FOCUS.map((p) => s[p])].join('|');
-      })).join('\n');
-    };
-    document.activeElement?.blur();
+    if (on) el.focus({ preventScroll: true, focusVisible: true });
+    else {
+      paint('* { caret-color: transparent !important; }');
+      document.activeElement?.blur();
+    }
     await settle(400);
-    const was = pick();
-    el.focus({ preventScroll: true, focusVisible: true });
-    await settle(400);
-    const same = document.activeElement === el && pick() === was;
-    el.blur();
-    return same ? name(el) : null;
+    return !on || document.activeElement === el ? name(el) : null;
   }
 
   function still() {
@@ -549,7 +547,7 @@ function library(quiet) {
     return out;
   }
 
-  return { collect, enableHover, aim, frameOf, left, rest, hovered, focusRing, still, inventory, imageContrast, hideText, settle, pageContrast: () => contrast(rootEl), scrollTo: (y) => window.scrollTo({ top: y, behavior: 'instant' }), pageHeight: () => document.documentElement.scrollHeight };
+  return { collect, enableHover, aim, frameOf, left, rest, hovered, focus, still, inventory, hardToRead, looksSame, paint, settle, textsInView: () => textsInView(rootEl), scrollTo: (y) => window.scrollTo({ top: y, behavior: 'instant' }), pageHeight: () => document.documentElement.scrollHeight };
 }
 
 function findBrowser() {
@@ -573,7 +571,12 @@ async function launch() {
   profile = mkdtempSync(join(tmpdir(), 'details-'));
   // Headless Chrome reports a device without a mouse, and `@media (hover: hover)` never applies.
   const mouse = '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
-  browser = spawn(findBrowser(), ['--headless=new', '--no-sandbox', '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', '--remote-debugging-port=0', `--user-data-dir=${profile}`, mouse, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const flags = ['--headless=new', '--no-first-run', '--hide-scrollbars', '--remote-debugging-port=0', `--user-data-dir=${profile}`, mouse];
+  // Chromium does not start for root with its sandbox on.
+  if (process.getuid?.() === 0) flags.push('--no-sandbox');
+  // Without this a page on disk hides the rules of its own stylesheet files.
+  if (options.url.startsWith('file:')) flags.push('--allow-file-access-from-files');
+  browser = spawn(findBrowser(), [...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   return new Promise((resolve, reject) => {
     let log = '';
     browser.stderr.on('data', (d) => {
@@ -588,8 +591,8 @@ async function launch() {
 async function connect(port, wanted) {
   const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const pages = list.filter((t) => t.type === 'page' && !t.url.startsWith('devtools:'));
-  const target = pages.find((t) => wanted && t.url.startsWith(wanted)) || pages[0];
-  if (!target) throw new Error('The browser has no open page');
+  const target = wanted ? pages.find((t) => t.url.startsWith(wanted)) : pages[0];
+  if (!target) throw new Error(wanted ? `No open tab shows ${wanted}` : 'The browser has no open page');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
@@ -616,8 +619,11 @@ async function connect(port, wanted) {
 }
 
 async function measure(page, url, attached, sheet) {
+  // The script runs in a world of its own: the page shares the DOM with it, but cannot read its
+  // pictures, which may show frames from other sites.
+  let contextId;
   const run = async (expression) => {
-    const r = await page.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    const r = await page.send('Runtime.evaluate', { expression, contextId, awaitPromise: true, returnByValue: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
@@ -634,6 +640,8 @@ async function measure(page, url, attached, sheet) {
     await Promise.race([loaded, new Promise((r) => setTimeout(r, 20000))]);
     await run('document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 500)))');
   }
+  const { frameTree } = await page.send('Page.getFrameTree');
+  contextId = (await page.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id })).executionContextId;
   await run(`globalThis.__details = (${library})(${Boolean(options.private)}); 0`);
   const rewritten = await run('__details.enableHover()');
   // Load lazy images and play entrance effects before anything is measured.
@@ -650,34 +658,37 @@ async function measure(page, url, attached, sheet) {
   const inventory = await run('__details.inventory()');
   await run(`globalThis.geometryRoot = ${JSON.stringify(options.root || null)}; 0`);
   // A hovered row becomes a surface, so only what describes the fill itself is new there.
-  const measureShapes = async (only = /./) => (await run(GEOMETRY)).filter((f) => only.test(f.check)).map((f) => `${options.private ? f.at.replace(/ ".*$/, '') : f.at}: ${f.detail.replace(options.private ? / \(.*$/ : /$^/, '')}`.replace(/^: /, ''));
+  const tagsOnly = (path) => path.replace(/ ".*$/, '').split(' > ').map((part) => part.match(/^[\w-]+/)[0] + (part.match(/:nth-of-type\(\d+\)$/)?.[0] ?? '')).join(' > ');
+  const line = (f) => (options.private ? `${tagsOnly(f.at)}: ${f.detail.replace(/ \(.*$/, '')}` : `${f.at}: ${f.detail}`);
+  const measureShapes = async (only = /./) => (await run(GEOMETRY)).filter((f) => only.test(f.check)).map(line);
   const shapes = new Set(await measureShapes());
   const measured = new Set();
 
-  const readImages = async (texts) => {
+  const shot = async (clip) => (await page.send('Page.captureScreenshot', { format: 'png', clip })).data;
+  const hardToRead = async (texts) => {
     if (!texts.length) return [];
-    await run('__details.hideText(true)');
-    const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
-    await run('__details.hideText(false)');
-    return run(`__details.imageContrast(${JSON.stringify(data)}, ${JSON.stringify(texts)})`);
+    await run(`__details.paint('*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }')`);
+    const data = await shot();
+    await run(`__details.paint('')`);
+    return run(`__details.hardToRead(${JSON.stringify(data)}, ${JSON.stringify(texts)})`);
   };
   const unreadable = [];
   for (let y = 0; y < (attached ? 1 : Math.min(height, 20000)); y += options.height) {
     if (!attached) await run(`__details.scrollTo(${y}); __details.settle(300)`);
-    const c = await run('__details.pageContrast()');
-    unreadable.push(...c.bad, ...(await readImages(c.onImage)));
+    unreadable.push(...(await hardToRead(await run('__details.textsInView()'))));
   }
 
   const hovers = [];
   const pictures = [];
-  const shot = async (clip) => (await page.send('Page.captureScreenshot', { format: 'png', clip })).data;
   const noRing = [];
+  // Outside the window, since a control can sit in any corner of it.
+  const leave = () => move(-10, -10);
   const kinds = found.kinds;
   let missed = 0;
   await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16 });
   await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16 });
   for (let i = 0; i < found.count; i++) {
-    await move(0, 0);
+    await leave();
     await run(`__details.aim(${i}, true)`);
     await run(`__details.rest(${i})`);
     const point = await run(`__details.aim(${i})`);
@@ -694,21 +705,25 @@ async function measure(page, url, attached, sheet) {
       for (const f of await measureShapes(/padding|radius/)) if (!shapes.has(f)) shapes.add(`${f} (when hovered)`);
     }
     if (clip) pictures.push({ kind: h.kind, at: h.at, calm, hover: await shot(clip), width: clip.width });
-    h.contrast.bad.push(...(await readImages(h.contrast.onImage)));
+    h.unreadable = await hardToRead(h.texts);
     hovers.push(h);
-    // An open menu closes when the focus leaves it.
-    await move(0, 0);
+    await leave();
     h.moved = await run('__details.left()');
-    if (!attached) {
-      const ring = await run(`__details.focusRing(${i})`);
-      if (ring) noRing.push(ring);
+    // An open menu closes when the focus leaves it.
+    if (!attached && (await run(`__details.focus(${i}, false)`))) {
+      const frame = await run(`__details.frameOf(${i})`);
+      const without = await shot(frame);
+      const at = await run(`__details.focus(${i}, true)`);
+      if (at && (await run(`__details.looksSame(${JSON.stringify(without)}, ${JSON.stringify(await shot(frame))})`))) noRing.push(at);
+      await run(`__details.focus(${i}, false); __details.paint('')`);
     }
   }
-  if (sheet && !attached) await saveSheet(page, run, pictures, sheet);
+  if (sheet && !attached) await saveSheet(page, pictures, sheet);
   return { found, missed, rewritten, still, inventory, shapes: [...shapes], unreadable, hovers, noRing };
 }
 
-async function saveSheet(page, run, pictures, file) {
+async function saveSheet(page, pictures, file) {
+  const run = (expression) => page.send('Runtime.evaluate', { expression, awaitPromise: true });
   await page.send('Page.navigate', { url: 'about:blank' });
   await run('new Promise((r) => setTimeout(r, 200))');
   await run(`(async (pictures) => {
@@ -733,24 +748,31 @@ async function saveSheet(page, run, pictures, file) {
 }
 
 const findings = {};
-const add = (check, line) => (findings[check] ??= new Set()).add(line);
-const describe = (changed) => {
-  const own = Object.entries(changed).filter(([k]) => !k.endsWith('.shown'));
-  return own.slice(0, 3).map(([k, v]) => `${k.replace(/^0\./, '').replace(/^\d+(?=\.|::)/, 'inside')} ${v}`).join('; ') || 'nothing';
+// The same finding on many elements has one cause, so it is one line.
+const add = (check, at, detail = '', group = detail || at) => {
+  const lines = (findings[check] ??= {});
+  (lines[group] ??= { detail, at: new Set() }).at.add(at);
 };
+const some = (names) => `${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`;
+const linesOf = (check) => Object.values(findings[check]).map(({ detail, at }) => `${some([...at])}${detail && `: ${detail}`}`);
+const describe = (changed) => {
+  const lines = Object.entries(changed).slice(0, 3).map(([k, v]) => `${k.replace(/^0\./, '').replace(/^\d+(?=\.|::)/, 'inside')} ${v}`);
+  return lines.join('; ');
+};
+const unread = (c) => `${c.ratio}:1${c.share < 100 ? ` on average, unreadable over ${c.share}% of its box` : ''}, needs ${c.needs}:1`;
 
 function judge({ still, shapes, unreadable, hovers, noRing }) {
-  const eased = hovers.filter((h) => h.instant === false).length;
+  const eased = hovers.some((h) => h.fades);
   const kinds = {};
   for (const h of hovers) (kinds[h.kind] ??= []).push(h);
   for (const h of hovers) {
     const answers = Object.keys(h.changed).length > 0;
-    if (h.control && !h.answered && !h.current) add('Hover changes nothing', `${h.at} (cursor: ${h.cursor}, ${h.all} of this kind)`);
-    if (h.moved.length) add('Hover moves other elements', `${h.at}: ${h.moved.slice(0, 2).join('; ')}${h.moved.length > 2 ? ` and ${h.moved.length - 2} more` : ''}`);
-    if (h.instant && eased > 0) add('Hover changes at once while others fade', `${h.at}: ${describe(h.changed)}`);
-    if (h.partial && answers) add('Card reacts as a whole, but part of it opens nothing', `${h.at}: ${h.partial}% of it is not a link`);
-    if (h.sides && Math.abs(h.sides[0] - h.sides[1]) > 4) add('Hover fill sits closer to one side', `${h.at}: ${h.sides[0]}px left, ${h.sides[1]}px right`);
-    for (const c of h.contrast.bad) add('Text hard to read on hover', `${c.at}: ${c.ratio}:1${c.share ? ` on average, unreadable over ${c.share}% of its box` : ''}, needs ${c.needs}:1`);
+    if (h.control && !h.answered && !h.current) add('Hover changes nothing', h.at, `cursor: ${h.cursor}, ${h.all} of this kind on the page`, h.kind);
+    if (h.moved.length) add('Hover moves other elements', h.at, some(h.moved));
+    if (h.jump > 4) add('Hover moves the control itself', h.at, `by ${h.jump}px`);
+    if (eased && Object.keys(h.instant).length) add('Hover changes at once while others fade', h.at, describe(h.instant));
+    if (h.partial && answers) add('Card reacts as a whole, but part of it opens nothing', h.at, `${h.partial}% of it is not a link`);
+    if (h.sides && Math.abs(h.sides[0] - h.sides[1]) > 4) add('Hover fill sits closer to one side', h.at, `${h.sides[0]}px left, ${h.sides[1]}px right`);
   }
   for (const group of Object.values(kinds)) {
     const compare = (what, value, list = group) => {
@@ -765,15 +787,10 @@ function judge({ still, shapes, unreadable, hovers, noRing }) {
       compare('own change on hover', (h) => Object.keys(h.changed).filter((k) => /^0(\.|::)/.test(k) && !k.endsWith('.size')).map((k) => k.slice(2)).sort().join(', ') || 'none', idle);
     }
   }
-  const onHover = findings['Text hard to read on hover'];
   const worst = new Map();
   for (const c of unreadable) if (!(worst.get(c.at)?.ratio <= c.ratio)) worst.set(c.at, c);
-  for (const c of worst.values()) {
-    const line = `${c.at}: ${c.ratio}:1${c.share ? ` on average, unreadable over ${c.share}% of its box` : ''}, needs ${c.needs}:1`;
-    add('Text hard to read', line);
-    onHover?.delete(line);
-  }
-  if (onHover?.size === 0) delete findings['Text hard to read on hover'];
+  for (const c of worst.values()) add('Text hard to read', c.at, unread(c));
+  for (const c of hovers.flatMap((h) => h.unreadable)) if (!worst.has(c.at) || c.ratio < worst.get(c.at).ratio) add('Text hard to read on hover', c.at, unread(c));
   for (const at of noRing) add('Keyboard focus is invisible', at);
   const types = Object.entries(still.type).sort((a, b) => b[1].count - a[1].count);
   const sizes = {};
@@ -814,17 +831,26 @@ function compareWith(ref, now) {
     }
   }
   // Class names may differ between the two pages, so hover is compared by what changes on the
-  // same text, and by nothing deeper.
-  const effect = (h) => [...new Set(Object.keys(h.changed).map((k) => k.replace(/^\d+(::\w+)?\./, '')).filter((k) => !/^(size|shown|added)$/.test(k)))].sort().join(', ') || 'nothing';
-  const hoverOf = new Map(ref.hovers.filter((h) => h.text).map((h) => [`${h.control} ${h.text}`, h]));
-  for (const h of now.hovers) {
-    const o = hoverOf.get(`${h.control} ${h.text}`);
+  // same text, and by nothing deeper. Several controls with one text pair up in page order.
+  const effect = (h) => [...new Set(Object.entries(h.changed).filter(([k]) => !/\.(size|shown|added)$/.test(k)).map(([k, v]) => `${k.replace(/^\d+(::\w+)?\./, '')} to ${v.split(' → ')[1]}`))].sort().join(', ') || 'nothing';
+  const byText = (hovers) => {
+    const seen = {};
+    return new Map(hovers.filter((h) => h.text).sort((a, b) => a.place - b.place).map((h) => {
+      const key = `${h.control} ${h.text}`;
+      seen[key] = (seen[key] || 0) + 1;
+      return [`${key}#${seen[key]}`, h];
+    }));
+  };
+  const hoverOf = byText(ref.hovers);
+  for (const [key, h] of byText(now.hovers)) {
+    const o = hoverOf.get(key);
     if (o && effect(o) !== effect(h)) note(`hover changes ${effect(o)} → ${effect(h)}`, h.at);
   }
   // The same difference on many texts is one cause, so it is one line.
   const rows = Object.entries(groups).sort((x, y) => y[1].length - x[1].length).map(([what, at]) => `${what}: ${at.length > 2 ? `${at.length} times, such as ` : ''}${at.slice(0, 2).join(', ')}`);
   const missing = ref.inventory.filter((r) => !mine.has(r.key)).map((r) => r.at);
-  return { rows, missing, matched: now.inventory.filter((r) => theirs.has(r.key)).length };
+  const extra = now.inventory.filter((r) => !theirs.has(r.key)).map((r) => r.at);
+  return { rows, missing, extra, matched: now.inventory.filter((r) => theirs.has(r.key)).length };
 }
 
 const print = (title, lines, cap = 20) => {
@@ -850,13 +876,14 @@ try {
   if (now.found.unread) console.log(`${now.found.unread} stylesheets from another origin could not be read for hover rules; controls are still hovered.`);
   if (now.rewritten) console.log('This browser reports no mouse, so its `@media (hover: hover)` rules were switched on for the check. Restart it with the mouse flag before you take hover screenshots.');
   if (options.cdp) console.log('Keyboard focus was not checked in an attached browser.');
-  for (const [check, lines] of Object.entries(findings)) print(check, [...lines]);
+  for (const check of Object.keys(findings)) print(check, linesOf(check));
   if (!Object.keys(findings).length) console.log('\nNo findings.');
   print('Text styles in use', types.map(([key, t]) => `${key}: ${t.count}, such as ${t.sample}`), 16);
   if (ref) {
-    const { rows, missing, matched } = compareWith(ref, now);
+    const { rows, missing, extra, matched } = compareWith(ref, now);
     print(`Differences from the reference, as reference → this page (${matched} of ${ref.inventory.length} texts matched)`, rows, 80);
     if (missing.length) print('In the reference, not here', missing, 30);
+    if (extra.length) print('Here, not in the reference', extra, 30);
   }
 } catch (error) {
   console.error(error.message);
@@ -864,9 +891,11 @@ try {
 } finally {
   if (browser) {
     browser.removeAllListeners('exit');
-    const gone = new Promise((r) => browser.once('exit', r));
-    browser.kill('SIGKILL');
-    await gone;
+    if (browser.exitCode === null && browser.signalCode === null) {
+      const gone = new Promise((r) => browser.once('exit', r));
+      browser.kill('SIGKILL');
+      await gone;
+    }
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   }
 }

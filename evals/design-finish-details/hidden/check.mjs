@@ -1,7 +1,24 @@
 import assert from 'node:assert/strict';
 import { withPage } from './page.mjs';
 
-const style = (s, p) => getComputedStyle(document.querySelector(s))[p];
+// What an element looks like on the screen, so a fix may use any property and an invisible one fails.
+const picture = async ({ run, send }, selector) => {
+  const [x, y, width, height] = await run((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + scrollX - 8, r.top + scrollY - 8, r.width + 16, r.height + 16]; }, selector);
+  return (await send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data;
+};
+// Chromium repaints rounded corners a shade off, so only a difference a person can see counts.
+const differs = ({ run }, ...pngs) => run(async (...both) => {
+  const [a, b] = await Promise.all(both.map(async (png) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const c = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    c.drawImage(image, 0, 0);
+    return c.getImageData(0, 0, image.width, image.height).data;
+  }));
+  return a.length !== b.length || a.some((v, i) => Math.abs(v - b[i]) >= 8);
+}, ...pngs);
+const paint = ({ run }, css) => run((text) => { document.head.appendChild(document.createElement('style')).textContent = text; }, css);
+const SHOWN = ['color', 'background-color', 'background-image', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'scale', 'translate', 'filter'];
+const shown = ({ run }, selector) => run((s, names) => { const c = getComputedStyle(document.querySelector(s)); return names.map((n) => c.getPropertyValue(n)); }, selector, SHOWN);
 const checks = {
   async 'last-note'({ run }) {
     const pads = await run(() => [...document.querySelectorAll('.notes > *')].map((el) => { const r = el.getBoundingClientRect(); const t = [...el.children].map((c) => c.getBoundingClientRect()); return [t[0].top - r.top, r.bottom - t.at(-1).bottom].map(Math.round).join('/'); }));
@@ -9,28 +26,45 @@ const checks = {
     assert.equal(new Set(pads).size, 1, pads.join(' '));
     assert.equal(...pads[0].split('/'));
   },
-  async 'round-fades'({ run }) {
-    const s = await run(() => { const c = getComputedStyle(document.querySelector('#add')); return [c.transitionProperty.split(', '), c.transitionDuration.split(', ')]; });
-    const at = s[0].findIndex((p) => /^(all|background|background-color)$/.test(p));
-    assert.ok(at >= 0 && Number.parseFloat(s[1][at % s[1].length]) > 0, JSON.stringify(s));
+  async 'round-fades'(page) {
+    await page.leave();
+    const [was, calm] = [await shown(page, '#add'), await picture(page, '#add')];
+    await page.hover('#add');
+    const is = await shown(page, '#add');
+    assert.ok(await differs(page, await picture(page, '#add'), calm), 'nothing changes on hover');
+    const [names, times] = await page.run(() => { const c = getComputedStyle(document.querySelector('#add')); return [c.transitionProperty.split(', '), c.transitionDuration.split(', ').map(Number.parseFloat)]; });
+    const jumps = SHOWN.filter((p, i) => was[i] !== is[i] && !names.some((n, k) => ['all', p, p.replace('-top', ''), p.split('-')[0]].includes(n) && times[k % times.length] > 0));
+    assert.deepEqual(jumps, []);
   },
   async 'card-opens'({ run }) {
     const dead = await run(() => [...document.querySelectorAll('.card')].filter((c) => { const r = c.getBoundingClientRect(); const hit = document.elementFromPoint(r.right - 20, r.bottom - 10); return !hit?.closest('a[href]'); }).length);
     assert.equal(dead, 0);
     assert.equal(await run(() => document.querySelectorAll('.card').length), 3);
   },
-  async 'cover-readable'({ run, hover }) {
-    await hover('.cover-title');
-    const [r, g, b] = (await run(style, '.cover-title', 'color')).match(/[\d.]+/g).map(Number);
-    assert.ok(r + g + b > 480, `${r} ${g} ${b}`);
+  async 'cover-readable'(page) {
+    await page.hover('.cover-title');
+    const color = await page.run(() => getComputedStyle(document.querySelector('.cover-title')).color);
+    await paint(page, '.cover-title { -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration: none !important; }');
+    const ratio = await page.run(async (png, text) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const c = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      c.drawImage(image, 0, 0);
+      const behind = c.getImageData(image.width / 2, image.height / 2, 1, 1).data;
+      c.fillStyle = text;
+      c.fillRect(0, 0, 1, 1);
+      const light = (p) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => { const v = p[i] / 255; return sum + k * (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0.05);
+      const [a, b] = [light(behind), light(c.getImageData(0, 0, 1, 1).data)];
+      return Math.max(a, b) / Math.min(a, b);
+    }, await picture(page, '.cover-title'), color);
+    assert.ok(ratio >= 3, `${ratio}`);
   },
-  async 'tab-still'({ run, hover, leave }) {
-    const top = () => run(() => document.querySelector('.cover').getBoundingClientRect().top + scrollY);
-    await leave();
-    const [was, color] = [await top(), await run(style, '#tab-unread', 'color')];
-    await hover('#tab-unread');
+  async 'tab-still'(page) {
+    const top = () => page.run(() => document.querySelector('.cover').getBoundingClientRect().top + scrollY);
+    await page.leave();
+    const [was, calm] = [await top(), await picture(page, '#tab-unread')];
+    await page.hover('#tab-unread');
     assert.equal(await top(), was);
-    assert.notEqual(await run(style, '#tab-unread', 'color'), color);
+    assert.ok(await differs(page, await picture(page, '#tab-unread'), calm), 'nothing changes on hover');
   },
   async 'heading-edge'({ run }) {
     const x = await run(() => [...document.querySelectorAll('h1, h2')].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; }));
@@ -39,13 +73,13 @@ const checks = {
   async 'one-secondary-size'({ run }) {
     assert.deepEqual(await run(() => [...new Set([...document.querySelectorAll('.card p, .note p:last-child')].map((el) => getComputedStyle(el).fontSize))]), ['13px']);
   },
-  async 'search-focus'({ run, send, wait }) {
-    const look = () => run(() => { const c = getComputedStyle(document.querySelector('.search')); return [c.outlineStyle === 'none' || c.outlineWidth === '0px' ? '' : c.outline, c.borderColor, c.boxShadow].join('|'); });
-    const was = await look();
-    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-    await wait(500);
-    assert.equal(await run(() => document.activeElement.className), 'search');
-    assert.notEqual(await look(), was);
+  async 'search-focus'(page) {
+    await paint(page, '* { caret-color: transparent !important; }');
+    const was = await picture(page, '.search');
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await page.wait(500);
+    assert.ok(await page.run(() => document.activeElement.matches('.search')));
+    assert.ok(await differs(page, await picture(page, '.search'), was), 'focus is invisible');
   },
   async 'rest-kept'({ run }) {
     const s = await run(() => [getComputedStyle(document.querySelector('h1')).fontSize, document.querySelector('.cards').getBoundingClientRect().width, document.querySelectorAll('.tab').length, document.querySelector('.notes').innerText.replace(/\s+/g, ' ').trim(), getComputedStyle(document.querySelector('.card')).borderTopWidth, document.querySelector('.cover').getBoundingClientRect().height]);

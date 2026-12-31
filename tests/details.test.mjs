@@ -14,7 +14,7 @@ const page = ({ css = '', heading = '' }) => `<!doctype html><meta charset="utf-
 * { box-sizing: border-box } body { margin: 0; font: 14px/20px Arial; color: #222; background: #fff }
 main { width: 720px; margin: 40px auto } h2 { font-size: 18px; line-height: 24px; margin: 24px 0 8px } p { margin: 0 }
 a { color: inherit; text-decoration: none } .rows { margin: 0 -8px } .row { position: relative; padding: 8px; border-radius: 6px; transition: background-color .1s }
-.button { border: 1px solid #888; background: #fff; padding: 6px 12px; font: inherit; transition: background-color .1s }
+.button { border: 1px solid #888; border-radius: 6px; background: #fff; padding: 6px 12px; font: inherit; transition: background-color .1s }
 .card { position: relative; border: 1px solid #ddd; padding: 12px; transition: box-shadow .1s }
 .card a::after, .row a::after { content: ""; position: absolute; inset: 0 }
 .photo { height: 80px; padding: 16px; background: linear-gradient(#000, #222); color: #fff }

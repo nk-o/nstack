@@ -49,9 +49,8 @@ callers first, then take the short path when all of these hold:
 
 Name the search in the sentence that names the workflow. Then write the requirements and their
 evidence in that message, and skip the plan, the worst cases, and the must-not-change table. Of
-[references/checks.md](references/checks.md), run steps 1 and 2, the evidence on the real surface, one
-reviewer, and the sign-off. A bug still gets its check that fails first. A change of text alone on a
-screen is checked with your own capture; any other change to a screen gets step 4's first check.
+[references/checks.md](references/checks.md), run steps 1 and 2, the evidence on the real surface, step 4
+when a screen changes, one reviewer, and the sign-off. A bug still gets its check that fails first.
 
 When a condition stops holding, or the review confirms a defect outside the lines you changed, go
 back to step 2 and take the full path.
