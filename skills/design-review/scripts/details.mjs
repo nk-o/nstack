@@ -16,7 +16,7 @@ const USAGE = `node details.mjs <url> [options]
   --dark              prefer the dark theme
   --save <file>       save the measurements, for a later --ref
   --ref <url|file>    list differences from this page or saved file, matched by text
-  --sheet <png>       save one picture with every kind of control at rest and hovered, at 2x
+  --sheet <png>       save one picture with up to 24 kinds of control at rest and hovered, at 2x
   --private           print no text, id, or class from the page, for pages with people's records
   --cdp <port|ws-url> use the open tab of a running browser (signed in, menu open); <url> picks the tab
   --max <n>           controls to hover, default 40`;
@@ -158,7 +158,8 @@ function library(quiet) {
     for (const el of inOrder) {
       if (!visible(el) || el === document.body || el.closest('[disabled], [aria-disabled="true"], [inert]')) continue;
       const cls = [...el.classList].filter((c) => !/(^|[-_])(active|selected|current|open|first|last|hover|focus)$/i.test(c)).sort().join('.');
-      const own = `${el.tagName.toLowerCase()}${el.getAttribute('role') ? `[${el.getAttribute('role')}]` : ''}${cls ? `.${cls}` : ''}`;
+      const box = el.matches('input') && /^(checkbox|radio|range|color|file|image|submit|reset|button)$/.test(el.type) ? `[${el.type}]` : '';
+      const own = `${el.tagName.toLowerCase()}${box}${el.getAttribute('role') ? `[${el.getAttribute('role')}]` : ''}${cls ? `.${cls}` : ''}`;
       const p = el.parentElement;
       const key = cls ? own : `${p.tagName.toLowerCase()}${p.classList.length ? `.${[...p.classList].sort().join('.')}` : ''} > ${own}`;
       if (!kinds.has(key)) kinds.set(key, []);
@@ -256,22 +257,46 @@ function library(quiet) {
   const needs = (s) => (px(s.fontSize) >= 24 || (px(s.fontSize) >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5);
 
   // The texts a person can see in the window now, with the color their letters are painted in.
+  const read = new Set();
   function textsInView(el) {
     return textNodes(el).flatMap((t) => {
+      if (t.el.closest('[disabled], [aria-disabled="true"], [aria-hidden="true"]')) {
+        read.add(t.el);
+        return [];
+      }
       const s = getComputedStyle(t.el);
-      const { left, top, right, bottom, width, height } = t.box;
-      const color = rgba(s.webkitTextFillColor);
-      if (color[3] < 0.1 || t.el.closest('[disabled], [aria-disabled="true"], [aria-hidden="true"]')) return [];
-      if (top < 0 || left < 0 || bottom > innerHeight || right > innerWidth) return [];
-      const stack = document.elementsFromPoint(left + width / 2, top + height / 2);
+      const chain = ancestors(t.el);
+      let color = rgba(s.webkitTextFillColor);
+      if (color[3] < 0.1) return [];
+      // Only the part that no ancestor cuts off, such as a text that ends in an ellipsis.
+      let { left, top, right, bottom } = t.box;
+      for (const n of chain) {
+        if (n === document.body || n === document.documentElement || getComputedStyle(n).overflowX === 'visible') continue;
+        const r = n.getBoundingClientRect();
+        [left, top, right, bottom] = [Math.max(left, r.left), Math.max(top, r.top), Math.min(right, r.right), Math.min(bottom, r.bottom)];
+      }
+      if (right - left < 2 || bottom - top < 2 || top < 0 || left < 0 || bottom > innerHeight || right > innerWidth) return [];
+      const stack = document.elementsFromPoint((left + right) / 2, (top + bottom) / 2);
       const at = stack.indexOf(t.el);
       if (at < 0 && s.pointerEvents !== 'none') return [];
       const covers = (n) => !t.el.contains(n) && (/^(IMG|VIDEO|CANVAS)$/.test(n.tagName) || rgba(getComputedStyle(n).backgroundColor)[3] > 0.2);
       if (stack.slice(0, Math.max(at, 0)).some(covers)) return [];
-      color[3] *= ancestors(t.el).reduce((all, n) => all * Number(getComputedStyle(n).opacity), 1);
-      return [{ at: name(t.el), color, needs: needs(s), box: [left, top, width, height].map(round) }];
+      read.add(t.el);
+      const opacity = (n) => Number(getComputedStyle(n).opacity);
+      const fill = (n) => rgba(getComputedStyle(n).backgroundColor);
+      color[3] *= chain.reduce((all, n) => all * opacity(n), 1);
+      // A faded button fades its letters with its fill, so they blend with what lies under the button.
+      const group = chain.findLastIndex((n) => opacity(n) < 1);
+      if (chain.slice(0, group + 1).some((n) => fill(n)[3] > 0)) color = over(color, chain.slice(group + 1).map(fill).find((c) => c[3] > 0.99) ?? [255, 255, 255, 1]);
+      return [{ at: name(t.el), color, needs: needs(s), box: [left, top, right - left, bottom - top].map(round) }];
     });
   }
+
+  // What the report has to name as unchecked.
+  const unchecked = () => ({
+    texts: textNodes(rootEl).filter((t) => !read.has(t.el)).length,
+    parts: [...rootEl.querySelectorAll('*')].filter((n) => (n.shadowRoot || n.matches('iframe')) && visible(n)).length,
+  });
 
   async function decode(png) {
     const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
@@ -281,10 +306,13 @@ function library(quiet) {
     return c;
   }
 
-  // Chromium repaints rounded corners a shade off, so only a difference a person can see counts.
+  // Chromium repaints rounded corners a shade off, and nobody sees a white field turn #f7f7f7, so only
+  // a clear change of more than a speck counts.
   async function looksSame(...pngs) {
     const [a, b] = (await Promise.all(pngs.map(decode))).map((c) => c.getImageData(0, 0, c.canvas.width, c.canvas.height).data);
-    return a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 8);
+    let pixels = 0;
+    for (let i = 0; i < a.length; i += 4) if ([0, 1, 2].some((k) => Math.abs(a[i + k] - b[i + k]) >= 24)) pixels++;
+    return a.length === b.length && pixels < 12;
   }
 
   // Compares each text with a picture of the window taken without the letters, so an image, a
@@ -340,8 +368,8 @@ function library(quiet) {
     await frame();
   }
 
-  // A link in a row or a card has its feedback when the row or the card answers.
-  const around = (el) => ancestors(el.parentElement).slice(0, 6).map((n) => [null, '::before', '::after'].map((q) => PROPS.map((p) => getComputedStyle(n, q)[p]).join('|')).join('\n')).join('\n');
+  // A link in a row or a card has its feedback when the row, the card, or something beside it answers.
+  const around = (el) => [...ancestors(el.parentElement).slice(0, 6), ...[...el.parentElement.querySelectorAll('*')].slice(0, 80)].map((n) => [null, '::before', '::after'].map((q) => PROPS.map((p) => getComputedStyle(n, q)[p]).join('|')).join('\n')).join('\n');
 
   let before;
   let movers = [];
@@ -349,7 +377,7 @@ function library(quiet) {
     await settle(600);
     const { el } = items[i];
     const all = [...document.body.querySelectorAll('*')].slice(0, 4000).filter(visible);
-    before = { look: look(el, PROPS), around: around(el), own: boxOf(el), boxes: new Map(all.map((n) => [n, boxOf(n)])) };
+    before = { look: look(el, PROPS), around: around(el), outer: getComputedStyle(el.parentElement).color, own: boxOf(el), boxes: new Map(all.map((n) => [n, boxOf(n)])) };
   }
 
   async function hovered(i) {
@@ -379,12 +407,12 @@ function library(quiet) {
         if (from === to) continue;
         changed[`${key}.${p}`] = `${from} → ${to}`;
         // An inherited color fades with the element it comes from.
-        if (p === 'color' && (pseudo ? now[key.replace(pseudo, '')].color : key !== '0' && getComputedStyle(node.parentElement).color) === rec[p]) continue;
+        if (p === 'color' && getComputedStyle(pseudo ? node : node.parentElement).color === rec[p] && (key !== '0' || before.outer !== rec[p])) continue;
         if (/color|opacity|transform|scale|translate|shadow/i.test(p)) {
           const times = s.transitionDuration.split(', ').map(Number.parseFloat);
           const css = p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-          const covers = ['all', css, css.replace(/-(top|bottom)/, ''), css.split('-')[0]];
-          if (s.transitionProperty.split(', ').some((n, k) => covers.includes(n) && times[k % times.length] > 0)) fades = true;
+          const covers = ['all', css.replace(/-(top|bottom)/, ''), ...css.split('-').map((_, k, words) => words.slice(0, k + 1).join('-'))];
+          if (s.animationName !== 'none' || s.transitionProperty.split(', ').some((n, k) => covers.includes(n) && times[k % times.length] > 0)) fades = true;
           else instant[`${key}.${p}`] = changed[`${key}.${p}`];
         }
       }
@@ -399,7 +427,7 @@ function library(quiet) {
     // A lift of a few pixels is a style; more than that runs away from the pointer.
     const middle = ([x, y, w, h]) => [x + w / 2, y + h / 2];
     const [was, is] = [middle(before.own), middle(boxOf(el))];
-    const jump = round(Math.hypot(is[0] - was[0], is[1] - was[1]));
+    before.jump = round(Math.hypot(is[0] - was[0], is[1] - was[1]));
     const revealed = nodes.filter((n, k) => n.matches(CONTROL) && now[k]?.shown && before.look[k]?.shown === false).length;
     const s = getComputedStyle(el);
     const box = el.getBoundingClientRect();
@@ -428,7 +456,6 @@ function library(quiet) {
       answered: Object.keys(changed).length > 0 || around(el) !== before.around,
       instant,
       fades,
-      jump,
       revealed,
       sides,
       style,
@@ -438,13 +465,13 @@ function library(quiet) {
   }
 
   // What moved because of the pointer comes back when it leaves; an animation of its own does not.
-  async function left() {
+  async function left(i) {
     await settle(600);
-    return movers.filter(({ node }) => {
-      const was = before.boxes.get(node);
+    const back = (node, was) => {
       const is = boxOf(node);
       return Math.abs(is[0] - was[0]) <= 0.5 && Math.abs(is[1] - was[1]) <= 0.5;
-    }).map((m) => m.text);
+    };
+    return { moved: movers.filter(({ node }) => back(node, before.boxes.get(node))).map((m) => m.text), jump: back(items[i].el, before.own) ? before.jump : 0 };
   }
 
   // A card that answers the pointer as a whole while only a part of it opens the page.
@@ -467,17 +494,30 @@ function library(quiet) {
     return hits && dead / hits > 0.2 ? Math.round((dead / hits) * 100) : null;
   }
 
-  // Focuses the control, or with `on` false takes the focus away. The caret alone is not a ring.
+  // Focuses the control, or with `on` false takes the focus away. The caret alone is not a ring, and
+  // a spinner beside the control is not one either.
+  const frozen = [];
   async function focus(i, on) {
     const { el } = items[i];
-    if (!el.matches(`${CONTROL}, ${FIELD}`) || el.tabIndex < 0) return null;
+    if (!el.matches(`${CONTROL}, ${FIELD}`) || el.tabIndex < 0 || !aim(i)) return null;
     if (on) el.focus({ preventScroll: true, focusVisible: true });
     else {
       paint('* { caret-color: transparent !important; }');
       document.activeElement?.blur();
+      for (const a of document.getAnimations()) {
+        if (a.playState !== 'running' || Number.isFinite(a.effect?.getComputedTiming().endTime)) continue;
+        a.pause();
+        frozen.push(a);
+      }
     }
     await settle(400);
     return !on || document.activeElement === el ? name(el) : null;
+  }
+
+  function endFocus() {
+    document.activeElement?.blur();
+    paint('');
+    for (const a of frozen.splice(0)) a.play();
   }
 
   function still() {
@@ -547,7 +587,7 @@ function library(quiet) {
     return out;
   }
 
-  return { collect, enableHover, aim, frameOf, left, rest, hovered, focus, still, inventory, hardToRead, looksSame, paint, settle, textsInView: () => textsInView(rootEl), scrollTo: (y) => window.scrollTo({ top: y, behavior: 'instant' }), pageHeight: () => document.documentElement.scrollHeight };
+  return { collect, enableHover, aim, frameOf, left, rest, hovered, focus, endFocus, unchecked, still, inventory, hardToRead, looksSame, paint, settle, textsInView: () => textsInView(rootEl), scrollTo: (y) => window.scrollTo({ top: y, behavior: 'instant' }), pageHeight: () => document.documentElement.scrollHeight };
 }
 
 function findBrowser() {
@@ -560,14 +600,23 @@ function findBrowser() {
 
 let browser;
 let profile;
-for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => {
-    browser?.kill('SIGKILL');
-    if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-    process.exit(1);
-  });
+// The browser's helpers outlive it for a moment and write to the profile again, so the whole group
+// is killed and gone before the profile is deleted.
+async function cleanUp() {
+  browser?.removeAllListeners('exit');
+  for (let i = 0; browser?.pid && i < 100; i++) {
+    try {
+      process.kill(-browser.pid, 'SIGKILL');
+    } catch {
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => cleanUp().then(() => process.exit(1)));
 async function launch() {
+  const chromium = findBrowser();
   profile = mkdtempSync(join(tmpdir(), 'details-'));
   // Headless Chrome reports a device without a mouse, and `@media (hover: hover)` never applies.
   const mouse = '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
@@ -576,7 +625,7 @@ async function launch() {
   if (process.getuid?.() === 0) flags.push('--no-sandbox');
   // Without this a page on disk hides the rules of its own stylesheet files.
   if (options.url.startsWith('file:')) flags.push('--allow-file-access-from-files');
-  browser = spawn(findBrowser(), [...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  browser = spawn(chromium, [...flags, 'about:blank'], { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
   return new Promise((resolve, reject) => {
     let log = '';
     browser.stderr.on('data', (d) => {
@@ -584,6 +633,7 @@ async function launch() {
       const url = log.match(/ws:\/\/\S+/);
       if (url) resolve(new URL(url[0]).port);
     });
+    browser.on('error', reject);
     browser.on('exit', () => reject(new Error(`The browser stopped: ${log.slice(-300)}`)));
   });
 }
@@ -591,7 +641,8 @@ async function launch() {
 async function connect(port, wanted) {
   const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const pages = list.filter((t) => t.type === 'page' && !t.url.startsWith('devtools:'));
-  const target = wanted ? pages.find((t) => t.url.startsWith(wanted)) : pages[0];
+  const bare = (url) => url.replace(/[?#].*$/, '').replace(/\/$/, '');
+  const target = wanted ? pages.find((t) => t.url === wanted) || pages.find((t) => bare(t.url) === bare(wanted)) : pages[0];
   if (!target) throw new Error(wanted ? `No open tab shows ${wanted}` : 'The browser has no open page');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
@@ -615,6 +666,8 @@ async function connect(port, wanted) {
       waiting.set(++id, { resolve, reject });
       socket.send(JSON.stringify({ id, method, params }));
     });
+  // An open alert stops the page, and the script with it.
+  listeners['Page.javascriptDialogOpening'] = ({ type }) => send('Page.handleJavaScriptDialog', { accept: type === 'beforeunload' }).catch(() => {});
   return { send, once: (event) => new Promise((resolve) => (listeners[event] = resolve)), close: () => socket.close() };
 }
 
@@ -659,7 +712,7 @@ async function measure(page, url, attached, sheet) {
   await run(`globalThis.geometryRoot = ${JSON.stringify(options.root || null)}; 0`);
   // A hovered row becomes a surface, so only what describes the fill itself is new there.
   const tagsOnly = (path) => path.replace(/ ".*$/, '').split(' > ').map((part) => part.match(/^[\w-]+/)[0] + (part.match(/:nth-of-type\(\d+\)$/)?.[0] ?? '')).join(' > ');
-  const line = (f) => (options.private ? `${tagsOnly(f.at)}: ${f.detail.replace(/ \(.*$/, '')}` : `${f.at}: ${f.detail}`);
+  const line = (f) => (!f.at ? f.detail : options.private ? `${tagsOnly(f.at)}: ${f.detail.replace(/ \(.*$/, '')}` : `${f.at}: ${f.detail}`);
   const measureShapes = async (only = /./) => (await run(GEOMETRY)).filter((f) => only.test(f.check)).map(line);
   const shapes = new Set(await measureShapes());
   const measured = new Set();
@@ -673,7 +726,8 @@ async function measure(page, url, attached, sheet) {
     return run(`__details.hardToRead(${JSON.stringify(data)}, ${JSON.stringify(texts)})`);
   };
   const unreadable = [];
-  for (let y = 0; y < (attached ? 1 : Math.min(height, 20000)); y += options.height) {
+  // The steps overlap, so a text on the edge of one window is whole in the next.
+  for (let y = 0; y < (attached ? 1 : Math.min(height, 20000)); y += Math.max(options.height - 100, options.height / 2)) {
     if (!attached) await run(`__details.scrollTo(${y}); __details.settle(300)`);
     unreadable.push(...(await hardToRead(await run('__details.textsInView()'))));
   }
@@ -708,18 +762,20 @@ async function measure(page, url, attached, sheet) {
     h.unreadable = await hardToRead(h.texts);
     hovers.push(h);
     await leave();
-    h.moved = await run('__details.left()');
+    Object.assign(h, await run(`__details.left(${i})`));
     // An open menu closes when the focus leaves it.
     if (!attached && (await run(`__details.focus(${i}, false)`))) {
       const frame = await run(`__details.frameOf(${i})`);
       const without = await shot(frame);
       const at = await run(`__details.focus(${i}, true)`);
       if (at && (await run(`__details.looksSame(${JSON.stringify(without)}, ${JSON.stringify(await shot(frame))})`))) noRing.push(at);
-      await run(`__details.focus(${i}, false); __details.paint('')`);
+      await run('__details.endFocus()');
     }
   }
+  const unchecked = await run('__details.unchecked()');
+  unchecked.pictures = sheet ? new Set(hovers.map((h) => h.kind)).size - pictures.length : 0;
   if (sheet && !attached) await saveSheet(page, pictures, sheet);
-  return { found, missed, rewritten, still, inventory, shapes: [...shapes], unreadable, hovers, noRing };
+  return { found, missed, unchecked, rewritten, still, inventory, shapes: [...shapes], unreadable, hovers, noRing };
 }
 
 async function saveSheet(page, pictures, file) {
@@ -753,7 +809,13 @@ const add = (check, at, detail = '', group = detail || at) => {
   const lines = (findings[check] ??= {});
   (lines[group] ??= { detail, at: new Set() }).at.add(at);
 };
-const some = (names) => `${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`;
+// Names three, and one of each other selector, since those can be a defect of their own.
+const some = (names, most = 8) => {
+  const selector = (n) => n.replace(/ ".*$/, '');
+  const shown = names.slice(0, 3);
+  for (const n of names) if (shown.length < most && !shown.some((s) => selector(s) === selector(n))) shown.push(n);
+  return `${shown.join(', ')}${names.length > shown.length ? ` and ${names.length - shown.length} more` : ''}`;
+};
 const linesOf = (check) => Object.values(findings[check]).map(({ detail, at }) => `${some([...at])}${detail && `: ${detail}`}`);
 const describe = (changed) => {
   const lines = Object.entries(changed).slice(0, 3).map(([k, v]) => `${k.replace(/^0\./, '').replace(/^\d+(?=\.|::)/, 'inside')} ${v}`);
@@ -768,7 +830,7 @@ function judge({ still, shapes, unreadable, hovers, noRing }) {
   for (const h of hovers) {
     const answers = Object.keys(h.changed).length > 0;
     if (h.control && !h.answered && !h.current) add('Hover changes nothing', h.at, `cursor: ${h.cursor}, ${h.all} of this kind on the page`, h.kind);
-    if (h.moved.length) add('Hover moves other elements', h.at, some(h.moved));
+    if (h.moved.length) add('Hover moves other elements', h.at, some(h.moved, 3));
     if (h.jump > 4) add('Hover moves the control itself', h.at, `by ${h.jump}px`);
     if (eased && Object.keys(h.instant).length) add('Hover changes at once while others fade', h.at, describe(h.instant));
     if (h.partial && answers) add('Card reacts as a whole, but part of it opens nothing', h.at, `${h.partial}% of it is not a link`);
@@ -874,6 +936,9 @@ try {
   if (now.found.left) console.log(`Not hovered: ${now.found.left} more. Raise --max or narrow --root.`);
   if (now.missed) console.log(`Not reached by the pointer: ${now.missed}, covered or outside the window.`);
   if (now.found.unread) console.log(`${now.found.unread} stylesheets from another origin could not be read for hover rules; controls are still hovered.`);
+  if (now.unchecked.texts) console.log(`Contrast not checked for ${now.unchecked.texts} texts: outside the window, covered, further down a scroll area, or cut out of a gradient.`);
+  if (now.unchecked.parts) console.log(`Not checked: the inside of ${now.unchecked.parts} iframes or shadow roots.`);
+  if (now.unchecked.pictures) console.log(`Not on the sheet: ${now.unchecked.pictures} more kinds. Narrow --root.`);
   if (now.rewritten) console.log('This browser reports no mouse, so its `@media (hover: hover)` rules were switched on for the check. Restart it with the mouse flag before you take hover screenshots.');
   if (options.cdp) console.log('Keyboard focus was not checked in an attached browser.');
   for (const check of Object.keys(findings)) print(check, linesOf(check));
@@ -889,14 +954,6 @@ try {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  if (browser) {
-    browser.removeAllListeners('exit');
-    if (browser.exitCode === null && browser.signalCode === null) {
-      const gone = new Promise((r) => browser.once('exit', r));
-      browser.kill('SIGKILL');
-      await gone;
-    }
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-  }
+  await cleanUp();
 }
 process.exit();

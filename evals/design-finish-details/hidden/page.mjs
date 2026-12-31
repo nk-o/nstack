@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 const chrome = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
 
 export async function withPage(file, check) {
+  if (!chrome) throw new Error('No Chromium for the graders. Set CHROME_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'eval-page-'));
   const child = spawn(chrome, ['--headless=new', '--no-sandbox', '--window-size=1280,1400', '--allow-file-access-from-files', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   try {

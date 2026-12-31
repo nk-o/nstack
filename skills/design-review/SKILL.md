@@ -42,7 +42,8 @@ node <this skill's directory>/scripts/details.mjs <url> --root <selector> --shee
 ```
 
 It moves a real pointer over the controls and lists what is missing, uneven, or unreadable, and
-saves a sheet with every kind of control at rest and hovered at 2x. Do not test hover by hand in a
+saves a sheet with the kinds of control at rest and hovered at 2x. Its first lines name what it did not
+check: check that yourself, or name it as unverified. Do not test hover by hand in a
 headless browser without checking `matchMedia('(hover: hover)')` first: most, `agent-browser` among
 them, report no mouse. Rules inside `@media (hover: hover)`, where Tailwind 4 puts every `hover:` class,
 then never apply, and the page looks as if it had no hover. `--cdp <port>` reads the open tab of a

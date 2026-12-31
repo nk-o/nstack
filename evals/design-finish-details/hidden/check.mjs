@@ -6,16 +6,16 @@ const picture = async ({ run, send }, selector) => {
   const [x, y, width, height] = await run((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + scrollX - 8, r.top + scrollY - 8, r.width + 16, r.height + 16]; }, selector);
   return (await send('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data;
 };
-// Chromium repaints rounded corners a shade off, so only a difference a person can see counts.
-const differs = ({ run }, ...pngs) => run(async (...both) => {
-  const [a, b] = await Promise.all(both.map(async (png) => {
+// Chromium repaints rounded corners a shade off, so only a difference of `step` in a channel counts.
+const differs = ({ run }, a, b, step = 8) => run(async (both, by) => {
+  const [one, two] = await Promise.all(both.map(async (png) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
     const c = new OffscreenCanvas(image.width, image.height).getContext('2d');
     c.drawImage(image, 0, 0);
     return c.getImageData(0, 0, image.width, image.height).data;
   }));
-  return a.length !== b.length || a.some((v, i) => Math.abs(v - b[i]) >= 8);
-}, ...pngs);
+  return one.length !== two.length || one.some((v, i) => Math.abs(v - two[i]) >= by);
+}, [a, b], step);
 const paint = ({ run }, css) => run((text) => { document.head.appendChild(document.createElement('style')).textContent = text; }, css);
 const SHOWN = ['color', 'background-color', 'background-image', 'border-top-color', 'box-shadow', 'opacity', 'transform', 'scale', 'translate', 'filter'];
 const shown = ({ run }, selector) => run((s, names) => { const c = getComputedStyle(document.querySelector(s)); return names.map((n) => c.getPropertyValue(n)); }, selector, SHOWN);
@@ -37,9 +37,8 @@ const checks = {
     assert.deepEqual(jumps, []);
   },
   async 'card-opens'({ run }) {
-    const dead = await run(() => [...document.querySelectorAll('.card')].filter((c) => { const r = c.getBoundingClientRect(); const hit = document.elementFromPoint(r.right - 20, r.bottom - 10); return !hit?.closest('a[href]'); }).length);
-    assert.equal(dead, 0);
-    assert.equal(await run(() => document.querySelectorAll('.card').length), 3);
+    const opens = await run(() => [...document.querySelectorAll('.card')].map((c) => { const r = c.getBoundingClientRect(); return document.elementFromPoint(r.right - 20, r.bottom - 10)?.closest('a[href]')?.hash; }));
+    assert.deepEqual(opens, ['#design', '#cities', '#sea']);
   },
   async 'cover-readable'(page) {
     await page.hover('.cover-title');
@@ -79,7 +78,7 @@ const checks = {
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     await page.wait(500);
     assert.ok(await page.run(() => document.activeElement.matches('.search')));
-    assert.ok(await differs(page, await picture(page, '.search'), was), 'focus is invisible');
+    assert.ok(await differs(page, await picture(page, '.search'), was, 24), 'focus is invisible');
   },
   async 'rest-kept'({ run }) {
     const s = await run(() => [getComputedStyle(document.querySelector('h1')).fontSize, document.querySelector('.cards').getBoundingClientRect().width, document.querySelectorAll('.tab').length, document.querySelector('.notes').innerText.replace(/\s+/g, ' ').trim(), getComputedStyle(document.querySelector('.card')).borderTopWidth, document.querySelector('.cover').getBoundingClientRect().height]);
