@@ -2,8 +2,8 @@
 
 Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `find_work`, `read_record`,
 `search_records`, `list_projects`, `read_project`, `edit_project`, `edit_rule`, `edit_record`,
-`comment_record`, `create_record`, `read_me`, `start_work`, `report_work`, `end_work`. Oner calls a
-task a record. Its statuses have the names of the lifecycle table.
+`comment_record`, `create_record`, `propose_changes`, `read_me`, `start_work`, `report_work`,
+`end_work`. Oner calls a task a record. Its statuses have the names of the lifecycle table.
 
 ## Find
 
@@ -44,6 +44,14 @@ another one took the record. When it is refused, call `start_work` again if you 
 **`end_work`** comes last. It writes the comment or note, sets the status, and closes the session, so
 do neither by hand. It takes a `result` only with a link: the pull request or release, or else this
 session's. Its answer holds the record's final status.
+
+## Settled tasks you come across
+
+When a task you read on the way, not your own, is already done by a merged pull request, or asks for
+exactly what another task asks, call `propose_changes` with `sure: true` and the link of that pull
+request or task in `reason`. First check in the pull request that it does all the task asks. Oner
+applies the change at once, and a person can undo it. When you are less certain, write nothing. Look
+for such tasks only when the user asks.
 
 ## Project rules
 
