@@ -35,8 +35,8 @@ call, and no other tracker's:
 A tracker write that fails is one line in the result and does not stop the work.
 
 You may write to the task the user named, the one whose id is in the branch or pull request,
-the one a search shows is this work, and follow-ups this work creates. Touch no other task. A
-project's rules change only as **What the user corrects** says.
+the one a search shows is this work, and follow-ups this work creates. Touch no other task, except as
+the tracker's file allows. A project's rules change only as **What the user corrects** says.
 
 ## Find the task
 
