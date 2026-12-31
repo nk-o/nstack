@@ -1,16 +1,19 @@
 # Oner
 
 Call the Oner MCP server's functions (in Amp, the module `tool_search` finds for "oner", through `code_exec`): `find_work`, `read_record`,
-`search_records`, `read_project`, `edit_project`, `edit_record`, `comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
+`search_records`, `list_projects`, `read_project`, `edit_project`, `edit_rule`, `edit_record`,
+`comment_record`, `create_record`, `read_me`, `read_task`, `list_tasks`,
 `start_attempt`, `pause_attempt`, `finish_attempt`, `update_task`, `start_work`, `report_work`,
 `end_work`. Oner calls a task a record. Its statuses have the names of the lifecycle table.
 
 ## Find
 
-Call `find_work` with the repository and `about`: the screen, feature, or error by name, in English
-and in the language of the records. `open` holds the open matches and `done` the ones finished
-lately. When you take none of them, call `read_project` with the project's id from the same answer, or
-from `list_projects`: only `start_work` brings the project's rules by itself.
+Call `find_work` with the repository, as `github.com/owner/name`, and `about`: the screen, feature, or
+error by name, in English and in the language of the records. `open` holds the open matches and `done` the ones finished
+lately. `project` holds the project's rules and its group's, also when no record matches. Call
+`read_project` with its id when `moreRules` says some were left out, or when `project` has neither
+`rules` nor `group`, since an older Oner server does not send them. Without `project` in the answer,
+find it in `list_projects`.
 
 ## Work on a record
 
@@ -49,8 +52,15 @@ Another session continues a paused attempt from the session its `executor` link 
 ## Project rules
 
 A rule has `text`, `when` it applies, and `decision`, which holds the user's words and the date.
-`edit_project` replaces all the rules of a project at once, so read the project right before and send
-every rule it returned, unchanged, with the new one.
+`edit_rule` adds, changes, or removes one rule and leaves the others alone. It takes the project's
+`id` and the whole `rule`, because a field you leave out is dropped; `null` removes it. To change or
+remove one, add its key as `name` and the rule as you read it as `before`. A `conflict` means someone
+changed it meanwhile: read `details.current` and decide whether your edit still holds. Pass a UUID as
+`operation`, and after a call whose answer never came send the same call with the same UUID: it applies
+once. A group's rules change only through `edit_group`, by the workspace's owner.
+
+A server without `edit_rule` has only `edit_project`, which replaces all the rules at once: read the
+project right before and send every rule it returned, unchanged, with the new one.
 
 ## Comments and notes
 

@@ -51,6 +51,21 @@ unfinished. They are not a style.
 - A field may go without a visible label, per **Forms and actions** in `design-review`'s
   interface checks.
 
+## Answer to the pointer
+
+`details.mjs` in `design-review` measures these. They are part of building a control, not a later
+polish.
+
+- Every control changes when the pointer reaches it and shows a visible ring on keyboard focus. The
+  selected item may stay as it is.
+- Peers answer alike: the first, the last, and the only row get the same fill, the same space
+  around the text, and the same actions. Space between rows is a margin or a gap, since padding
+  makes the fill of one row taller.
+- Hover moves nothing around it. A border that appears was there before, transparent.
+- A card that reacts as a whole opens as a whole. Only the title reacts when only the title is a link.
+- Text stays readable over a photo or a fill, at rest and hovered.
+- Changes of color, shadow, and opacity take the product's duration, on every control alike.
+
 ## Loading and change
 
 - A loading region reserves the shape and height its content will take. Nothing around it

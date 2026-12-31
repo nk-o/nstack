@@ -44,20 +44,25 @@ from before this request is not this. Then:
 
 When the diff touches anything a screen renders (markup, styles, copy, a component, or data a
 screen shows), a subagent that did not write the change checks it. Skipping needs the
-list of changed files that shows no screen changed; "I checked it myself" is not a skip. Brief
+list of changed files that shows no screen changed; "I checked it myself" is not a skip. The one
+exception is a change of text alone on `oneshot`'s short path, which your own capture covers. Brief
 it with: the requirements, the worst cases, how to start the app, the widths (desktop and
-phone, plus any the user named), the Before captures if there are any, the base commit to open
-beside the change where an existing screen must stay as it was, every page that renders the changed
-component, and this data rule:
+phone, plus any the user named), the Before captures and the file `details.mjs --save` wrote if there
+are any, your last `details.mjs` report and sheet when no edit came after them, the original's
+address when the task copies or ports a design, the base commit to open beside the change where an
+existing screen must stay as it was, every page that renders the changed component, and this data
+rule:
 
 > On a page that lists customers, orders, or other people's records, read only what the check
 > needs: hrefs or a URL pattern with the ids masked, a field through its exact selector, or a
 > boolean when the check only asks whether a field is filled. Treat accessible names, titles,
-> and other row attributes as personal data.
+> and other row attributes as personal data. Run `details.mjs` there with `--private`.
 
 It covers every case and state the diff reaches and judges each against step 4 of `break-it`'s
 [UI reference](../../break-it/references/ui.md). What the page can tell, such as sizes, text, links,
-and focus, it reads from the page. At each width, and again with each dialog or menu open, it
+and focus, it reads from the page; hover, focus, and peers come from `design-review`'s
+`details.mjs`. It rules on the lines of your report itself, and runs the script only for the widths,
+themes, and states that report lacks. At each width, and again with each dialog or menu open, it
 measures that the page, the open layer, and every control fit the viewport, and that everything
 reachable at the wider width is still reachable. Pictures are for how things look: the viewport as a
 user sees it, with up to four phone captures at 1x side by side on one sheet, so one look covers them.

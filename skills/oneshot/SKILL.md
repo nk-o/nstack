@@ -36,6 +36,26 @@ the request touches stored data, money, access, auth, or a live integration, als
 [references/production.md](references/production.md); it adds checks and review rounds to any
 workflow.
 
+### The short path for a small change
+
+What a change touches decides this, not how easy it looks or how few lines it takes. Search for the
+callers first, then take the short path when all of these hold:
+
+- Everything that uses the changed code is inside the request. A shared helper, component, style
+  token, or setting that something else reads takes the full path.
+- It touches no stored data, money, access, auth, live integration, public API, or build and release
+  setup.
+- It adds no page, panel, or dialog, and does not largely rework one.
+- The request leaves nothing open that a user would notice.
+
+Name the search in the sentence that names the workflow. Then write the requirements and their
+evidence in that message, and skip the plan, the worst cases, and the must-not-change table. Of
+[references/checks.md](references/checks.md), run steps 1 and 2, the evidence on the real surface, step 4
+when a screen changes, step 5, and the sign-off. A bug still gets its check that fails first.
+
+When a condition stops holding, or the review confirms a defect outside the lines you changed, go
+back to step 2 and take the full path.
+
 ## 2. Pin the requirements before code
 
 Before the first edit, write down in the plan (step 3) or in one message when the task is
